@@ -29,7 +29,7 @@ namespace Renderer
 		int32_t g_spriteBuffer2DCount = 2000;
 
 		// GLOBAL: TOY2 0x00971F9C
-		Nu3D::Sprite g_spriteBuffer2D[2000];
+		Nu3D::Sprite g_spriteBuffer2D[2001];
 
 		// GLOBAL: TOY2 0x005087EC
 		WORD g_2DSpriteIndices[4] = { 0, 1, 2, 3 };
