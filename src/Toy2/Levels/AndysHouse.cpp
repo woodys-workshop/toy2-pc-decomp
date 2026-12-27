@@ -236,9 +236,9 @@ namespace Toy2
 			g_unk52F5AC = 1024;
 			g_inTinRobotFight = 0;
 			g_raceCarPathIndex = 0;
-			g_unk52F2F8 = 0;
+			g_challengeState = 0;
 			g_raceCarLaps = 0;
-			g_unk52AD64 = 0;
+			g_challengeCounter = 0;
 			g_raceBuzzLastSide = 0;
 			g_unk52F580 = 0;
 			g_unk52F574 = 0;
@@ -250,7 +250,7 @@ namespace Toy2
 			g_unk52F500 = 0;
 			g_unk52F59C = Levels::g_recordData[58]->data[Level::g_unk830E28 + 1].y;
 
-			Levels::Method3(1, 1);
+			Levels::HideIcon(1, 1);
 
 			Nu3D::Link::GetCurrentPosFixed(6, &g_liftPos);
 
@@ -436,7 +436,7 @@ namespace Toy2
 							g_levelActors[2].creatureRam->defenseMode = 5;
 					}
 
-					if (g_buzzActor.collisionFlags && Buzz::g_unk52B81C == 14)
+					if (g_buzzActor.collisionFlags && Buzz::g_surfaceQuality == 14)
 						Platform::DisableCollision(9);
 					else
 						Collision::MarkPlatformAsMoving(9);
@@ -608,18 +608,18 @@ namespace Toy2
 
 				if (g_buzzActor.collisionFlags && (Platform::GetFlags(3) & 3) == 2 && ((int16_t*)Platform::GetContactFace32(3))[1] < -12288)
 				{
-					Levels::Method3(1, 1);
+					Levels::HideIcon(1, 1);
 
 					// the sound is in both branches, that way the compiler merges the stack clean up of the two calls
 					if (Buzz::g_groundSlamTicker)
 					{
 						Buzz::g_groundSlamTicker = 0;
-						Levels::Method2(-3072, 2);
+						Levels::LaunchBuzz(-3072, 2);
 						AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
 					}
 					else
 					{
-						Levels::Method2(-2432, 2);
+						Levels::LaunchBuzz(-2432, 2);
 						AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
 					}
 				}
@@ -656,7 +656,7 @@ namespace Toy2
 
 			if (g_curSectorCopy1 == 2)
 			{
-				if (Buzz::g_unk53C5E4 == 48 && ! g_liftVelocity)
+				if (Buzz::g_poleRecordOffset == 48 && ! g_liftVelocity)
 				{
 					g_liftVelocity = 2;
 					AudioManager::PlaySoundEffect(33, &g_buzzActor.transform.pos);
@@ -701,7 +701,7 @@ namespace Toy2
 				AnimateBobbingPlatform(g_unk52F588 + 4096, 16, &g_link16Pos.pos, g_unk52F5A4 + 512, 13);
 
 				if ((g_levelActors[29].actorFlags & Actor::ACTOR_PLAYER_TRIGGER) != 0
-					&& ((g_levelActors[29].actorFlags &= ~Actor::ACTOR_PLAYER_TRIGGER), Collectables::g_pickupSlots[2].state != 2) && ! g_unk52F2F8)
+					&& ((g_levelActors[29].actorFlags &= ~Actor::ACTOR_PLAYER_TRIGGER), Collectables::g_pickupSlots[2].state != 2) && ! g_challengeState)
 				{
 					Dialogue::Begin(
 						29,
@@ -711,25 +711,25 @@ namespace Toy2
 						0,
 						0,
 						-1);
-					g_unk52F2F8 = 1;
+					g_challengeState = 1;
 					g_raceCarPathIndex = 0;
 					g_raceCarLaps = 0;
-					g_unk52AD64 = 0;
+					g_challengeCounter = 0;
 					g_raceBuzzLastSide = 0;
 					g_unk52F580 = 1;
 
 					g_levelActors[29].actorPhase = 202;
 				}
 
-				if (g_unk52F2F8 == 1 && ! Renderer::g_enableCinematicBars)
+				if (g_challengeState == 1 && ! Renderer::g_enableCinematicBars)
 				{
 					g_levelActors[29].actorFlags |= Actor::ACTOR_LOCKED_MOVE;
-					g_unk52F2F8 = 2;
+					g_challengeState = 2;
 				}
 
-				if (g_unk52F2F8 >= 2)
+				if (g_challengeState >= 2)
 				{
-					if (g_unk52F2F8 == 2)
+					if (g_challengeState == 2)
 					{
 						// which side of the car Buzz is on, to count the laps
 						int32_t side = 0;
@@ -753,7 +753,7 @@ namespace Toy2
 							if (g_raceBuzzLastSide == 15)
 							{
 								if (! g_unk52F580)
-									++g_unk52AD64;
+									++g_challengeCounter;
 
 								g_unk52F580 = 0;
 							}
@@ -788,8 +788,8 @@ namespace Toy2
 						}
 						else if ((uint32_t)g_levelActors[29].transform.pos.z > (uint32_t)-106496)
 						{
-							if (g_unk52F2F8 == 2 && g_unk52AD64 < 3)
-								g_unk52F2F8 = 3;
+							if (g_challengeState == 2 && g_challengeCounter < 3)
+								g_challengeState = 3;
 
 							g_levelActors[29].actorPhase = 1;
 						}
@@ -798,10 +798,10 @@ namespace Toy2
 					g_levelActors[29].motionTargetPos.x = 32 * Levels::g_recordData[30]->data[g_raceCarPathIndex].x;
 					g_levelActors[29].motionTargetPos.z = 32 * Levels::g_recordData[30]->data[g_raceCarPathIndex].z;
 
-					if (g_unk52AD64 == 3)
+					if (g_challengeCounter == 3)
 					{
 						Collectables::Activate(2, 0);
-						g_unk52F2F8 = 3;
+						g_challengeState = 3;
 					}
 				}
 			}
@@ -813,7 +813,7 @@ namespace Toy2
 
 				int32_t slamTimer;
 
-				if (g_buzzActor.collisionFlags && Buzz::g_unk52B81C == 8)
+				if (g_buzzActor.collisionFlags && Buzz::g_surfaceQuality == 8)
 				{
 					slamTimer = g_unk52F4FC;
 
@@ -838,9 +838,9 @@ namespace Toy2
 						}
 						else if (newTimer > 6 && newTimer - (int32_t)Renderer::g_frameDelta <= 6)
 						{
-							Levels::Method3(0, 1);
+							Levels::HideIcon(0, 1);
 							Buzz::g_groundSlamTicker = 0;
-							Levels::Method2(-4736, 2);
+							Levels::LaunchBuzz(-4736, 2);
 							AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
 							g_buzzActor.velX = Numerics::g_sinCosLUT[286];
 
@@ -875,7 +875,7 @@ namespace Toy2
 					g_inTinRobotFight = 2;
 					g_levelActors[8].movementData = Actor::g_movementData[5] + 10;
 					g_levelActors[8].actorFlags |= Actor::ACTOR_GROUNDED;
-					g_levelActors[8].unkShort1 = 0;
+					g_levelActors[8].scriptWaitTimer = 0;
 					g_unk830D44 = 180;
 				}
 
@@ -908,7 +908,7 @@ namespace Toy2
 			}
 
 			// the camera stays between the ceiling and the floor of the stairs
-			if (Buzz::g_unk53C5E4 == 60)
+			if (Buzz::g_poleRecordOffset == 60)
 			{
 				if (g_buzzActor.transform.pos.y > -150000 && g_buzzActor.transform.pos.y < -100000 && Camera::g_gameplayCameraState.pos.y > -150000)
 				{
@@ -934,10 +934,10 @@ namespace Toy2
 			g_link14Rotation = (g_link14Rotation + 32 * frameDelta) & 0xFFF;
 			Nu3D::Link::SetRotationRelative8bit(14, 0, g_link14Rotation, 0);
 
-			if (g_curSectorCopy1 != 2 && g_unk52F2F8 && (g_levelActors[29].actorFlags & Actor::ACTOR_CUTSCENE_MOVE) == 0
+			if (g_curSectorCopy1 != 2 && g_challengeState && (g_levelActors[29].actorFlags & Actor::ACTOR_CUTSCENE_MOVE) == 0
 				&& ! Collectables::g_pickupSlots[2].state)
 			{
-				g_unk52F2F8 = 0;
+				g_challengeState = 0;
 				Game::InitActor(&g_levelActors[29], 0);
 			}
 

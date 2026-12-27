@@ -6,10 +6,10 @@ namespace Toy2
 {
 	namespace TarmacTrouble
 	{
-		extern int32_t g_unk52FF4C;
-		extern int32_t g_unk52FF74;
-		extern int32_t g_unk52FF78;
-		extern int32_t g_unk52FFAC;
+		extern int32_t g_tintBlink;
+		extern int32_t g_lastBossPhase;
+		extern int32_t g_hitFlashTimer;
+		extern int32_t g_bossState;
 		extern int32_t g_unk52FFE8;
 
 		void Initialize();

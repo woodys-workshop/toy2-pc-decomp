@@ -17,7 +17,7 @@ namespace Toy2
 	namespace Platform
 	{
 		// GLOBAL: TOY2 0x00559E80
-		int32_t g_unk559E80 = -1;
+		int32_t g_ledgeClimbPlatformIdx = -1;
 
 		// GLOBAL: TOY2 0x00728720
 		PlatformDescriptor g_platformDescriptors[32];
@@ -190,11 +190,11 @@ namespace Toy2
 			int32_t angVelY;
 			int32_t angVelZ;
 
-			for (i = 0; i < Collision::g_unk7290E4; i++)
+			for (i = 0; i < Collision::g_nearbyPlatformCount; i++)
 			{
 				if (! a3)
 				{
-					platformIdx = Collision::g_unk7290A0[i];
+					platformIdx = Collision::g_nearbyPlatformIdx[i];
 
 					if ((g_platformDescriptors[platformIdx].flags & 0x80) != 0)
 					{
@@ -271,24 +271,24 @@ namespace Toy2
 
 			if (a2 != 2)
 			{
-				if (g_unk559E80 < 0 || Toy2::g_levelFileIndex != 10)
+				if (g_ledgeClimbPlatformIdx < 0 || Toy2::g_levelFileIndex != 10)
 					forced = 0;
 				else
 					forced = 1;
 
-				if (Collision::g_unk729110 < 0 || Toy2::g_buzzActor.jumpState
-					|| (standing = Collision::g_unk729110, (g_platformDescriptors[Collision::g_unk729110].flags & 0x10) == 0))
+				if (Collision::g_standingPlatformIdx < 0 || Toy2::g_buzzActor.jumpState
+					|| (standing = Collision::g_standingPlatformIdx, (g_platformDescriptors[Collision::g_standingPlatformIdx].flags & 0x10) == 0))
 					standing = -1;
 
 				// the cached ground queries run out
-				cache = Collision::g_unk72871C;
+				cache = Collision::g_collisionCache;
 
 				for (i = 0; i < 11776; i += 1472)
 				{
 					if (*(int16_t*)(cache + i + 24) > 0)
 					{
 						*(int16_t*)(cache + i + 24) = *(int16_t*)(cache + i + 24) - 1;
-						cache = Collision::g_unk72871C;
+						cache = Collision::g_collisionCache;
 					}
 				}
 
@@ -320,7 +320,7 @@ namespace Toy2
 						descriptor->prevAngVel.z = descriptor->angVel.z;
 					}
 
-					if (index == g_unk559E80 || index == standing || forced)
+					if (index == g_ledgeClimbPlatformIdx || index == standing || forced)
 					{
 						descriptor->prevLinVel.x = 0;
 						descriptor->prevLinVel.y = 0;
@@ -343,7 +343,7 @@ namespace Toy2
 							Collision::g_collisionMeshInstances[meshInstanceId].boundsMin.x += x;
 							Collision::g_collisionMeshInstances[meshInstanceId].boundsMin.z += velZ;
 
-							if (index == g_unk559E80 || g_unk559E80 == -1)
+							if (index == g_ledgeClimbPlatformIdx || g_ledgeClimbPlatformIdx == -1)
 							{
 								z += velZ;
 								carried = index;
@@ -459,12 +459,12 @@ namespace Toy2
 				Collision::g_buzzCollisionStates[a1].pushbackVel.x += Collision::g_buzzCollisionStates[a1].responseVel.x;
 				Collision::g_buzzCollisionStates[a1].pushbackVel.y += Collision::g_buzzCollisionStates[a1].responseVel.y;
 				Collision::g_buzzCollisionStates[a1].pushbackVel.z += Collision::g_buzzCollisionStates[a1].responseVel.z;
-				Collision::g_unk729110 = standing;
+				Collision::g_standingPlatformIdx = standing;
 
 				// Buzz is carried by the platform he stands on
-				if (Collision::g_unk728718 != -1 && carried == -1 && ! Toy2::g_buzzActor.jumpState)
+				if (Collision::g_carryingPlatformIdx != -1 && carried == -1 && ! Toy2::g_buzzActor.jumpState)
 				{
-					descriptor = &g_platformDescriptors[Collision::g_unk728718];
+					descriptor = &g_platformDescriptors[Collision::g_carryingPlatformIdx];
 
 					velX = descriptor->linVel.x;
 					velY = descriptor->linVel.y / 2;
@@ -520,7 +520,7 @@ namespace Toy2
 					}
 				}
 
-				Collision::g_unk728718 = carried;
+				Collision::g_carryingPlatformIdx = carried;
 			}
 
 			return (char)result;
@@ -850,26 +850,26 @@ namespace Toy2
 
 				// skip the next instruction if a flag is set
 				case 6:
-					if ((Collision::g_unk72D2A4 & script[1]) != 0)
+					if ((Collision::g_motionScriptFlags & script[1]) != 0)
 						*scriptIP = script + 2;
 
 					break;
 
 				// skip the next instruction if a flag is not set
 				case 7:
-					if ((Collision::g_unk72D2A4 & script[1]) == 0)
+					if ((Collision::g_motionScriptFlags & script[1]) == 0)
 						*scriptIP = script + 2;
 
 					break;
 
 				case 8:
-					Collision::g_unk72D2A4 |= script[1];
+					Collision::g_motionScriptFlags |= script[1];
 					*scriptIP += 2;
 
 					break;
 
 				case 9:
-					Collision::g_unk72D2A4 &= -1 - script[1];
+					Collision::g_motionScriptFlags &= -1 - script[1];
 					*scriptIP += 2;
 
 					break;
@@ -981,7 +981,7 @@ namespace Toy2
 			int32_t newAngVel;
 			int32_t frameDelta;
 
-			if (g_unk559E80 == platformId)
+			if (g_ledgeClimbPlatformIdx == platformId)
 				return 0;
 
 			if (Toy2::g_buzzActor.collisionFlags && (GetFlags(platformId) & 3) == 2)
@@ -1001,7 +1001,7 @@ namespace Toy2
 						double)(distAcross * distAcross
 								+ ((Toy2::g_buzzActor.transform.pos.y - vec.y) >> 5) * ((Toy2::g_buzzActor.transform.pos.y - vec.y) >> 5)))
 					>> 5;
-				int32_t force = distance + ((distance * Buzz::g_unk53C810) >> 9);
+				int32_t force = distance + ((distance * Buzz::g_savedGravityVel) >> 9);
 
 				frameDelta = Renderer::g_frameDelta;
 

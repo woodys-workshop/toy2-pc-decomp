@@ -58,7 +58,7 @@ namespace Toy2
 		int32_t g_subtitleScroll;
 
 		// GLOBAL: TOY2 0x0050A518
-		int32_t g_unk50A518;
+		int32_t g_subtitleActive;
 
 		// two rows of 36 characters, the second byte is the font page
 		// GLOBAL: TOY2 0x0050A1FC
@@ -368,7 +368,7 @@ namespace Toy2
 				if (sum >= 0)
 				{
 					g_subtitleBoxAnim = 0;
-					g_unk50A518 = 0;
+					g_subtitleActive = 0;
 
 					return;
 				}
@@ -433,16 +433,16 @@ namespace Toy2
 			{
 				if (Camera::g_cameraState)
 				{
-					if (Camera::g_unk50A538 != (Nu3D::Particles::ParticleInstance*)-1)
+					if (Camera::g_aimMarker != (Nu3D::Particles::ParticleInstance*)-1)
 					{
-						Camera::g_unk50A538->lifetime = 1;
-						Camera::g_unk50A538 = (Nu3D::Particles::ParticleInstance*)-1;
+						Camera::g_aimMarker->lifetime = 1;
+						Camera::g_aimMarker = (Nu3D::Particles::ParticleInstance*)-1;
 					}
 
-					if (Camera::g_unk50A4DC != (Nu3D::Particles::ParticleInstance*)-1)
+					if (Camera::g_targetMarker != (Nu3D::Particles::ParticleInstance*)-1)
 					{
-						Camera::g_unk50A4DC->lifetime = 1;
-						Camera::g_unk50A4DC = (Nu3D::Particles::ParticleInstance*)-1;
+						Camera::g_targetMarker->lifetime = 1;
+						Camera::g_targetMarker = (Nu3D::Particles::ParticleInstance*)-1;
 					}
 
 					g_buzzActor.actorFlags |= Actor::ACTOR_CUTSCENE_MOVE;
@@ -468,21 +468,21 @@ namespace Toy2
 
 				Camera::g_inCutscene |= 1;
 				Camera::g_unk50A4D0 = 0;
-				Camera::g_unk50A294 = g_dialogueScript;
+				Camera::g_cutsceneScriptPtr = g_dialogueScript;
 				Camera::g_unk50A134 = 0;
 				Camera::g_unk50A53C = 0;
 				Camera::g_unk50A144 = 0;
 				Camera::g_unk50A0CC = 0;
 				Camera::g_unk50A1F0 = 0;
-				Camera::g_unk50A514 = 0;
-				Camera::g_unk50A4BC = 0;
-				Camera::g_unk50A0C8 = 0;
+				Camera::g_cutsceneFocusIdx = 0;
+				Camera::g_cutsceneEyeIdx = 0;
+				Camera::g_cutsceneRecordIdx = 0;
 
 				if (text)
 				{
 					WrapSubtitleText(text);
 
-					g_unk50A518 = 1;
+					g_subtitleActive = 1;
 
 					for (int32_t i = 0; i < 36; i++)
 						((int32_t*)g_subtitleBuffer)[i] = 0x200020;
@@ -501,7 +501,7 @@ namespace Toy2
 				}
 				else
 				{
-					g_unk50A518 = 0;
+					g_subtitleActive = 0;
 				}
 			}
 		}

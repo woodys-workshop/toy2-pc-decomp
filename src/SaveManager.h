@@ -7,7 +7,7 @@ namespace SaveManager
 {
 	enum SaveCameraType
 	{
-		CAMERA_PASSIVE = 0x80,
+		VIBRATION_ON = 0x80,
 		CAMERA_ACTIVE = 0x40,
 		CAMERA_MASK = 0x3F
 	};

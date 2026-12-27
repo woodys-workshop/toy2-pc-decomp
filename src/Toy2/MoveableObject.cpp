@@ -35,7 +35,7 @@ namespace Toy2
 		int32_t g_grabOffsetZ;
 
 		// GLOBAL: TOY2 0x0052FD24
-		int32_t g_unk52FD24;
+		int32_t g_trainStopTimer;
 
 		// FUNCTION: TOY2 0x004334D0
 		void ComputeSegment(int32_t recordType, Toy2::MoveableObject::MoveableObject* l_moveableObject)
@@ -164,7 +164,7 @@ namespace Toy2
 
 								if (((grabAngle - buzzActor->transform.angles.yaw + 384) & 0xFFF) < 0x300)
 								{
-									Buzz::g_unk53C624 = grabAngle;
+									Buzz::g_grabAngle = grabAngle;
 
 									Buzz::g_curMoveableObject = index + 1;
 									g_grabOffsetX = (object->pos.x - buzzActor->transform.pos.x) >> 5;
@@ -280,15 +280,15 @@ namespace Toy2
 					if (object->minWaypointIdx >= Levels::g_recordData[object->pathIdx]->recordCount - 1)
 						goto LBL_PUBLISH_POSITION;
 
-					if (((Buzz::g_unk53C624 - object->segHeading + 8) & 0xFFF) < 0x10)
+					if (((Buzz::g_grabAngle - object->segHeading + 8) & 0xFFF) < 0x10)
 					{
 						if (Levels::g_recordData[58] && Levels::g_recordData[58]->data[Buzz::g_curMoveableObject - 1].y != 0x80000000)
 						{
-							Levels::Method3(Buzz::g_curMoveableObject - 1, 0);
+							Levels::HideIcon(Buzz::g_curMoveableObject - 1, 0);
 							frameDelta = Renderer::g_frameDelta;
 						}
 
-						if (Toy2::g_levelFileIndex != 11 || Buzz::g_curMoveableObject != 1 || g_unk52FD24 <= 0)
+						if (Toy2::g_levelFileIndex != 11 || Buzz::g_curMoveableObject != 1 || g_trainStopTimer <= 0)
 						{
 							pushing = 1;
 							object->segProgress += 12 * frameDelta;
@@ -301,14 +301,14 @@ namespace Toy2
 								Buzz::g_curMoveableObject = 0;
 								buzzActor->velX = 0;
 								buzzActor->velForward = 0;
-								Buzz::g_unk53C5DC = 10;
+								Buzz::g_pushStopTimer = 10;
 							}
 
 							frameDelta = Renderer::g_frameDelta;
 						}
 					}
 
-					if (((Buzz::g_unk53C624 - object->segHeading - 2040) & 0xFFF) < 0x10)
+					if (((Buzz::g_grabAngle - object->segHeading - 2040) & 0xFFF) < 0x10)
 					{
 						pushing = 1;
 						pushedForward = 1;

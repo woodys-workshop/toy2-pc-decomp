@@ -26,7 +26,7 @@ namespace Toy2
 		};
 
 		extern MoveableObject g_moveableObjects[10];
-		extern int32_t g_unk52FD24;
+		extern int32_t g_trainStopTimer;
 
 		void InitTable(int16_t* array);
 		void Update(Toy2::BuzzActor* buzzActor);

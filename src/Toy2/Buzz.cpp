@@ -38,37 +38,37 @@ namespace Toy2
 		};
 
 		// GLOBAL: TOY2 0x0053C660
-		int32_t g_unk53C660;
+		int32_t g_ledgeClimbTimer;
 
 		// GLOBAL: TOY2 0x0053C838
-		int32_t g_unk53C838;
+		int32_t g_fallTimer;
 
 		// GLOBAL: TOY2 0x0053C668
-		int32_t g_unk53C668;
+		int32_t g_poleState;
 
 		// GLOBAL: TOY2 0x0053C658
-		int32_t g_unk53C658;
+		int32_t g_jumpOffCooldown;
 
 		// GLOBAL: TOY2 0x0053C5E4
-		int32_t g_unk53C5E4;
+		int32_t g_poleRecordOffset;
 
 		// GLOBAL: TOY2 0x0053C5D4
 		int32_t g_buzzSlipTimer;
 
 		// GLOBAL: TOY2 0x0053C618
-		int32_t g_unk53C618;
+		int32_t g_ziplineState;
 
 		// GLOBAL: TOY2 0x0053C600
-		int32_t g_unk53C600;
+		int32_t g_ziplineCooldown;
 
 		// GLOBAL: TOY2 0x0053C610
-		int32_t g_unk53C610;
+		int32_t g_ziplineRecordOffset;
 
 		// GLOBAL: TOY2 0x0053C83C
-		int32_t g_unk53C83C;
+		int32_t g_spinCharge;
 
 		// GLOBAL: TOY2 0x0053C650
-		int32_t g_unk53C650;
+		int32_t g_spinTimer;
 
 		// GLOBAL: TOY2 0x0053C64C
 		int32_t g_groundSlamTicker;
@@ -86,58 +86,58 @@ namespace Toy2
 		int32_t g_curMoveableObject;
 
 		// GLOBAL: TOY2 0x0053C624
-		int32_t g_unk53C624;
+		int32_t g_grabAngle;
 
 		// GLOBAL: TOY2 0x0053C66C
-		int32_t g_unk53C66C;
+		int32_t g_swingTimer;
 
 		// GLOBAL: TOY2 0x0053C834
-		int32_t g_unk53C834;
+		int32_t g_isKnockedBack;
 
 		// GLOBAL: TOY2 0x0053C830
-		int32_t g_unk53C830;
+		int32_t g_flashCounter;
 
 		// GLOBAL: TOY2 0x0052B81C
-		int32_t g_unk52B81C;
+		int32_t g_surfaceQuality;
 
 		// GLOBAL: TOY2 0x005281A4
-		int32_t g_unk5281A4;
+		int32_t g_surfaceQualityOverride;
 
 		// GLOBAL: TOY2 0x0053C634
-		int32_t g_unk53C634;
+		int32_t g_contactEffectFlags;
 
 		// GLOBAL: TOY2 0x0053C5F0
-		int32_t g_unk53C5F0;
+		int32_t g_swingTargetX;
 
 		// GLOBAL: TOY2 0x0053C5F4
-		int32_t g_unk53C5F4;
+		int32_t g_swingTargetY;
 
 		// GLOBAL: TOY2 0x0053C5F8
-		int32_t g_unk53C5F8;
+		int32_t g_swingTargetZ;
 
 		// GLOBAL: TOY2 0x0053C654
-		int32_t g_unk53C654;
+		int32_t g_swingYaw;
 
 		// GLOBAL: TOY2 0x0053C604
 		int32_t g_unk53C604;
 
 		// GLOBAL: TOY2 0x0053C614
-		int32_t g_unk53C614;
+		int32_t g_ziplineProgress;
 
 		// GLOBAL: TOY2 0x0053C5D8
-		int32_t g_unk53C5D8;
+		int32_t g_ziplineLength;
 
 		// GLOBAL: TOY2 0x0053C638
 		Vector3I g_ziplineDirection;
 
 		// GLOBAL: TOY2 0x0053C60C
-		int32_t g_unk53C60C;
+		int32_t g_footprintTimer;
 
 		// GLOBAL: TOY2 0x00830D30
-		int32_t g_unk830D30;
+		int32_t g_prevBuzzY;
 
 		// GLOBAL: TOY2 0x0053C810
-		int32_t g_unk53C810;
+		int32_t g_savedGravityVel;
 
 		// GLOBAL: TOY2 0x0053C628
 		int32_t g_underwaterYLevel;
@@ -146,43 +146,43 @@ namespace Toy2
 		int32_t g_currentFluidType;
 
 		// GLOBAL: TOY2 0x0053C62C
-		int32_t g_unk53C62C;
+		int32_t g_hasFallenBelowLevel;
 
 		// GLOBAL: TOY2 0x0053C824
 		int32_t g_greenGunCharge;
 
 		// GLOBAL: TOY2 0x0053C608
-		int32_t g_unk53C608;
+		int32_t g_isInUpdraft;
 
 		// GLOBAL: TOY2 0x0053C818
-		int32_t g_unk53C818;
+		int32_t g_slideState;
 
 		// GLOBAL: TOY2 0x0050A098
-		int32_t g_unk50A098;
+		int32_t g_idleAnimState;
 
 		// GLOBAL: TOY2 0x0053C678
-		int32_t g_unk53C678;
+		int32_t g_turnTimer;
 
 		// GLOBAL: TOY2 0x0053C5D0
-		int32_t g_unk53C5D0;
+		int32_t g_turnStartYaw;
 
 		// GLOBAL: TOY2 0x0053C814
-		int32_t g_unk53C814;
+		int32_t g_slideYaw;
 
 		// GLOBAL: TOY2 0x0053C674
-		int32_t g_unk53C674;
+		int32_t g_jumpStartY;
 
 		// GLOBAL: TOY2 0x0053C61C
-		int32_t g_unk53C61C;
+		int32_t g_isJumpStartValid;
 
 		// GLOBAL: TOY2 0x0053C664
 		int32_t g_unk53C664;
 
 		// GLOBAL: TOY2 0x0053C5DC
-		int32_t g_unk53C5DC;
+		int32_t g_pushStopTimer;
 
 		// GLOBAL: TOY2 0x0050A0A0
-		Vector3I g_unk50A0A0;
+		Vector3I g_armLaserPos;
 
 		// the event tracks of Buzz's animations, read by StepEventTrack
 		// GLOBAL: TOY2 0x004DF040
@@ -277,16 +277,16 @@ namespace Toy2
 			g_buzzActor.stunTimer = 65376;
 			g_buzzActor.health = 14;
 
-			g_unk52B81C = -1;
-			g_unk5281A4 = -1;
+			g_surfaceQuality = -1;
+			g_surfaceQualityOverride = -1;
 			Camera::InitGameplayCamera(&Camera::g_gameplayCameraState, &g_buzzActor);
 			Nu3D::Particles::Init();
 			RespawnCosmicShield();
 			g_curSequencePlayer = 0;
 			memset(g_soundSequencePlayers, 0, 160);
-			g_feedbackTimerA = 0;
-			g_feedbackTimerB = 0;
-			g_feedbackTimerA_sub = 0;
+			g_vibrationTimerA = 0;
+			g_vibrationTimerB = 0;
+			g_vibrationStrength = 0;
 			g_hudWidgetTimers[0] = 180;
 			g_hudWidgetPositions[0] = 1024;
 			ResetBuzzState();
@@ -313,19 +313,19 @@ namespace Toy2
 			{
 				for (;;)
 				{
-					idleSoundTimer = g_unk50A0BC - Renderer::g_frameDelta;
-					g_unk50A0BC -= Renderer::g_frameDelta;
+					idleSoundTimer = g_idleSoundTimer - Renderer::g_frameDelta;
+					g_idleSoundTimer -= Renderer::g_frameDelta;
 
-					if (g_unk50A0BC <= 0)
+					if (g_idleSoundTimer <= 0)
 					{
 						idleSoundTimer = 0;
-						g_unk50A0BC = 0;
+						g_idleSoundTimer = 0;
 					}
 
 					if (! g_buzzActor.supportGraceTimer)
 					{
 						animationState = g_buzzActor.animState;
-						g_unk50A098 = 0;
+						g_idleAnimState = 0;
 
 						switch (g_buzzActor.animState)
 						{
@@ -352,7 +352,7 @@ namespace Toy2
 						g_buzzActor.animState = animationState;
 
 					LBL_CHECK_FALL_STATE:
-						if (g_unk53C838 == 80)
+						if (g_fallTimer == 80)
 						{
 							animationState = 12;
 							goto LBL_STORE_ANIMATION_STATE;
@@ -374,17 +374,17 @@ namespace Toy2
 					{
 						if (animationState == 4)
 						{
-							g_unk50A098 = 0;
+							g_idleAnimState = 0;
 							goto LBL_APPLY_ACTION_ANIMATIONS;
 						}
 
-						animationState = g_unk50A098;
+						animationState = g_idleAnimState;
 
-						if (g_unk50A098)
+						if (g_idleAnimState)
 							goto LBL_CHECK_IDLE_STATE;
 
 						animationState = 1;
-						g_unk50A098 = 1;
+						g_idleAnimState = 1;
 
 						if (((g_buzzActor.actorFlags & 0x100) != 0 && g_currentFluidType >= 2) || g_buzzActor.floorYPos - g_buzzActor.transform.pos.y <= 4096
 							|| g_buzzActor.floorYPos == 0x80000000)
@@ -398,18 +398,18 @@ namespace Toy2
 								if (! roll)
 								{
 									animationState = (*next & 1) + 28;
-									g_unk50A098 = animationState;
+									g_idleAnimState = animationState;
 									g_randDatBufferPtr = next + 1;
 
 									if (! idleSoundTimer)
 									{
-										g_unk50A0BC = 1800;
+										g_idleSoundTimer = 1800;
 
-										if (g_fireChargeTimer <= 0 && ! g_unk53C83C && ! g_unk53C650 && (Camera::g_inCutscene & 1) == 0)
+										if (g_fireChargeTimer <= 0 && ! g_spinCharge && ! g_spinTimer && (Camera::g_inCutscene & 1) == 0)
 										{
-											g_unk50A0B0 = (g_unk50A0B0 != 207) + 206;
-											AudioManager::Preset::PlayOneShotSound(g_unk50A0B0, (CreatureActor*)&g_buzzActor);
-											animationState = g_unk50A098;
+											g_idleSoundIndex = (g_idleSoundIndex != 207) + 206;
+											AudioManager::Preset::PlayOneShotSound(g_idleSoundIndex, (CreatureActor*)&g_buzzActor);
+											animationState = g_idleAnimState;
 										}
 									}
 
@@ -442,28 +442,28 @@ namespace Toy2
 								goto LBL_STORE_IDLE_STATE;
 							}
 
-							animationState = g_unk50A098;
+							animationState = g_idleAnimState;
 
 						LBL_CHECK_IDLE_STATE:
 							if (animationState == 1)
 							{
-								idleSoundTimer = g_unk50A0BC;
+								idleSoundTimer = g_idleSoundTimer;
 								goto LBL_SELECT_IDLE_VARIATION;
 							}
 
 						LBL_CANCEL_IDLE_VARIATION:
-							if (animationState >= 28 && (g_fireChargeTimer > 0 || g_unk53C83C || g_unk53C650))
+							if (animationState >= 28 && (g_fireChargeTimer > 0 || g_spinCharge || g_spinTimer))
 							{
 								animationState = 1;
 							LBL_STORE_IDLE_STATE:
-								g_unk50A098 = animationState;
+								g_idleAnimState = animationState;
 							}
 						}
 
 						if ((Camera::g_inCutscene & 1) != 0)
 						{
 							animationState = 1;
-							g_unk50A098 = 1;
+							g_idleAnimState = 1;
 						}
 
 						g_buzzActor.animState = animationState;
@@ -480,7 +480,7 @@ namespace Toy2
 					}
 
 					animationState = 0;
-					g_unk50A098 = 0;
+					g_idleAnimState = 0;
 					g_buzzActor.animState = 0;
 
 					if (g_buzzSlipTimer)
@@ -490,7 +490,7 @@ namespace Toy2
 					}
 
 				LBL_APPLY_ACTION_ANIMATIONS:
-					if (g_unk53C66C && animationState != 8)
+					if (g_swingTimer && animationState != 8)
 					{
 						animationState = 26;
 						g_buzzActor.animState = 26;
@@ -502,7 +502,7 @@ namespace Toy2
 						g_buzzActor.animState = 25;
 					}
 
-					if (g_unk53C618 == 2)
+					if (g_ziplineState == 2)
 					{
 						animationState = 17;
 						g_buzzActor.animState = 17;
@@ -520,36 +520,36 @@ namespace Toy2
 						g_buzzActor.animState = 31;
 					}
 
-					if (g_unk53C608)
+					if (g_isInUpdraft)
 					{
 						animationState = 19;
 						g_buzzActor.animState = 19;
 					}
 
-					if (g_unk53C818 && (g_buzzActor.supportGraceTimer || ! animationState))
+					if (g_slideState && (g_buzzActor.supportGraceTimer || ! animationState))
 					{
 						animationState = 32;
 						g_buzzActor.animState = 32;
 					}
 
-					if (g_unk53C83C < 0)
+					if (g_spinCharge < 0)
 					{
-						animationState = (g_unk53C83C > -120) + 19;
+						animationState = (g_spinCharge > -120) + 19;
 						g_buzzActor.animState = animationState;
 					}
 
-					if (g_unk53C668 > 0)
+					if (g_poleState > 0)
 					{
 						animationState = 15;
 						g_buzzActor.animState = 15;
 
-						if ((g_unk53C668 & 2) != 0)
+						if ((g_poleState & 2) != 0)
 						{
 							animationState = 14;
 							g_buzzActor.animState = 14;
 						}
 
-						if ((g_unk53C668 & 4) != 0)
+						if ((g_poleState & 4) != 0)
 						{
 							g_buzzActor.animState = 16;
 							AudioManager::PlaySoundEffect(35, &g_buzzActor.transform.pos);
@@ -557,7 +557,7 @@ namespace Toy2
 						}
 					}
 
-					if (g_unk53C660)
+					if (g_ledgeClimbTimer)
 					{
 						animationState = 9;
 						g_buzzActor.animState = 9;
@@ -575,7 +575,7 @@ namespace Toy2
 						g_buzzActor.animState = 24;
 					}
 
-					if (g_unk53C838 < 0)
+					if (g_fallTimer < 0)
 					{
 						animationState = 13;
 						g_buzzActor.animState = 13;
@@ -673,16 +673,16 @@ namespace Toy2
 			secondaryAnim = g_buzzAnimTable[animTableIndex].secondaryAnim;
 			primaryAnim = g_buzzAnimTable[animTableIndex].primaryAnim;
 
-			if (g_unk53C650 > 0)
+			if (g_spinTimer > 0)
 			{
 				if (primaryAnim == secondaryAnim)
 				{
-					g_unk53C650 = 0;
+					g_spinTimer = 0;
 				}
 				else
 				{
 					primaryAnim = 9;
-					primaryFrame = (48 - g_unk53C650) << 15;
+					primaryFrame = (48 - g_spinTimer) << 15;
 				}
 			}
 
@@ -717,33 +717,33 @@ namespace Toy2
 
 			if (Camera::g_cameraState)
 			{
-				g_unk50A0A0.x = 20480;
-				g_unk50A0A0.y = 5376;
-				g_unk50A0A0.z = -14336;
+				g_armLaserPos.x = 20480;
+				g_armLaserPos.y = 5376;
+				g_armLaserPos.z = -14336;
 
-				Nu3D::Link::TransformVectorInt3x3(47, &g_unk50A0A0);
+				Nu3D::Link::TransformVectorInt3x3(47, &g_armLaserPos);
 
-				g_unk50A0A0.x += g_buzzActor.transform.pos.x;
-				g_unk50A0A0.y = g_unk50A0A0.y + g_buzzActor.transform.pos.y - 12288;
-				g_unk50A0A0.z += g_buzzActor.transform.pos.z;
+				g_armLaserPos.x += g_buzzActor.transform.pos.x;
+				g_armLaserPos.y = g_armLaserPos.y + g_buzzActor.transform.pos.y - 12288;
+				g_armLaserPos.z += g_buzzActor.transform.pos.z;
 			}
 			else
 			{
-				g_unk50A0A0.x = -133;
-				g_unk50A0A0.y = -211;
-				g_unk50A0A0.z = -6;
+				g_armLaserPos.x = -133;
+				g_armLaserPos.y = -211;
+				g_armLaserPos.z = -6;
 
-				Actor::ResolveBoneAttachmentPos(&g_unk50A0A0, (CreatureActor*)&g_buzzActor, 15);
+				Actor::ResolveBoneAttachmentPos(&g_armLaserPos, (CreatureActor*)&g_buzzActor, 15);
 			}
 
 			int32_t absVelZ = abs(g_buzzActor.localStrafeSpeed);
 
 			if (((absVelZ > g_buzzActor.localForwardSpeed && absVelZ > 256) || g_buzzActor.localForwardSpeed < -256) && g_buzzActor.supportGraceTimer
-				&& (g_buzzActor.actorFlags & 4) == 0 && ! g_unk53C838)
-				g_unk53C634 |= 4;
+				&& (g_buzzActor.actorFlags & 4) == 0 && ! g_fallTimer)
+				g_contactEffectFlags |= 4;
 
 			if (! g_buzzActor.localForwardSpeed && ! g_buzzActor.localStrafeSpeed)
-				g_unk53C634 |= 8;
+				g_contactEffectFlags |= 8;
 		}
 
 		// FUNCTION: TOY2 0x004071E0 [MATCHED]
@@ -773,7 +773,7 @@ namespace Toy2
 
 					if (! g_buzzActor.inhibitMovementTimer)
 					{
-						if (g_levelTransition == 1 || g_levelTransition == 5 || g_unk53C660)
+						if (g_levelTransition == 1 || g_levelTransition == 5 || g_ledgeClimbTimer)
 						{
 							g_buzzActor.stunTimer = -60;
 							hitType &= ~2;
@@ -805,8 +805,8 @@ namespace Toy2
 
 					AudioManager::Preset::PlayOneShotSound2(21, (CreatureActor*)&g_buzzActor);
 
-					if (g_feedbackTimerA < 14)
-						g_feedbackTimerA = 14;
+					if (g_vibrationTimerA < 14)
+						g_vibrationTimerA = 14;
 
 					g_buzzActor.actorFlags |= 0x14;
 					g_levelTransition = 2;
@@ -819,14 +819,14 @@ namespace Toy2
 			{
 				--g_buzzActor.health;
 
-				g_unk53C61C = 0;
+				g_isJumpStartValid = 0;
 				g_buzzActor.jumpState = 5;
 				g_buzzActor.gravityVel = -512;
 				g_buzzActor.collisionFlags = 0;
 				g_buzzActor.supportGraceTimer = 0;
 
 				ResetBuzzState();
-				g_unk53C834 = 1;
+				g_isKnockedBack = 1;
 				g_hudWidgetTimers[1] = 180;
 
 				if (g_buzzActor.health < 0)
@@ -838,8 +838,8 @@ namespace Toy2
 
 						AudioManager::Preset::PlayOneShotSound2(21, (CreatureActor*)&g_buzzActor);
 
-						if (g_feedbackTimerA < 14)
-							g_feedbackTimerA = 14;
+						if (g_vibrationTimerA < 14)
+							g_vibrationTimerA = 14;
 
 						g_buzzActor.actorFlags |= 4;
 
@@ -857,8 +857,8 @@ namespace Toy2
 					if (! AudioManager::IsActorSoundPlaying(&g_buzzActor))
 						AudioManager::Preset::PlayOneShotSound2(26, (CreatureActor*)&g_buzzActor);
 
-					if (g_feedbackTimerA < 14)
-						g_feedbackTimerA = 14;
+					if (g_vibrationTimerA < 14)
+						g_vibrationTimerA = 14;
 				}
 			}
 		}
@@ -939,7 +939,7 @@ namespace Toy2
 
 							case 0x16:
 								if (g_buzzActor.collisionFlags)
-									g_unk5281A4 = (instance->unkByte1 >> 1) - 90;
+									g_surfaceQualityOverride = (instance->unkByte1 >> 1) - 90;
 
 								break;
 
@@ -973,7 +973,7 @@ namespace Toy2
 								break;
 						}
 
-						if ((g_unk53C650 > 20 || g_unk53C83C <= -120) && hitType == 2)
+						if ((g_spinTimer > 20 || g_spinCharge <= -120) && hitType == 2)
 						{
 							hitAngle =
 								Nu3D::Math::CartesianToFixedAngle(g_buzzActor.transform.pos.x - instance->pos.x, g_buzzActor.transform.pos.z - instance->pos.z);
@@ -1017,8 +1017,8 @@ namespace Toy2
 				HandleDamage(hitAngle, 3);
 			}
 
-			if (g_unk5281A4 != -1)
-				g_unk52B81C = g_unk5281A4;
+			if (g_surfaceQualityOverride != -1)
+				g_surfaceQuality = g_surfaceQualityOverride;
 		}
 
 		// FUNCTION: TOY2 0x004340D0
@@ -1079,16 +1079,16 @@ namespace Toy2
 			else
 			{
 				jumpState = buzzActor->jumpState;
-				groundSlamTimer = g_unk53C838;
+				groundSlamTimer = g_fallTimer;
 
-				if ((jumpState == 2 && buzzActor->gravityVel > -1024 && g_unk53C83C >= 0 && ! buzzActor->supportGraceTimer && buzzActor->inhibitMovementTimer <= 0
-					 && g_unk53C838 >= 0)
-					|| (! jumpState && g_unk53C838 == 80))
+				if ((jumpState == 2 && buzzActor->gravityVel > -1024 && g_spinCharge >= 0 && ! buzzActor->supportGraceTimer && buzzActor->inhibitMovementTimer <= 0
+					 && g_fallTimer >= 0)
+					|| (! jumpState && g_fallTimer == 80))
 				{
-					g_unk53C838 = 0;
-					fallenHeight = g_unk53C674 - buzzActor->transform.pos.y;
+					g_fallTimer = 0;
+					fallenHeight = g_jumpStartY - buzzActor->transform.pos.y;
 
-					if (fallenHeight > 0 && g_unk53C61C)
+					if (fallenHeight > 0 && g_isJumpStartValid)
 					{
 						velocity = (int32_t)-sqrt((double)(2 * (27264 - fallenHeight) * (256 / (gravityScale * gravityScale))));
 						buzzActor->gravityVel = velocity;
@@ -1107,7 +1107,7 @@ namespace Toy2
 					buzzActor->jumpState = 5;
 					buzzActor->animState = 8;
 					AudioManager::PlaySoundEffect(16, &g_buzzActor.transform.pos);
-					groundSlamTimer = g_unk53C838;
+					groundSlamTimer = g_fallTimer;
 				}
 
 				jumpState = buzzActor->jumpState;
@@ -1140,10 +1140,10 @@ namespace Toy2
 					g_buzzActor.gravityVel = initialJumpVelocity;
 					g_curMoveableObject = 0;
 					g_buzzSlipTimer = 0;
-					g_unk53C61C = 0;
+					g_isJumpStartValid = 0;
 					fallenHeight = buzzActor->transform.pos.y;
-					g_unk53C61C = 1;
-					g_unk53C674 = fallenHeight;
+					g_isJumpStartValid = 1;
+					g_jumpStartY = fallenHeight;
 				}
 			}
 
@@ -1259,21 +1259,21 @@ namespace Toy2
 
 			if ((InputManager::g_directionInputState & (DIR_UP | DIR_RIGHT | DIR_DOWN | DIR_LEFT)) != 0)
 			{
-				if (g_unk53C678 != -1)
+				if (g_turnTimer != -1)
 				{
-					if (! g_unk53C678)
+					if (! g_turnTimer)
 					{
-						g_unk53C5D0 = buzzActor->transform.angles.yaw;
+						g_turnStartYaw = buzzActor->transform.angles.yaw;
 						goto LBL_ADVANCE_TURN_TIMER;
 					}
 
-					if (g_unk53C678 < 16)
+					if (g_turnTimer < 16)
 					{
 					LBL_ADVANCE_TURN_TIMER:
-						g_unk53C678 += Renderer::g_frameDelta;
+						g_turnTimer += Renderer::g_frameDelta;
 
-						if (g_unk53C678 >= 16)
-							g_unk53C678 = 16;
+						if (g_turnTimer >= 16)
+							g_turnTimer = 16;
 					}
 				}
 
@@ -1284,21 +1284,21 @@ namespace Toy2
 			}
 			else
 			{
-				if (g_unk53C678 > 0 && g_unk53C678 < 16 && buzzActor->supportGraceTimer)
+				if (g_turnTimer > 0 && g_turnTimer < 16 && buzzActor->supportGraceTimer)
 				{
-					angleDiff = (g_unk53C5D0 - buzzActor->facingAngle) & 0xFFF;
+					angleDiff = (g_turnStartYaw - buzzActor->facingAngle) & 0xFFF;
 
 					if (angleDiff > 2048)
 						angleDiff -= 4095;
 
 					if ((Camera::g_inCutscene & 1) == 0)
-						buzzActor->facingAngle = (g_unk53C5D0 - (angleDiff * g_unk53C678) / 16) & 0xFFF;
+						buzzActor->facingAngle = (g_turnStartYaw - (angleDiff * g_turnTimer) / 16) & 0xFFF;
 
-					g_unk53C678 = -1;
+					g_turnTimer = -1;
 				}
 
 				if (g_buzzActor.localForwardSpeed < 512 && abs(g_buzzActor.localStrafeSpeed) < 512 && buzzActor->supportGraceTimer)
-					g_unk53C678 = 0;
+					g_turnTimer = 0;
 			}
 
 			facingAngle = buzzActor->facingAngle;
@@ -1307,10 +1307,10 @@ namespace Toy2
 
 			if (turnDiff <= 0x800)
 			{
-				if (((buzzActor->transform.angles.yaw - facingAngle) & 0xFFFu) > 0x5DC && ! g_unk53C818)
+				if (((buzzActor->transform.angles.yaw - facingAngle) & 0xFFFu) > 0x5DC && ! g_slideState)
 				{
 					buzzActor->transform.angles.yaw = facingAngle;
-					g_unk53C5D0 = facingAngle;
+					g_turnStartYaw = facingAngle;
 					slipping = (g_buzzActionState & 0xFF481) == 1;
 
 				LBL_CHECK_SLIP:
@@ -1333,10 +1333,10 @@ namespace Toy2
 			{
 				turnRate = 4096 - turnDiff;
 
-				if (4096 - turnDiff > 1500 && ! g_unk53C818)
+				if (4096 - turnDiff > 1500 && ! g_slideState)
 				{
 					buzzActor->transform.angles.yaw = facingAngle;
-					g_unk53C5D0 = facingAngle;
+					g_turnStartYaw = facingAngle;
 
 					slipping = (g_buzzActionState & 0xFF481) == 1;
 					goto LBL_CHECK_SLIP;
@@ -1353,14 +1353,14 @@ namespace Toy2
 
 			if (g_curMoveableObject)
 			{
-				if (((g_unk53C624 - buzzActor->facingAngle + 1024) & 0xFFFu) > 0x800)
+				if (((g_grabAngle - buzzActor->facingAngle + 1024) & 0xFFFu) > 0x800)
 				{
 					g_curMoveableObject = 0;
 
 					return flag;
 				}
 
-				buzzActor->transform.angles.yaw = g_unk53C624;
+				buzzActor->transform.angles.yaw = g_grabAngle;
 			}
 
 			return flag;
@@ -1389,7 +1389,7 @@ namespace Toy2
 						{
 							if ((uint8_t)actor->creatureRam->defenseMode)
 							{
-								if (actor->unkVar29 >= 0 && (actor->actorFlags & (Actor::ACTOR_CUTSCENE_MOVE | Actor::ACTOR_VISIBLE_ACTIVE)) == 3)
+								if (actor->killTimer >= 0 && (actor->actorFlags & (Actor::ACTOR_CUTSCENE_MOVE | Actor::ACTOR_VISIBLE_ACTIVE)) == 3)
 								{
 									int32_t deltaX = (actor->transform.pos.x - g_buzzActor.transform.pos.x) >> 5;
 									int32_t deltaYSq = ((actor->transform.pos.y - g_buzzActor.transform.pos.y) >> 5)
@@ -1421,8 +1421,8 @@ namespace Toy2
 					targetActor = &g_levelActors[Camera::g_lockOnActorIdx];
 
 				LABEL_16:
-					disc =
-						Nu3D::Particles::SpawnInstance(g_unk50A0A0.x, g_unk50A0A0.y, g_unk50A0A0.z, 0, -2, 0, 4 * g_buzzActor.transform.angles.yaw, 0, 0, 71);
+					disc = Nu3D::Particles::SpawnInstance(
+						g_armLaserPos.x, g_armLaserPos.y, g_armLaserPos.z, 0, -2, 0, 4 * g_buzzActor.transform.angles.yaw, 0, 0, 71);
 
 					// the target actor is stored in the velY field
 					disc->velY = (int32_t)targetActor;
@@ -1443,9 +1443,9 @@ namespace Toy2
 				velY = (((1431655765i64 * sinPitch) >> 32) - sinPitch) >> 1;
 
 				Nu3D::Particles::SpawnInstance(
-					g_unk50A0A0.x,
-					g_unk50A0A0.y,
-					g_unk50A0A0.z,
+					g_armLaserPos.x,
+					g_armLaserPos.y,
+					g_armLaserPos.z,
 					((cosPitch * Numerics::g_sinCosLUT[g_buzzActor.transform.angles.yaw & 0xFFF]) >> 14) / 3,
 					(velY >> 31) + velY,
 					((cosPitch * Numerics::g_sinCosLUT[(g_buzzActor.transform.angles.yaw + 1024) & 0xFFF]) >> 14) / 3,
@@ -1482,12 +1482,12 @@ namespace Toy2
 			g_grappleState = Nu3D::Collision::SweepAndSlide(&g_grappleTargetPos, &direction, 0x8000, 0, 256) != 0 ? 3 : 1;
 
 			g_grappleTargetPos.pos.x += direction.pos.x;
-			direction.pos.x = (g_grappleTargetPos.pos.x - g_unk50A0A0.x) >> 2;
+			direction.pos.x = (g_grappleTargetPos.pos.x - g_armLaserPos.x) >> 2;
 			g_grappleTargetPos.pos.y += direction.pos.y;
 			g_grappleTargetPos.pos.z += direction.pos.z;
 
-			direction.pos.y = (g_grappleTargetPos.pos.y - g_unk50A0A0.y) >> 2;
-			direction.pos.z = (g_grappleTargetPos.pos.z - g_unk50A0A0.z) >> 2;
+			direction.pos.y = (g_grappleTargetPos.pos.y - g_armLaserPos.y) >> 2;
+			direction.pos.z = (g_grappleTargetPos.pos.z - g_armLaserPos.z) >> 2;
 
 			Nu3D::Math::NormalizeToFixedPoint((Vector3I*)&direction, (Vector3I*)&direction);
 
@@ -1563,8 +1563,8 @@ namespace Toy2
 			if (InputManager::g_directionInputState < 0 && (InputManager::g_prevDirectionInputState & 0x8000) == 0 && (g_buzzActionState & 0xFBEFE) == 0)
 			{
 				g_fireHoldTimer = 0;
-				g_unk53C83C = 0;
-				g_unk53C650 = 0;
+				g_spinCharge = 0;
+				g_spinTimer = 0;
 				g_buzzActionState |= 0x80u;
 
 				goto LBL_RESET_CHARGE_TIMER;
@@ -1718,11 +1718,11 @@ namespace Toy2
 					origin.pos.x = shotPos->pos.x;
 					origin.pos.y = shotPos->pos.y - 11264;
 					origin.pos.z = shotPos->pos.z;
-					headOffset.pos.x = g_unk50A0A0.x - shotPos->pos.x;
-					headOffset.pos.z = g_unk50A0A0.z - shotPos->pos.z;
-					headOffset.pos.y = g_unk50A0A0.y - (shotPos->pos.y - 11264);
+					headOffset.pos.x = g_armLaserPos.x - shotPos->pos.x;
+					headOffset.pos.z = g_armLaserPos.z - shotPos->pos.z;
+					headOffset.pos.y = g_armLaserPos.y - (shotPos->pos.y - 11264);
 
-					if (g_grappleTimer && Camera::g_cameraState >= 3 && Camera::g_unk50A540 && Camera::g_lockOnActorIdx >= 1000)
+					if (g_grappleTimer && Camera::g_cameraState >= 3 && Camera::g_isLockedOn && Camera::g_lockOnActorIdx >= 1000)
 					{
 						FireGrapple(yaw, pitch);
 					}
@@ -1777,7 +1777,7 @@ namespace Toy2
 			int32_t ticker;
 
 			if ((InputManager::g_directionInputState & DIR_CAM_FLAG3) != 0 && (InputManager::g_prevDirectionInputState & 0x2000) == 0
-				&& (g_buzzActionState & 0xFFF7F) == 0 && ! g_unk53C83C && ! g_unk53C650)
+				&& (g_buzzActionState & 0xFFF7F) == 0 && ! g_spinCharge && ! g_spinTimer)
 			{
 				if (actor->jumpState == 1 || actor->jumpState == 2 || actor->animState == 8)
 				{
@@ -1818,7 +1818,7 @@ namespace Toy2
 			if (actor->collisionFlags)
 			{
 				g_groundSlamTicker = -40;
-				Camera::g_unk50A510 = 40;
+				Camera::g_cameraShakeTimer = 40;
 				Nu3D::Particles::SpawnFromPreset(actor->transform.pos.x, actor->transform.pos.y - 1024, actor->transform.pos.z, 18, 11);
 				Nu3D::Particles::SpawnFromPreset(actor->transform.pos.x, actor->transform.pos.y - 1024, actor->transform.pos.z, 19, 12);
 				AudioManager::PlaySoundEffect(15, &g_buzzActor.transform.pos);
@@ -1840,21 +1840,21 @@ namespace Toy2
 		// FUNCTION: TOY2 0x00434EB0
 		void TickSpinHover(Toy2::BuzzActor* buzz)
 		{
-			int32_t v1 = g_unk53C650;
+			int32_t v1 = g_spinTimer;
 			int32_t v3;
 			int32_t v5;
 			int32_t v6;
 			int32_t v7;
 
-			if (g_unk53C650 > 0)
+			if (g_spinTimer > 0)
 			{
-				v1 = g_unk53C650 - Renderer::g_frameDelta;
-				g_unk53C650 = v1;
+				v1 = g_spinTimer - Renderer::g_frameDelta;
+				g_spinTimer = v1;
 
 				if (v1 < 0)
 				{
 					v1 = 0;
-					g_unk53C650 = 0;
+					g_spinTimer = 0;
 				}
 
 				if (g_tickState[2] && v1 > 20)
@@ -1862,22 +1862,22 @@ namespace Toy2
 					int32_t v2 = *g_randDatBufferPtr++ & 1;
 
 					Nu3D::Particles::SpawnFromPreset(buzz->transform.pos.x, buzz->transform.pos.y, buzz->transform.pos.z, v2 + 22, 2)->groundAlignRot =
-						(-g_unk53C650 & 0xF) << 7;
-					v1 = g_unk53C650;
+						(-g_spinTimer & 0xF) << 7;
+					v1 = g_spinTimer;
 				}
 			}
 
 			if ((InputManager::g_directionInputState & 0x2000) == 0 || (InputManager::g_prevDirectionInputState & 0x2000) != 0)
 			{
-				v3 = g_unk53C83C;
+				v3 = g_spinCharge;
 			}
 			else
 			{
-				v3 = g_unk53C83C;
+				v3 = g_spinCharge;
 
-				if ((g_buzzActionState & 0xFFF7F) == 1 && ! g_unk53C83C && ! v1 && ! g_buzzSlipTimer)
+				if ((g_buzzActionState & 0xFFF7F) == 1 && ! g_spinCharge && ! v1 && ! g_buzzSlipTimer)
 				{
-					g_unk53C650 = 48;
+					g_spinTimer = 48;
 
 					if (g_fireChargeTimer)
 					{
@@ -1885,17 +1885,17 @@ namespace Toy2
 						g_buzzActionState &= 0xFF7Fu;
 					}
 
-					g_unk53C83C = 1;
+					g_spinCharge = 1;
 					AudioManager::PlaySoundEffect(17, &buzz->transform.pos);
 				}
 
-				v3 = g_unk53C83C;
+				v3 = g_spinCharge;
 			}
 
 			if ((InputManager::g_directionInputState & 0x2000) != 0 && (g_buzzActionState & 0xFFFFE) == 0 && v3 > 0)
 			{
 				v5 = Renderer::g_frameDelta + v3;
-				g_unk53C83C = v5;
+				g_spinCharge = v5;
 
 				if (v5 <= 60)
 				{
@@ -1905,7 +1905,7 @@ namespace Toy2
 				else
 				{
 					v5 = 60;
-					g_unk53C83C = 60;
+					g_spinCharge = 60;
 				}
 
 				AudioManager::g_pitchArray[3] = 80 * v5 + 2048;
@@ -1916,7 +1916,7 @@ namespace Toy2
 
 			if (v3 < 0)
 			{
-				g_unk53C83C = Renderer::g_frameDelta + v3;
+				g_spinCharge = Renderer::g_frameDelta + v3;
 
 				if ((int32_t)(Renderer::g_frameDelta + v3) <= -120)
 				{
@@ -1926,7 +1926,7 @@ namespace Toy2
 					{
 						v7 = (*g_randDatBufferPtr++ & 1) + 20;
 						Nu3D::Particles::SpawnFromPreset(buzz->transform.pos.x, buzz->transform.pos.y - 12288, buzz->transform.pos.z, v7, 2)->groundAlignRot =
-							192 * (-g_unk53C83C & 0xF);
+							192 * (-g_spinCharge & 0xF);
 					}
 				}
 				else
@@ -1937,20 +1937,20 @@ namespace Toy2
 					buzz->actorFlags |= 4;
 				}
 
-				if (g_unk53C608 || g_unk53C83C >= 0)
+				if (g_isInUpdraft || g_spinCharge >= 0)
 				{
-					g_unk53C83C = 0;
+					g_spinCharge = 0;
 					buzz->actorFlags &= ~4;
 				}
 			}
 			else if (v3 < 60 || (v6 = g_buzzActionState, (g_buzzActionState & 0xFFF7E) != 0))
 			{
-				g_unk53C83C = 0;
+				g_spinCharge = 0;
 			}
 			else
 			{
 				g_buzzActionState = v6 | 2;
-				g_unk53C83C = -300;
+				g_spinCharge = -300;
 			}
 		}
 
@@ -1973,17 +1973,17 @@ namespace Toy2
 			if (! Levels::g_recordData[60])
 				return result;
 
-			if ((g_buzzActionState & 0xFFB7E) != 0 || g_unk53C834)
+			if ((g_buzzActionState & 0xFFB7E) != 0 || g_isKnockedBack)
 			{
-				g_unk53C66C = 0;
+				g_swingTimer = 0;
 				g_buzzActionState &= ~0x400;
 
 				return result;
 			}
 
-			v2 = g_unk53C66C;
+			v2 = g_swingTimer;
 
-			if (! g_unk53C66C)
+			if (! g_swingTimer)
 			{
 				data = Levels::g_recordData[60]->data;
 				i = 0;
@@ -2013,16 +2013,16 @@ namespace Toy2
 								if (offX * offX + offZ * offZ < 4096)
 								{
 									AudioManager::PlaySoundEffect(27, &buzz->transform.pos);
-									g_unk53C66C = 69;
+									g_swingTimer = 69;
 									buzz->animState = 26;
 									buzz->prevAnimState = -1;
-									g_unk53C5F0 = data->x + ((dir.x * v9) >> 7);
-									g_unk53C5F4 = data->y + 0x4000;
-									g_unk53C5F8 = data->z + ((dir.z * v9) >> 7);
-									g_unk53C654 = (Nu3D::Math::CartesianToFixedAngle(dir.x, dir.z) + 1024) & 0xFFF;
+									g_swingTargetX = data->x + ((dir.x * v9) >> 7);
+									g_swingTargetY = data->y + 0x4000;
+									g_swingTargetZ = data->z + ((dir.z * v9) >> 7);
+									g_swingYaw = (Nu3D::Math::CartesianToFixedAngle(dir.x, dir.z) + 1024) & 0xFFF;
 
-									if (((g_unk53C654 - buzz->transform.angles.yaw + 1024) & 0xFFFu) > 0x800)
-										g_unk53C654 = (g_unk53C654 - 2048) & 0xFFF;
+									if (((g_swingYaw - buzz->transform.angles.yaw + 1024) & 0xFFFu) > 0x800)
+										g_swingYaw = (g_swingYaw - 2048) & 0xFFF;
 
 									g_buzzActionState |= 0x400;
 								}
@@ -2034,19 +2034,19 @@ namespace Toy2
 					} while (i < (Levels::g_recordData[60]->recordCount >> 1));
 				}
 
-				v2 = g_unk53C66C;
+				v2 = g_swingTimer;
 				result = 0;
 
-				if (! g_unk53C66C)
+				if (! g_swingTimer)
 					return result;
 			}
 
 			v16 = v2 - Renderer::g_frameDelta;
-			g_unk53C66C = v16;
+			g_swingTimer = v16;
 
 			if ((int32_t)Renderer::g_frameDelta + v16 > 15 && v16 <= 15)
 			{
-				g_unk53C61C = 0;
+				g_isJumpStartValid = 0;
 				buzz->gravityVel = -1536;
 				buzz->velX = Numerics::g_sinCosLUT[buzz->transform.angles.yaw] >> 1;
 				buzz->velForward = Numerics::g_sinCosLUT[(buzz->transform.angles.yaw + 1024) & 0xFFF] >> 1;
@@ -2058,19 +2058,19 @@ namespace Toy2
 				result = 1;
 			}
 
-			if (g_unk53C66C >= 0)
+			if (g_swingTimer >= 0)
 			{
-				if (g_unk53C66C > 15)
+				if (g_swingTimer > 15)
 				{
-					buzz->transform.pos.x -= (int32_t)Renderer::g_frameDelta * (buzz->transform.pos.x - g_unk53C5F0) / 16;
-					buzz->transform.pos.y -= (int32_t)Renderer::g_frameDelta * (buzz->transform.pos.y - g_unk53C5F4) / 16;
-					v16 = (int32_t)Renderer::g_frameDelta * (buzz->transform.pos.z - g_unk53C5F8);
+					buzz->transform.pos.x -= (int32_t)Renderer::g_frameDelta * (buzz->transform.pos.x - g_swingTargetX) / 16;
+					buzz->transform.pos.y -= (int32_t)Renderer::g_frameDelta * (buzz->transform.pos.y - g_swingTargetY) / 16;
+					v16 = (int32_t)Renderer::g_frameDelta * (buzz->transform.pos.z - g_swingTargetZ);
 					buzz->velX = 0;
 					buzz->gravityVel = 0;
 					buzz->velForward = 0;
 					buzz->transform.pos.z -= v16 / 16;
 
-					int32_t turn = (buzz->transform.angles.yaw - g_unk53C654) & 0xFFF;
+					int32_t turn = (buzz->transform.angles.yaw - g_swingYaw) & 0xFFF;
 
 					if (turn >= 0x800)
 						turn -= 4096;
@@ -2088,7 +2088,7 @@ namespace Toy2
 				if (buzz->animState == 26)
 					buzz->animState = 3;
 
-				g_unk53C66C = 0;
+				g_swingTimer = 0;
 			}
 
 			return result;
@@ -2108,7 +2108,7 @@ namespace Toy2
 			if (! Levels::g_recordData[61])
 				return 0;
 
-			if (g_unk53C834)
+			if (g_isKnockedBack)
 				return 0;
 
 			data = (int32_t*)Levels::g_recordData[61]->data;
@@ -2116,7 +2116,7 @@ namespace Toy2
 			if ((g_buzzActionState & 0xFFF6E) != 0)
 				return 0;
 
-			if (! g_unk53C668)
+			if (! g_poleState)
 			{
 				v3 = 0;
 				v4 = Levels::g_recordData[61]->recordCount >> 1;
@@ -2144,70 +2144,70 @@ namespace Toy2
 						return 0;
 				}
 
-				g_unk53C668 = 8;
-				g_unk53C658 = 10;
-				g_unk53C5E4 = 6 * v3;
-				buzz->transform.pos.x -= (buzz->transform.pos.x - data[g_unk53C5E4]) >> 2;
-				buzz->transform.pos.z -= (buzz->transform.pos.z - data[g_unk53C5E4 + 2]) >> 2;
+				g_poleState = 8;
+				g_jumpOffCooldown = 10;
+				g_poleRecordOffset = 6 * v3;
+				buzz->transform.pos.x -= (buzz->transform.pos.x - data[g_poleRecordOffset]) >> 2;
+				buzz->transform.pos.z -= (buzz->transform.pos.z - data[g_poleRecordOffset + 2]) >> 2;
 				buzz->gravityVel = 0;
-				v11 = g_unk53C5E4;
+				v11 = g_poleRecordOffset;
 				v2 = 0;
 			}
-			else if (g_unk53C668 <= 0)
+			else if (g_poleState <= 0)
 			{
-				v11 = g_unk53C5E4;
+				v11 = g_poleRecordOffset;
 
-				int32_t dz = (buzz->transform.pos.z - data[g_unk53C5E4 + 2]) >> 5;
-				int32_t dx = (buzz->transform.pos.x - data[g_unk53C5E4]) >> 5;
+				int32_t dz = (buzz->transform.pos.z - data[g_poleRecordOffset + 2]) >> 5;
+				int32_t dx = (buzz->transform.pos.x - data[g_poleRecordOffset]) >> 5;
 
 				if (dx * dx + dz * dz > 33792)
 				{
-					g_unk53C668 = 0;
-					g_unk53C5E4 = 0;
+					g_poleState = 0;
+					g_poleRecordOffset = 0;
 
 					return 0;
 				}
 			}
 			else
 			{
-				v11 = g_unk53C5E4;
+				v11 = g_poleRecordOffset;
 
-				int32_t dy = data[g_unk53C5E4 + 1] - buzz->transform.pos.y;
+				int32_t dy = data[g_poleRecordOffset + 1] - buzz->transform.pos.y;
 
 				if (dy < -7680)
 				{
-					g_unk53C668 = -1;
+					g_poleState = -1;
 					buzz->jumpState = 5;
 					buzz->animState = 3;
-					g_unk53C61C = 0;
+					g_isJumpStartValid = 0;
 
 					return 1;
 				}
 
-				if (dy >= data[g_unk53C5E4 + 4] - 13824)
+				if (dy >= data[g_poleRecordOffset + 4] - 13824)
 				{
 					buzz->gravityVel = 0;
 					v2 = 2;
-					buzz->transform.pos.y = (data[g_unk53C5E4 + 1] - data[g_unk53C5E4 + 4]) + 13824;
-					v11 = g_unk53C5E4;
+					buzz->transform.pos.y = (data[g_poleRecordOffset + 1] - data[g_poleRecordOffset + 4]) + 13824;
+					v11 = g_poleRecordOffset;
 				}
 			}
 
-			if (g_unk53C668 <= 0)
+			if (g_poleState <= 0)
 				return 0;
 
 			buzz->transform.pos.x -= (buzz->transform.pos.x - data[v11]) >> 2;
 			buzz->velX = 0;
 			buzz->velForward = 0;
-			buzz->transform.pos.z -= (buzz->transform.pos.z - data[g_unk53C5E4 + 2]) >> 2;
+			buzz->transform.pos.z -= (buzz->transform.pos.z - data[g_poleRecordOffset + 2]) >> 2;
 
-			if (data[g_unk53C5E4 + 3] == 2)
+			if (data[g_poleRecordOffset + 3] == 2)
 			{
-				g_unk53C668 = 1;
+				g_poleState = 1;
 
 				if (buzz->supportGraceTimer)
 				{
-					g_unk53C668 = -1;
+					g_poleState = -1;
 
 					return 1;
 				}
@@ -2217,11 +2217,11 @@ namespace Toy2
 				if (buzz->gravityVel > 2048)
 					buzz->gravityVel = 2048;
 
-				g_unk53C668 |= 4;
+				g_poleState |= 4;
 			}
-			else if (g_unk53C668 != 8 || (InputManager::g_directionInputState & 0x40) == 0)
+			else if (g_poleState != 8 || (InputManager::g_directionInputState & 0x40) == 0)
 			{
-				g_unk53C668 = 1;
+				g_poleState = 1;
 
 				if ((InputManager::g_directionInputState & 0x10) != 0)
 				{
@@ -2231,14 +2231,14 @@ namespace Toy2
 					if (v2 != 2)
 					{
 						buzz->gravityVel = -256;
-						g_unk53C668 |= 2u;
+						g_poleState |= 2u;
 					}
 				}
 				else if ((InputManager::g_directionInputState & 0x40) != 0)
 				{
 					if (buzz->supportGraceTimer)
 					{
-						g_unk53C668 = -1;
+						g_poleState = -1;
 
 						return 1;
 					}
@@ -2249,7 +2249,7 @@ namespace Toy2
 						buzz->gravityVel = 1024;
 
 					buzz->transform.angles.yaw += (int32_t)Renderer::g_frameDelta * buzz->gravityVel / 16;
-					g_unk53C668 |= 4;
+					g_poleState |= 4;
 				}
 				else
 				{
@@ -2270,7 +2270,7 @@ namespace Toy2
 			buzz->transform.angles.yaw &= 0xFFFu;
 			buzz->facingAngle = buzz->transform.angles.yaw;
 
-			if (v2 != 2 || (v24 = 1, data[g_unk53C5E4 + 3] != 1))
+			if (v2 != 2 || (v24 = 1, data[g_poleRecordOffset + 3] != 1))
 				v24 = 0;
 
 			if ((InputManager::g_directionInputState & 0x4000) == 0 || (InputManager::g_prevDirectionInputState & 0x4000) != 0)
@@ -2280,7 +2280,7 @@ namespace Toy2
 			}
 			else if (! v24)
 			{
-				if (g_unk53C658)
+				if (g_jumpOffCooldown)
 					return 2;
 
 				buzz->gravityVel = -1024;
@@ -2294,10 +2294,10 @@ namespace Toy2
 				buzz->velX = Numerics::g_sinCosLUT[buzz->transform.angles.yaw & 0xFFF] >> 1;
 				buzz->velForward = Numerics::g_sinCosLUT[(buzz->transform.angles.yaw + 1024) & 0xFFF] >> 1;
 				buzz->jumpState = 1;
-				g_unk53C61C = 0;
+				g_isJumpStartValid = 0;
 				AudioManager::Preset::PlayOneShotSound2(25, (Toy2::CreatureActor*)buzz);
 
-				g_unk53C668 = -1;
+				g_poleState = -1;
 				buzz->collisionFlags = 0;
 				buzz->supportGraceTimer = 0;
 				buzz->animState = 2;
@@ -2312,9 +2312,9 @@ namespace Toy2
 			buzz->velForward = 0;
 			buzz->jumpState = 2;
 			AudioManager::Preset::PlayOneShotSound2(25, (Toy2::CreatureActor*)buzz);
-			g_unk53C61C = 0;
+			g_isJumpStartValid = 0;
 
-			g_unk53C668 = -1;
+			g_poleState = -1;
 			buzz->collisionFlags = 0;
 			buzz->supportGraceTimer = 0;
 			buzz->animState = 2;
@@ -2345,21 +2345,21 @@ namespace Toy2
 			int32_t v34;
 			Vector3I* segment;
 
-			if (! Levels::g_recordData[62] || g_unk53C834)
+			if (! Levels::g_recordData[62] || g_isKnockedBack)
 				return 0;
 
-			v1 = g_unk53C600;
+			v1 = g_ziplineCooldown;
 			data = Levels::g_recordData[62]->data;
 
-			if (g_unk53C600 > 0)
+			if (g_ziplineCooldown > 0)
 			{
-				v1 = g_unk53C600 - Renderer::g_frameDelta;
-				g_unk53C600 = v1;
+				v1 = g_ziplineCooldown - Renderer::g_frameDelta;
+				g_ziplineCooldown = v1;
 
 				if (v1 < 0)
 				{
 					v1 = 0;
-					g_unk53C600 = 0;
+					g_ziplineCooldown = 0;
 				}
 			}
 
@@ -2438,20 +2438,20 @@ namespace Toy2
 
 							if (v16 > -4096 && v16 < 15872)
 							{
-								g_unk53C618 = 1;
-								g_unk53C610 = 2 * i;
+								g_ziplineState = 1;
+								g_ziplineRecordOffset = 2 * i;
 								g_unk53C604 = data->y + 32 * v29;
 								g_ziplineDirection.x = v4 >> 5;
 								g_ziplineDirection.y = v11;
 								g_ziplineDirection.z = v12;
 								Nu3D::Math::NormalizeToFixedPoint(&g_ziplineDirection, &g_ziplineDirection);
-								g_unk53C5D8 = (int32_t)sqrt((double)(v26 * v26 + v12 * v12 + v11 * v11));
-								g_unk53C614 = (int32_t)sqrt((double)(v32 * v32 + v29 * v29 + v34 * v34));
+								g_ziplineLength = (int32_t)sqrt((double)(v26 * v26 + v12 * v12 + v11 * v11));
+								g_ziplineProgress = (int32_t)sqrt((double)(v32 * v32 + v29 * v29 + v34 * v34));
 
-								if (g_unk53C5D8 - g_unk53C614 >= 200)
+								if (g_ziplineLength - g_ziplineProgress >= 200)
 									break;
 
-								g_unk53C618 = 0;
+								g_ziplineState = 0;
 							}
 						}
 
@@ -2462,9 +2462,9 @@ namespace Toy2
 				}
 			}
 
-			if (g_unk53C618 != 1)
+			if (g_ziplineState != 1)
 			{
-				if (g_unk53C618 != 2)
+				if (g_ziplineState != 2)
 					return 0;
 			}
 			else
@@ -2474,27 +2474,27 @@ namespace Toy2
 					actor->velX = 0;
 					actor->velForward = 0;
 
-					if (g_unk53C618 != 2)
+					if (g_ziplineState != 2)
 						return 0;
 				}
 				else
 				{
-					g_unk53C618 = 2;
+					g_ziplineState = 2;
 					g_unk53C604 = 0;
-					g_unk53C658 = 10;
+					g_jumpOffCooldown = 10;
 				}
 			}
 
 			AudioManager::PlaySoundEffect(35, &actor->transform.pos);
-			segment = &Levels::g_recordData[62]->data[g_unk53C610];
+			segment = &Levels::g_recordData[62]->data[g_ziplineRecordOffset];
 			g_unk53C604 += Renderer::g_frameDelta;
 
 			if (g_unk53C604 > 48)
 				g_unk53C604 = 48;
 
-			actor->transform.pos.x = segment->x + ((g_ziplineDirection.x * g_unk53C614) >> 7);
-			actor->transform.pos.y = ((g_ziplineDirection.y * g_unk53C614) >> 7) + segment->y + 15872;
-			v1 = g_ziplineDirection.z * g_unk53C614;
+			actor->transform.pos.x = segment->x + ((g_ziplineDirection.x * g_ziplineProgress) >> 7);
+			actor->transform.pos.y = ((g_ziplineDirection.y * g_ziplineProgress) >> 7) + segment->y + 15872;
+			v1 = g_ziplineDirection.z * g_ziplineProgress;
 			v21 = segment->z;
 			actor->velX = 0;
 			actor->gravityVel = 0;
@@ -2509,21 +2509,21 @@ namespace Toy2
 			actor->transform.angles.yaw = (actor->transform.angles.yaw - (int32_t)Renderer::g_frameDelta * (v21 >> 3) / 2) & 0xFFF;
 			actor->facingAngle = actor->transform.angles.yaw;
 
-			g_unk53C614 += Renderer::g_frameDelta * g_unk53C604;
+			g_ziplineProgress += Renderer::g_frameDelta * g_unk53C604;
 
-			if (g_unk53C614 < g_unk53C5D8
-				&& ((InputManager::g_directionInputState & 0x4000) == 0 || (InputManager::g_prevDirectionInputState & 0x4000) != 0 || g_unk53C658))
+			if (g_ziplineProgress < g_ziplineLength
+				&& ((InputManager::g_directionInputState & 0x4000) == 0 || (InputManager::g_prevDirectionInputState & 0x4000) != 0 || g_jumpOffCooldown))
 			{
 				return 2;
 			}
 
-			g_unk53C618 = 0;
-			g_unk53C600 = 30;
+			g_ziplineState = 0;
+			g_ziplineCooldown = 30;
 			actor->velX = g_unk53C604 * (Numerics::g_sinCosLUT[actor->transform.angles.yaw & 0xFFF] >> 5);
 			actor->velForward = g_unk53C604 * (Numerics::g_sinCosLUT[(actor->transform.angles.yaw + 1024) & 0xFFF] >> 5);
 			actor->gravityVel = -1472;
 			actor->jumpState = 1;
-			g_unk53C61C = 0;
+			g_isJumpStartValid = 0;
 			actor->collisionFlags = 0;
 			actor->supportGraceTimer = 0;
 			actor->animState = 3;
@@ -2551,7 +2551,7 @@ namespace Toy2
 
 			int32_t floorY = transform.pos.y;
 
-			Collision::g_unk72912C = -1;
+			Collision::g_floorPlatformIdx = -1;
 
 			if (Collision::g_collisionMeshInstances[Collision::g_groundContactMeshIdx].typeFlags == 8)
 			{
@@ -2559,7 +2559,7 @@ namespace Toy2
 				int16_t flags;
 				int32_t buzzY;
 
-				Collision::g_unk72912C = platformIdx;
+				Collision::g_floorPlatformIdx = platformIdx;
 				flags = Platform::g_platformDescriptors[platformIdx].flags;
 
 				if ((flags & 8) == 8)
@@ -2677,7 +2677,7 @@ namespace Toy2
 			Collision::g_buzzCollisionStates[index].pushbackVel.y = 0;
 			Collision::g_buzzCollisionStates[index].pushbackVel.z = 0;
 
-			Collision::g_unk72D2AC = 0;
+			Collision::g_wallSegmentPointCount = 0;
 			Collision::g_candidateTriangleCount = 0;
 			Collision::g_unk72D2A8 = 0;
 			Collision::g_unk7291D8 = 0;
@@ -2711,7 +2711,7 @@ namespace Toy2
 				velocity16.z = z;
 			}
 
-			Collision::g_unk7290E4 = 0;
+			Collision::g_nearbyPlatformCount = 0;
 			Collision::g_buzzCollisionStates[index].unkWord20 = 0;
 
 			speed = (int32_t)sqrt((double)(x * x + y * y + z * z));
@@ -2859,7 +2859,7 @@ namespace Toy2
 					{
 						if (mesh->typeFlags)
 						{
-							if ((mesh->unk & 0x100) == 0)
+							if ((mesh->flags & 0x100) == 0)
 							{
 								cellY = (posY - mesh->origin.y) / 32;
 								node = (Collision::CollisionTreeNode*)mesh->collisionTree;
@@ -2975,12 +2975,12 @@ namespace Toy2
 					}
 					else
 					{
-						Collision::g_unk7290A0[Collision::g_unk7290E4] = (int16_t)mesh->platformIdx;
-						Collision::g_unk7290E4++;
+						Collision::g_nearbyPlatformIdx[Collision::g_nearbyPlatformCount] = (int16_t)mesh->platformIdx;
+						Collision::g_nearbyPlatformCount++;
 
 						if (mesh->typeFlags)
 						{
-							if ((mesh->unk & 0x100) == 0)
+							if ((mesh->flags & 0x100) == 0)
 							{
 								cellY = (platformY - mesh->origin.y) / 32;
 								node = (Collision::CollisionTreeNode*)mesh->collisionTree;
@@ -3043,11 +3043,11 @@ namespace Toy2
 			maxCellX = posX / 32;
 			maxCellZ = posZ / 32;
 
-			edgeNode = (uint8_t*)Collision::g_unk7290F0[1];
+			edgeNode = (uint8_t*)Collision::g_terrainListHeads[1];
 
 			if (edgeNode)
 			{
-				count = Collision::g_unk72D2AC;
+				count = Collision::g_wallSegmentPointCount;
 
 				do
 				{
@@ -3085,17 +3085,17 @@ namespace Toy2
 										&& ((edgePoint[0] >= minCellZ && edgePoint[3] <= maxCellZ) || (edgePoint[3] >= minCellZ && edgePoint[0] <= maxCellZ))
 										&& count < 32)
 									{
-										Collision::g_unk728DA0[3 * count] = edgePoint[-2];
-										Collision::g_unk728DA0[3 * count + 1] = edgePoint[-1];
-										Collision::g_unk728DA0[3 * count + 2] = edgePoint[0];
+										Collision::g_wallSegmentPoints[3 * count] = edgePoint[-2];
+										Collision::g_wallSegmentPoints[3 * count + 1] = edgePoint[-1];
+										Collision::g_wallSegmentPoints[3 * count + 2] = edgePoint[0];
 										count++;
-										Collision::g_unk72D2AC = count;
+										Collision::g_wallSegmentPointCount = count;
 
-										Collision::g_unk728DA0[3 * count] = edgePoint[1];
-										Collision::g_unk728DA0[3 * count + 1] = edgePoint[2];
-										Collision::g_unk728DA0[3 * count + 2] = edgePoint[3];
+										Collision::g_wallSegmentPoints[3 * count] = edgePoint[1];
+										Collision::g_wallSegmentPoints[3 * count + 1] = edgePoint[2];
+										Collision::g_wallSegmentPoints[3 * count + 2] = edgePoint[3];
 										count++;
-										Collision::g_unk72D2AC = count;
+										Collision::g_wallSegmentPointCount = count;
 									}
 
 									edgePoint += 3;
@@ -3118,7 +3118,7 @@ namespace Toy2
 
 			stuck = 0;
 
-			if (Collision::g_candidateTriangleCount > 0 || Collision::g_unk72D2AC > 0)
+			if (Collision::g_candidateTriangleCount > 0 || Collision::g_wallSegmentPointCount > 0)
 			{
 				memcpy(&vectorAngles, &buzzActor->transform, sizeof(vectorAngles));
 				Collision::g_unk72D298 = 0;
@@ -3286,26 +3286,26 @@ namespace Toy2
 			buzzActor->floorYPos = UpdateFloorHeight(buzzActor);
 			buzzActor->isOnWalkableFloor = Nu3D::Collision::IsFloorWalkable();
 
-			surfaceQuality = g_unk5281A4;
+			surfaceQuality = g_surfaceQualityOverride;
 
-			if (g_unk5281A4 == -1)
+			if (g_surfaceQualityOverride == -1)
 			{
-				previousQuality = g_unk52B81C;
+				previousQuality = g_surfaceQuality;
 				surfaceQuality = Nu3D::Collision::GetSurfaceQuality(0);
-				g_unk52B81C = surfaceQuality;
+				g_surfaceQuality = surfaceQuality;
 
 				if (! buzzActor->collisionFlags && buzzActor->supportGraceTimer)
 				{
 					surfaceQuality = previousQuality;
-					g_unk52B81C = surfaceQuality;
+					g_surfaceQuality = surfaceQuality;
 				}
 			}
 			else
 			{
-				g_unk52B81C = surfaceQuality;
+				g_surfaceQuality = surfaceQuality;
 			}
 
-			g_unk5281A4 = -1;
+			g_surfaceQualityOverride = -1;
 
 			if (surfaceQuality >= 0 && ! g_levelTransition)
 			{
@@ -3324,27 +3324,27 @@ namespace Toy2
 						buzzActor->collisionFlags = 0;
 						buzzActor->supportGraceTimer = 0;
 
-						surfaceQuality = g_unk52B81C;
+						surfaceQuality = g_surfaceQuality;
 					}
 				}
 				else if (! buzzActor->inhibitMovementTimer && ! buzzActor->stunTimer)
 				{
 					HandleDamage(0, 2);
 
-					surfaceQuality = g_unk52B81C;
+					surfaceQuality = g_surfaceQuality;
 				}
 			}
 
-			if (g_unk53C818)
+			if (g_slideState)
 			{
 				if (surfaceQuality != 13 && buzzActor->supportGraceTimer)
-					g_unk53C818 = 0;
+					g_slideState = 0;
 				else
 					goto LABEL_19;
 			}
 
 			if (surfaceQuality == 13 && buzzActor->supportGraceTimer)
-				g_unk53C818 = 2;
+				g_slideState = 2;
 
 		LABEL_19:
 			if (abs(buzzActor->gravityVel) < 2)
@@ -3421,7 +3421,7 @@ namespace Toy2
 			int32_t gravityVel;
 			int32_t velForward;
 
-			g_unk53C634 = 0;
+			g_contactEffectFlags = 0;
 
 			RefreshDiscAmm();
 
@@ -3469,7 +3469,7 @@ namespace Toy2
 			}
 
 		LBL_APPLY_SURFACE_ACCELERATION:
-			if ((g_unk52B81C & ~3) == 4)
+			if ((g_surfaceQuality & ~3) == 4)
 			{
 				movementParams.groundAccel = (frameDelta << 6) / 4;
 				movementParams.airAccel = 32 * frameDelta / 4;
@@ -3477,11 +3477,11 @@ namespace Toy2
 				movementParams.turnSpeed = turnSpeed;
 			}
 
-			if (g_unk53C818)
+			if (g_slideState)
 			{
 				g_buzzActor.actorFlags &= ~4;
 				movementParams.maxTurnRate = 0;
-				turnDelta = g_unk53C814 - buzzActor->transform.angles.yaw;
+				turnDelta = g_slideYaw - buzzActor->transform.angles.yaw;
 
 				movementParams.groundAccel = 16 * frameDelta / 4;
 				movementParams.airAccel = movementParams.groundAccel;
@@ -3511,7 +3511,7 @@ namespace Toy2
 				}
 
 				if (buzzActor->supportGraceTimer)
-					g_unk53C634 |= 4;
+					g_contactEffectFlags |= 4;
 			}
 
 			if (g_curMoveableObject)
@@ -3553,19 +3553,19 @@ namespace Toy2
 		LBL_UPDATE_ACTION_FLAGS:
 			g_buzzActionState = buzzActor->supportGraceTimer != 0;
 
-			if (g_unk53C83C < 0)
+			if (g_spinCharge < 0)
 				g_buzzActionState |= 0x2;
 
-			if (g_unk53C660)
+			if (g_ledgeClimbTimer)
 				g_buzzActionState |= 0x4;
 
-			if (g_unk53C618)
+			if (g_ziplineState)
 				g_buzzActionState |= 0x8;
 
-			if (g_unk53C668 > 0)
+			if (g_poleState > 0)
 				g_buzzActionState |= 0x10;
 
-			if (g_unk53C838 < 0 || g_unk53C838 == 80)
+			if (g_fallTimer < 0 || g_fallTimer == 80)
 				g_buzzActionState |= 0x20;
 
 			if (g_groundSlamTicker)
@@ -3580,7 +3580,7 @@ namespace Toy2
 			if (g_curMoveableObject)
 				g_buzzActionState |= 0x200;
 
-			if (g_unk53C66C > 15)
+			if (g_swingTimer > 15)
 				g_buzzActionState |= 0x400;
 
 			if (buzzActor->inhibitMovementTimer > 0)
@@ -3595,17 +3595,17 @@ namespace Toy2
 			if (g_gravityBootsDuration)
 				g_buzzActionState |= 0x4000;
 
-			if (g_unk53C608)
+			if (g_isInUpdraft)
 				g_buzzActionState |= 0x8000;
 
-			if (g_unk53C818)
+			if (g_slideState)
 				g_buzzActionState |= 0x10000;
 
 			if (buzzActor->supportGraceTimer)
 			{
-				if (g_unk53C608)
+				if (g_isInUpdraft)
 				{
-					g_unk53C608 = 0;
+					g_isInUpdraft = 0;
 					g_buzzActionState &= ~0x8000;
 				}
 			}
@@ -3679,13 +3679,13 @@ namespace Toy2
 
 			if ((actorFlags & 0x20) != 0)
 			{
-				if (++g_unk53C830 < 3)
+				if (++g_flashCounter < 3)
 				{
 					*(uint8_t*)&buzzActor->actorFlags |= 1;
 				}
 				else
 				{
-					g_unk53C830 = 0;
+					g_flashCounter = 0;
 					*(uint8_t*)&buzzActor->actorFlags &= 0xFE;
 				}
 			}
@@ -3728,12 +3728,12 @@ namespace Toy2
 			}
 
 			if (buzzActor->supportGraceTimer || (buzzActor->stunTimer <= 0 && buzzActor->health >= 0))
-				g_unk53C834 = 0;
+				g_isKnockedBack = 0;
 
-			g_unk53C658 -= frameDelta;
+			g_jumpOffCooldown -= frameDelta;
 
-			if (g_unk53C658 < 0)
-				g_unk53C658 = 0;
+			if (g_jumpOffCooldown < 0)
+				g_jumpOffCooldown = 0;
 
 			if ((InputManager::g_directionInputState & INPUT_VISOR_TOGGLE) != 0 && (InputManager::g_prevDirectionInputState & 0x400) == 0
 				&& (g_buzzActionState & 0xFFF7F) == 1)
@@ -3746,7 +3746,7 @@ namespace Toy2
 				buzzActor->gravityVel = 0;
 				buzzActor->velForward = 0;
 
-				g_unk53C83C = 0;
+				g_spinCharge = 0;
 			}
 
 			gunFlags = Camera::g_cameraState != 0 ? 8 : 0;
@@ -3783,14 +3783,14 @@ namespace Toy2
 
 			moveFlags = Camera::HandleLedgeClimb(buzzActor) | moveFlags;
 
-			if (g_unk53C838 < 0)
+			if (g_fallTimer < 0)
 			{
 				*(uint8_t*)&buzzActor->actorFlags |= 4;
-				g_unk53C838 += frameDelta;
+				g_fallTimer += frameDelta;
 
-				if (g_unk53C838 >= 0)
+				if (g_fallTimer >= 0)
 				{
-					g_unk53C838 = 0;
+					g_fallTimer = 0;
 					*(uint8_t*)&buzzActor->actorFlags &= 0xFB;
 				}
 			}
@@ -3803,9 +3803,9 @@ namespace Toy2
 
 			if (! moveFlags)
 			{
-				if (g_unk53C5DC > 0)
+				if (g_pushStopTimer > 0)
 				{
-					g_unk53C5DC -= frameDelta;
+					g_pushStopTimer -= frameDelta;
 					buzzActor->velX = 0;
 					buzzActor->velForward = 0;
 				}
@@ -3841,7 +3841,7 @@ namespace Toy2
 				UpdateJumpAndGravity(buzzActor, movementParams.initialJumpVelocity, 0);
 
 			LBL_UPDATE_HORIZONTAL_MOVEMENT:
-				if (g_unk53C818)
+				if (g_slideState)
 				{
 					if (movementParams.turnSpeed)
 					{
@@ -3865,7 +3865,7 @@ namespace Toy2
 			gravityVel = buzzActor->gravityVel;
 			buzzActor->motionTargetPos.y = y;
 			buzzActor->motionTargetPos.z = z;
-			g_unk53C810 = gravityVel;
+			g_savedGravityVel = gravityVel;
 
 			velForward = buzzActor->velForward;
 			buzzActor->velX *= frameDelta;
@@ -3900,19 +3900,19 @@ namespace Toy2
 
 			Shadow::QueueStretchedForBuzz(buzzActor->transform.pos.x, buzzActor->floorYPos, buzzActor->transform.pos.z, 100);
 
-			if (g_unk53C818 && buzzActor->collisionFlags && abs(buzzActor->floorYPos - buzzActor->transform.pos.y) < 4096)
-				g_unk53C814 = Nu3D::Math::CartesianToFixedAngle(Collision::g_floorSlope.x, Collision::g_floorSlope.z) & 0xFFF;
+			if (g_slideState && buzzActor->collisionFlags && abs(buzzActor->floorYPos - buzzActor->transform.pos.y) < 4096)
+				g_slideYaw = Nu3D::Math::CartesianToFixedAngle(Collision::g_floorSlope.x, Collision::g_floorSlope.z) & 0xFFF;
 
 			if ((g_buzzActionState & 0x18010) != 0)
 			{
 				groundSlamTimer = 0;
-				g_unk53C838 = 0;
+				g_fallTimer = 0;
 			}
 			else
 			{
-				groundSlamTimer = g_unk53C838;
+				groundSlamTimer = g_fallTimer;
 
-				if (g_unk53C838 < 0)
+				if (g_fallTimer < 0)
 					goto LBL_CHECK_BELOW_LEVEL_LIMIT;
 			}
 
@@ -3922,8 +3922,8 @@ namespace Toy2
 				{
 					if (groundSlamTimer == 80)
 					{
-						g_unk53C838 = -70;
-						g_unk53C634 |= 0x10;
+						g_fallTimer = -70;
+						g_contactEffectFlags |= 0x10;
 
 						AudioManager::PlaySoundEffect(47, &buzzActor->transform.pos);
 
@@ -3931,30 +3931,30 @@ namespace Toy2
 						buzzActor->gravityVel = 0;
 						buzzActor->velForward = 0;
 
-						groundSlamTimer = g_unk53C838;
+						groundSlamTimer = g_fallTimer;
 					}
 
 					if (groundSlamTimer > 0)
 					{
-						g_unk53C838 = 0;
-						g_unk53C634 |= 0x10;
+						g_fallTimer = 0;
+						g_contactEffectFlags |= 0x10;
 					}
 				}
 				else if (groundSlamTimer != 80)
 				{
-					g_unk53C838 = 0;
+					g_fallTimer = 0;
 				}
 			}
 			else
 			{
-				g_unk53C838 = frameDelta + groundSlamTimer;
+				g_fallTimer = frameDelta + groundSlamTimer;
 
 				if (frameDelta + groundSlamTimer > 60)
 				{
 					AudioManager::PlaySoundEffect(22, &buzzActor->transform.pos);
 					g_buzzActor.actorFlags &= ~4;
-					g_unk53C838 = 80;
-					g_unk53C83C = 0;
+					g_fallTimer = 80;
+					g_spinCharge = 0;
 					g_groundSlamTicker = 0;
 					DeactivateRocketBoots();
 				}
@@ -3962,13 +3962,13 @@ namespace Toy2
 
 		LBL_CHECK_BELOW_LEVEL_LIMIT:
 			if (buzzActor->collisionFlags)
-				g_unk53C62C = 0;
+				g_hasFallenBelowLevel = 0;
 
-			if (buzzActor->transform.pos.y > Collision::g_unk729124 + 0x2000 && ! g_levelTransition)
+			if (buzzActor->transform.pos.y > Collision::g_worldMaxY + 0x2000 && ! g_levelTransition)
 			{
-				if (g_unk53C62C < 1)
+				if (g_hasFallenBelowLevel < 1)
 				{
-					++g_unk53C62C;
+					++g_hasFallenBelowLevel;
 
 					if (buzzActor->lives < 9)
 						buzzActor->lives = buzzActor->lives + 1;
@@ -4016,46 +4016,46 @@ namespace Toy2
 			buzzActor->secondaryAnimIdx = -1;
 			buzzActor->visibilityDistance = 1280;
 
-			g_unk53C660 = 0;
-			g_unk53C838 = 0;
-			g_unk53C668 = 0;
-			g_unk53C658 = 0;
-			g_unk53C5E4 = 0;
+			g_ledgeClimbTimer = 0;
+			g_fallTimer = 0;
+			g_poleState = 0;
+			g_jumpOffCooldown = 0;
+			g_poleRecordOffset = 0;
 			g_buzzSlipTimer = 0;
-			g_unk53C618 = 0;
-			g_unk53C600 = 0;
-			g_unk53C610 = 0;
-			g_unk53C83C = 0;
-			g_unk53C650 = 0;
+			g_ziplineState = 0;
+			g_ziplineCooldown = 0;
+			g_ziplineRecordOffset = 0;
+			g_spinCharge = 0;
+			g_spinTimer = 0;
 			g_groundSlamTicker = 0;
 			g_buzzActionState = 0;
 			g_fireChargeTimer = 0;
 			g_fireHoldTimer = 0;
 			g_curMoveableObject = 0;
-			g_unk53C624 = 0;
-			g_unk53C66C = 0;
-			g_unk53C834 = 0;
-			g_unk53C830 = 0;
-			g_unk52B81C = -1;
-			g_unk5281A4 = -1;
-			g_unk53C634 = 0;
-			g_unk53C60C = 0;
-			g_unk53C810 = 0;
+			g_grabAngle = 0;
+			g_swingTimer = 0;
+			g_isKnockedBack = 0;
+			g_flashCounter = 0;
+			g_surfaceQuality = -1;
+			g_surfaceQualityOverride = -1;
+			g_contactEffectFlags = 0;
+			g_footprintTimer = 0;
+			g_savedGravityVel = 0;
 			g_underwaterYLevel = 0;
 			g_currentFluidType = 0;
-			g_unk53C62C = 0;
+			g_hasFallenBelowLevel = 0;
 			g_greenGunCharge = 0;
-			g_unk53C608 = 0;
-			g_unk53C818 = 0;
+			g_isInUpdraft = 0;
+			g_slideState = 0;
 			InputManager::g_directionInputState2Frames = 0;
 			InputManager::g_directionInputState3Frames = 0;
-			g_unk50A098 = 0;
-			g_unk53C678 = 0;
-			g_unk53C5D0 = 0;
-			g_unk53C674 = buzzActor->transform.pos.y;
-			g_unk53C61C = 0;
+			g_idleAnimState = 0;
+			g_turnTimer = 0;
+			g_turnStartYaw = 0;
+			g_jumpStartY = buzzActor->transform.pos.y;
+			g_isJumpStartValid = 0;
 			g_unk53C664 = 0;
-			g_unk53C5DC = 0;
+			g_pushStopTimer = 0;
 		}
 
 		// FUNCTION: TOY2 0x004A28F0 [MATCHED]
@@ -4064,7 +4064,7 @@ namespace Toy2
 			g_buzzActor.actorFlags &= ~8;
 
 			if (g_buzzActor.collisionFlags && ! g_levelTransitionTimer && Collision::IsSafeFooting(0, (uint8_t*)&g_buzzActor.collisionFlags)
-				&& (g_unk52B81C & 0xFFFFFFFC) != 0)
+				&& (g_surfaceQuality & 0xFFFFFFFC) != 0)
 			{
 				g_buzzActor.actorFlags |= 8;
 				g_buzzActor.respawnPos = g_buzzActor.transform.pos;
@@ -4103,55 +4103,55 @@ namespace Toy2
 			// the charge orb on Buzz's hand
 			if (! g_fireChargeTimer || (Camera::g_lockOnActorIdx >= 1000 && Camera::g_cameraState) || g_discLauncherTimer)
 			{
-				if (g_unk830E2C != (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_fireChargeParticle != (Nu3D::Particles::ParticleInstance*)-1)
 				{
-					g_unk830E2C->lifetime = 0;
-					g_unk830E2C->spriteSheet = 0;
-					g_unk830E2C = (Nu3D::Particles::ParticleInstance*)-1;
+					g_fireChargeParticle->lifetime = 0;
+					g_fireChargeParticle->spriteSheet = 0;
+					g_fireChargeParticle = (Nu3D::Particles::ParticleInstance*)-1;
 				}
 			}
 			else
 			{
-				particle = g_unk830E2C;
+				particle = g_fireChargeParticle;
 
-				if (g_unk830E2C == (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_fireChargeParticle == (Nu3D::Particles::ParticleInstance*)-1)
 				{
-					particle = Nu3D::Particles::SpawnFromPreset(g_unk50A0A0.x, g_unk50A0A0.y, g_unk50A0A0.z, 9, 5);
-					g_unk830E2C = particle;
+					particle = Nu3D::Particles::SpawnFromPreset(g_armLaserPos.x, g_armLaserPos.y, g_armLaserPos.z, 9, 5);
+					g_fireChargeParticle = particle;
 				}
 
 				particle->lifetime = 10000;
-				g_unk830E2C->pos.x = g_unk50A0A0.x;
-				g_unk830E2C->pos.y = g_unk50A0A0.y;
-				g_unk830E2C->pos.z = g_unk50A0A0.z;
+				g_fireChargeParticle->pos.x = g_armLaserPos.x;
+				g_fireChargeParticle->pos.y = g_armLaserPos.y;
+				g_fireChargeParticle->pos.z = g_armLaserPos.z;
 
 				if (g_greenGunCharge)
 				{
 					if (g_fireChargeTimer < 16)
-						g_unk830E2C->colourG = 8 * g_fireChargeTimer;
+						g_fireChargeParticle->colourG = 8 * g_fireChargeTimer;
 
 					if (g_fireChargeTimer > 52)
-						g_unk830E2C->colourG = -8 * g_fireChargeTimer;
+						g_fireChargeParticle->colourG = -8 * g_fireChargeTimer;
 
-					g_unk830E2C->colourR = 0;
+					g_fireChargeParticle->colourR = 0;
 				}
 				else
 				{
 					if (g_fireChargeTimer < 16)
-						g_unk830E2C->colourR = 8 * g_fireChargeTimer;
+						g_fireChargeParticle->colourR = 8 * g_fireChargeTimer;
 
 					if (g_fireChargeTimer > 52)
-						g_unk830E2C->colourR = -8 * g_fireChargeTimer;
+						g_fireChargeParticle->colourR = -8 * g_fireChargeTimer;
 
 					if (g_fireHoldTimer <= 0)
-						g_unk830E2C->colourG = 0;
+						g_fireChargeParticle->colourG = 0;
 					else
-						g_unk830E2C->colourG = 2 * g_fireHoldTimer;
+						g_fireChargeParticle->colourG = 2 * g_fireHoldTimer;
 				}
 			}
 
-			// footstep effects, g_unk53C634 holds the foot (1 and 2) and the surface (4, 8 and 16) Buzz is standing on
-			flags = g_unk53C634;
+			// footstep effects, g_contactEffectFlags holds the foot (1 and 2) and the surface (4, 8 and 16) Buzz is standing on
+			flags = g_contactEffectFlags;
 			stepSound = 0;
 
 			if ((flags & 1) != 0)
@@ -4202,20 +4202,20 @@ namespace Toy2
 
 				if (((flags & 0x10) != 0 || v7) && g_buzzActor.supportGraceTimer)
 				{
-					switch (g_unk52B81C)
+					switch (g_surfaceQuality)
 					{
 						case -1:
 						case 13:
-							if (g_unk53C60C > 0 && flags > 0 && flags <= 3)
+							if (g_footprintTimer > 0 && flags > 0 && flags <= 3)
 							{
 								particle = Nu3D::Particles::SpawnFromPreset(
 									g_buzzActor.transform.pos.x + spawnX,
 									g_buzzActor.transform.pos.y,
 									g_buzzActor.transform.pos.z + spawnZ,
-									(g_unk53C60C & 0xFFFF) + 30,
+									(g_footprintTimer & 0xFFFF) + 30,
 									2);
 								particle->groundAlignRot = (-1024 - g_buzzActor.transform.angles.yaw) & 0xFFF;
-								flags = g_unk53C634;
+								flags = g_contactEffectFlags;
 							}
 
 							if ((flags & 4) != 0)
@@ -4234,7 +4234,7 @@ namespace Toy2
 							}
 							break;
 						case 0:
-							g_unk53C60C = 0xB40001;
+							g_footprintTimer = 0xB40001;
 
 							if (! v6)
 							{
@@ -4254,12 +4254,12 @@ namespace Toy2
 							}
 							break;
 						case 4:
-							g_unk53C60C = 0xB40002;
+							g_footprintTimer = 0xB40002;
 							Nu3D::Particles::SpawnFromPreset(
 								g_buzzActor.transform.pos.x + spawnX, g_buzzActor.transform.pos.y, g_buzzActor.transform.pos.z + spawnZ, v6 + 27, 2);
 							break;
 						case 5:
-							g_unk53C60C = 11796483;
+							g_footprintTimer = 11796483;
 
 							if (v6)
 							{
@@ -4284,12 +4284,12 @@ namespace Toy2
 				}
 			}
 
-			if (g_unk53C60C > 0)
+			if (g_footprintTimer > 0)
 			{
-				g_unk53C60C += -65536 * Renderer::g_frameDelta;
+				g_footprintTimer += -65536 * Renderer::g_frameDelta;
 
-				if (g_unk53C60C < 0)
-					g_unk53C60C = 0;
+				if (g_footprintTimer < 0)
+					g_footprintTimer = 0;
 			}
 
 			// splash, water tint and the bubbles of the fluid Buzz is in
@@ -4392,19 +4392,19 @@ namespace Toy2
 
 			if (g_buzzActor.transform.pos.y <= surfaceY)
 			{
-				if (g_unk830D30 > surfaceY)
+				if (g_prevBuzzY > surfaceY)
 				{
 					if (fluidType == 1)
-						g_unk53C60C = 11796482;
+						g_footprintTimer = 11796482;
 					else if (fluidType == 2)
-						g_unk53C60C = 11796504;
+						g_footprintTimer = 11796504;
 				}
 			}
 			else
 			{
-				if (g_unk830D30 <= surfaceY)
+				if (g_prevBuzzY <= surfaceY)
 				{
-					if (g_unk53C838 == 80)
+					if (g_fallTimer == 80)
 					{
 						count = 20;
 						presetIdx = 14;
@@ -4447,7 +4447,7 @@ namespace Toy2
 				}
 
 				surfaceY = g_underwaterYLevel;
-				g_unk53C60C = 0;
+				g_footprintTimer = 0;
 			}
 
 			bandIdx = 9;
@@ -4461,7 +4461,7 @@ namespace Toy2
 					g_buzzActor.transform.pos.x, surfaceY, g_buzzActor.transform.pos.z, spriteBase + (*g_randDatBufferPtr++ & 1), 2);
 			}
 
-			if (g_unk53C650 || (bubbleIdx = 7, g_unk53C83C < -120))
+			if (g_spinTimer || (bubbleIdx = 7, g_spinCharge < -120))
 				bubbleIdx = 2;
 
 			if ((g_buzzActor.actorFlags & Actor::ACTOR_AIRBORNE_SPECIAL) != 0 && ! (*g_randDatBufferPtr++ & 3))
@@ -4497,18 +4497,18 @@ namespace Toy2
 				}
 			}
 		LABEL_144:
-			g_unk830D30 = g_buzzActor.transform.pos.y;
+			g_prevBuzzY = g_buzzActor.transform.pos.y;
 
 			if (g_buzzActor.supportGraceTimer && stepSound)
 			{
-				if (g_unk52B81C == -1)
+				if (g_surfaceQuality == -1)
 				{
 				LABEL_152:
 					soundIdx = 0;
 				}
 				else
 				{
-					switch (g_unk53C60C & 0xFFFF)
+					switch (g_footprintTimer & 0xFFFF)
 					{
 						case 1:
 							soundIdx = 1;
@@ -4654,22 +4654,22 @@ namespace Toy2
 			if (! g_grappleState)
 				return;
 
-			g_unk53C838 = 0;
+			g_fallTimer = 0;
 
 			if ((g_grappleState & 1) == 0)
 				goto LABEL_14;
 
-			g_buzzActor.facingAngle = Nu3D::Math::CartesianToFixedAngle(g_grappleTargetPos.pos.x - g_unk50A0A0.x, g_grappleTargetPos.pos.z - g_unk50A0A0.z);
+			g_buzzActor.facingAngle = Nu3D::Math::CartesianToFixedAngle(g_grappleTargetPos.pos.x - g_armLaserPos.x, g_grappleTargetPos.pos.z - g_armLaserPos.z);
 
 			g_grappleProgress += 2 * Renderer::g_frameDelta;
 
 			if (g_grappleProgress <= g_grappleDistance)
 			{
-				direction.pos.x = g_grappleProgress * (g_grappleTargetPos.pos.x - g_unk50A0A0.x) / g_grappleDistance;
-				direction.pos.y = g_grappleProgress * (g_grappleTargetPos.pos.y - g_unk50A0A0.y) / g_grappleDistance;
-				direction.pos.z = g_grappleProgress * (g_grappleTargetPos.pos.z - g_unk50A0A0.z) / g_grappleDistance;
+				direction.pos.x = g_grappleProgress * (g_grappleTargetPos.pos.x - g_armLaserPos.x) / g_grappleDistance;
+				direction.pos.y = g_grappleProgress * (g_grappleTargetPos.pos.y - g_armLaserPos.y) / g_grappleDistance;
+				direction.pos.z = g_grappleProgress * (g_grappleTargetPos.pos.z - g_armLaserPos.z) / g_grappleDistance;
 
-				Renderer::Beam::QueueBeam(34, 30, 400, (Transform*)&g_unk50A0A0, &direction, 0x80, 0x60, 0x20);
+				Renderer::Beam::QueueBeam(34, 30, 400, (Transform*)&g_armLaserPos, &direction, 0x80, 0x60, 0x20);
 
 			LABEL_14:
 				if (g_grappleState == 2)
@@ -4693,11 +4693,11 @@ namespace Toy2
 					{
 						AudioManager::PlaySoundEffect(83, &g_buzzActor.transform.pos);
 
-						direction.pos.x = g_grappleTargetPos.pos.x - g_unk50A0A0.x;
-						direction.pos.y = g_grappleTargetPos.pos.y - g_unk50A0A0.y;
-						direction.pos.z = g_grappleTargetPos.pos.z - g_unk50A0A0.z;
+						direction.pos.x = g_grappleTargetPos.pos.x - g_armLaserPos.x;
+						direction.pos.y = g_grappleTargetPos.pos.y - g_armLaserPos.y;
+						direction.pos.z = g_grappleTargetPos.pos.z - g_armLaserPos.z;
 
-						Renderer::Beam::QueueBeam(34, 30, 400, (Transform*)&g_unk50A0A0, &direction, 0x80, 0x60, 0x20);
+						Renderer::Beam::QueueBeam(34, 30, 400, (Transform*)&g_armLaserPos, &direction, 0x80, 0x60, 0x20);
 
 						direction.pos.y = (g_grappleTargetPos.pos.y - g_buzzActor.transform.pos.y + 5632) >> 3;
 						direction.pos.x = (g_grappleTargetPos.pos.x - g_buzzActor.transform.pos.x) >> 3;

@@ -16,9 +16,9 @@ namespace AudioManager
 		int16_t volume;
 		int16_t unkWord4;
 		int16_t unkWord5;
-		int16_t unkWord6;
-		int16_t unkWord7;
-		int16_t unkWord8;
+		int16_t vibrationTimeA;
+		int16_t vibrationTimeB;
+		int16_t vibrationStrength;
 	};
 
 	extern int32_t g_curTrackIndex;

@@ -309,7 +309,7 @@ namespace Nu3D
 			g_viewClipRect = viewportCache->clipRect;
 			g_fustrumInfo.fustrumCount = viewportCache->frustumCount;
 
-			if (g_fustrumInfo.unkInt7)
+			if (g_fustrumInfo.clipViewport)
 				SetClipRect(g_viewClipRect.top, g_viewClipRect.left, g_viewClipRect.bottom, g_viewClipRect.right);
 
 			Camera::RebuildTransformPipeline();

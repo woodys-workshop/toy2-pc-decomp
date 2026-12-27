@@ -38,7 +38,7 @@ namespace Toy2
 
 		extern PlatformDescriptor g_platformDescriptors[32];
 		extern PathPlatform g_pathPlatforms[5];
-		extern int32_t g_unk559E80;
+		extern int32_t g_ledgeClimbPlatformIdx;
 
 		int32_t SamplePoint(int32_t pathIdx, int32_t position, Vector3I* out);
 		void InitPathPlatform(

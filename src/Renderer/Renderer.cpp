@@ -76,7 +76,7 @@ namespace Renderer
 	Nu3D::Material* g_whiteMaterial;
 
 	// GLOBAL: TOY2 0x009F5FF8
-	int32_t g_unk9F5FF8;
+	int32_t g_useLighting;
 
 	// GLOBAL: TOY2 0x009F6000
 	int32_t g_useVertexColorMod;
@@ -494,7 +494,7 @@ namespace Renderer
 
 		g_whiteMaterial = Nu3D::Material::CreateFromColor(&whiteColor);
 
-		g_unk9F5FF8 = 0;
+		g_useLighting = 0;
 		g_useVertexColorMod = 0;
 
 		SoftwareRenderer::g_viewportRect = 0;
@@ -1865,10 +1865,10 @@ namespace Renderer
 	}
 
 	// FUNCTION: TOY2 0x004B9A60
-	int32_t Set9F5FF8(int32_t value)
+	int32_t EnableLighting(int32_t value)
 	{
-		int32_t result = g_unk9F5FF8;
-		g_unk9F5FF8 = value;
+		int32_t result = g_useLighting;
+		g_useLighting = value;
 
 		return result;
 	}

@@ -18,7 +18,7 @@ namespace Renderer
 
 	extern int32_t g_additionalRenderFlags;
 	extern float g_lodFactor;
-	extern int32_t g_unk9F5FF8;
+	extern int32_t g_useLighting;
 	extern int32_t g_useVertexColorMod;
 	extern int32_t g_vertexColorModBlue;
 	extern int32_t g_vertexColorModGreen;

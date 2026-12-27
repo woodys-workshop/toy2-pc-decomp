@@ -10,11 +10,11 @@ namespace Toy2
 		extern int32_t g_unk4F1CDC[4];
 		extern int32_t g_unk4F1CEC[4];
 		extern int32_t g_unk4F1CFC[4];
-		extern int32_t g_unk52F798;
-		extern int32_t g_unk52F7CC;
-		extern int32_t g_unk52F804;
-		extern int32_t g_unk52F864;
-		extern int32_t g_unk52F884;
+		extern int32_t g_tintBlink;
+		extern int32_t g_bossCell;
+		extern int32_t g_bossState;
+		extern int32_t g_hitFlashTimer;
+		extern int32_t g_lastBossPhase;
 
 		void Initialize();
 		void Interactions();

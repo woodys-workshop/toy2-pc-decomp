@@ -248,7 +248,7 @@ namespace Toy2
 					g_retreatTargetX = -g_retreatTargetX;
 				}
 
-				Camera::g_unk50A118 = slimeMan->transform.pos;
+				Camera::g_cameraFocusPos = slimeMan->transform.pos;
 
 				if (g_tickState[11] && ! g_hitTimer)
 				{
@@ -345,7 +345,7 @@ namespace Toy2
 
 				if (! Camera::g_cutsceneTimer)
 				{
-					g_unk830CC4 = 1;
+					g_tokenCollectState = 1;
 					g_slimeManState = 4;
 				}
 			}
@@ -417,7 +417,7 @@ namespace Toy2
 				}
 			}
 
-			g_unk52B7E0 = 54 * (slimeMan->actorPhase - 10) / 10;
+			g_bossHealthBar = 54 * (slimeMan->actorPhase - 10) / 10;
 		}
 
 	}

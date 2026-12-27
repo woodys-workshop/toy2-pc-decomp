@@ -39,13 +39,13 @@ namespace Toy2
 		uint8_t g_unk52ADD8[512];
 
 		// GLOBAL: TOY2 0x0050A54C
-		int32_t g_unk50A54C = -1;
+		int32_t g_lastRemovedActor = -1;
 
 		struct HitStruct
 		{
 			int16_t unkShort1;
-			int16_t unkShort2;
-			int16_t unkShort3;
+			int16_t damageCooldown;
+			int16_t damage;
 		};
 
 		// GLOBAL: TOY2 0x004E066C
@@ -411,11 +411,11 @@ namespace Toy2
 		int32_t g_unk52FE34;
 
 		// GLOBAL: TOY2 0x004E0570
-		CreatureAnimationSequences g_unk4E0588 = {
+		CreatureAnimationSequences g_animSequences = {
 			{ 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x16 },
 			{ (uint8_t*)0xBFF, g_unk4E0374, g_unk4E0390, g_unk4E03A0, g_unk4E03A4, g_unk4E03B0, g_unk4E03BC, g_unk4E03C4,			g_unk4E03D8,
 			  g_unk4E03FC,	   g_unk4E0418, g_unk4E0420, g_unk4E0434, g_unk4E0444, g_unk4E044C, g_unk4E0454, g_unk4E0460,			g_unk4E0474,
-			  g_unk4E0480,	   g_unk4E0494, g_unk4E04A0, g_unk4E04B4, g_unk4E04C8, g_unk4E04F0, g_unk4E053C, (uint8_t*)&g_unk4E0588 }
+			  g_unk4E0480,	   g_unk4E0494, g_unk4E04A0, g_unk4E04B4, g_unk4E04C8, g_unk4E04F0, g_unk4E053C, (uint8_t*)&g_animSequences }
 		};
 
 		// FUNCTION: TOY2 0x00407150
@@ -424,7 +424,7 @@ namespace Toy2
 			memset(g_levelActors, 0, sizeof(g_levelActors));
 			memset(g_unk52ADD8, 0, sizeof(g_unk52ADD8));
 
-			g_unk50A54C = -1;
+			g_lastRemovedActor = -1;
 			g_activeActors[0] = 0;
 			g_unk52EF48 = 0;
 			g_unk52EF88 = 0;
@@ -477,27 +477,27 @@ namespace Toy2
 		// FUNCTION: TOY2 0x00405C80
 		void StepCreatureAnimFrame(Toy2::CreatureActor* actor)
 		{
-			uint8_t* sequence = (uint8_t*)actor->unkVar30;
+			uint8_t* sequence = (uint8_t*)actor->animSequence;
 
 			if (sequence[2] != 0xFF || sequence[3] != 0)
 			{
 				++sequence;
-				actor->unkVar30 = (int32_t)sequence;
+				actor->animSequence = (int32_t)sequence;
 
 				if (*sequence == 0xFF)
 				{
 					if (sequence[1] != 1)
 					{
-						actor->unkVar30 = (int32_t)(sequence - sequence[1]);
+						actor->animSequence = (int32_t)(sequence - sequence[1]);
 					}
 					else
 					{
-						actor->unkVar30 = (int32_t)(sequence - 1);
+						actor->animSequence = (int32_t)(sequence - 1);
 						actor->primaryAnimTime |= 0xFFFF;
 					}
 				}
 
-				uint8_t* current = (uint8_t*)actor->unkVar30;
+				uint8_t* current = (uint8_t*)actor->animSequence;
 				int32_t oldTime = actor->primaryAnimTime;
 
 				actor->primaryAnimTime = oldTime & 0xFFFF;
@@ -514,9 +514,9 @@ namespace Toy2
 		{
 			actor->primaryAnimIdx = state;
 
-			uint8_t* animSet = g_unk4E0588[animIdx];
+			uint8_t* animSet = g_animSequences[animIdx];
 
-			actor->unkVar30 = (int32_t)animSet;
+			actor->animSequence = (int32_t)animSet;
 			actor->primaryAnimTime = *animSet << 16;
 		}
 
@@ -552,100 +552,100 @@ namespace Toy2
 					case 3:
 					case 14:
 						actor->primaryAnimIdx = 2;
-						actor->unkVar30 = (int32_t)g_unk4E0588[1];
+						actor->animSequence = (int32_t)g_animSequences[1];
 						burstCount = 3;
-						actor->unkVar29 = -94;
-						actor->primaryAnimTime = *g_unk4E0588[1] << 16;
+						actor->killTimer = -94;
+						actor->primaryAnimTime = *g_animSequences[1] << 16;
 						spawnBurst = 1;
 						break;
 					case 4:
 						actor->primaryAnimIdx = 2;
-						actor->unkVar30 = (int32_t)g_unk4E0588[7];
+						actor->animSequence = (int32_t)g_animSequences[7];
 						burstCount = 3;
-						actor->unkVar29 = -62;
-						actor->primaryAnimTime = *g_unk4E0588[7] << 16;
+						actor->killTimer = -62;
+						actor->primaryAnimTime = *g_animSequences[7] << 16;
 						spawnBurst = 1;
 						break;
 					case 15:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						Particles::SpawnBurstRingAtPoint(&actor->transform.pos, 0x20, 0x20, 0x20, 0x2000);
 						burstSound = 1;
 						break;
 					case 16:
 					case 25:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						burstCount = 6;
 						AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
 						spawnBurst = 1;
 						break;
 					case 20:
 						actor->primaryAnimIdx = 1;
-						actor->unkVar30 = (int32_t)g_unk4E0588[20];
+						actor->animSequence = (int32_t)g_animSequences[20];
 						burstCount = 3;
-						actor->unkVar29 = -70;
-						actor->primaryAnimTime = *g_unk4E0588[20] << 16;
+						actor->killTimer = -70;
+						actor->primaryAnimTime = *g_animSequences[20] << 16;
 						spawnBurst = 1;
 						break;
 					case 21:
 						Particles::SpawnBurstRingAtActor(actor, 0x60, 0x70, 0x80, 12288);
-						actor->unkVar29 = -8;
+						actor->killTimer = -8;
 						break;
 					case 22:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						Particles::SpawnBurstRingAtPoint(&actor->transform.pos, 0x80, 0, 0, 20480);
 						burstSound = 1;
 						break;
 					case 24:
 						actor->gravityVel = -2816;
 						actor->primaryAnimIdx = 2;
-						actor->unkVar30 = (int32_t)g_unk4E0588[1];
+						actor->animSequence = (int32_t)g_animSequences[1];
 						burstCount = 3;
-						actor->unkVar29 = -94;
-						actor->primaryAnimTime = *g_unk4E0588[1] << 16;
-						actor->unkShort2 = 10000;
+						actor->killTimer = -94;
+						actor->primaryAnimTime = *g_animSequences[1] << 16;
+						actor->respawnDelay = 10000;
 						spawnBurst = 1;
 						break;
 					case 27:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						burstCount = 4;
 						spawnBurst = 1;
 						break;
 					case 31:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						Particles::SpawnBurstRingAtPoint(&actor->transform.pos, 0, 0, 0x80, 12288);
 						burstSound = 1;
 						break;
 					case 32:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						Particles::SpawnBurstRingAtPoint(&actor->transform.pos, 0, 0x80, 0, 12288);
 						burstSound = 1;
 						break;
 					case 33:
 					case 46:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						burstCount = -5;
 						spawnBurst = 1;
 						break;
 					case 41:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						burstCount = -5;
 						AudioManager::PlaySoundEffect(89, &actor->transform.pos);
 						spawnBurst = 1;
 						break;
 					case 48:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						Particles::SpawnBurstRingAtPoint(&actor->transform.pos, 0x80, 0, 0, 0);
 						burstSound = 1;
 						break;
 					case 54:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						Particles::SpawnBurstRingAtPoint(&actor->transform.pos, 0, 0, 0x80, 20480);
 						burstCount = 6;
 						AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
 						spawnBurst = 1;
 						break;
 					default:
-						actor->unkVar29 = -1;
+						actor->killTimer = -1;
 						break;
 				}
 
@@ -654,7 +654,7 @@ namespace Toy2
 
 				if (spawnBurst)
 				{
-					int16_t* attachOffset = (int16_t*)actor->unkVar34;
+					int16_t* attachOffset = (int16_t*)actor->attachBone;
 					int32_t spawnX = actor->transform.pos.x + attachOffset[0];
 					int32_t spawnY = actor->transform.pos.y + attachOffset[1];
 					int32_t spawnZ = actor->transform.pos.z + attachOffset[2];
@@ -704,9 +704,9 @@ namespace Toy2
 
 			if ((phase & 2) != 0)
 			{
-				g_unk50A54C = (int32_t)actor;
+				g_lastRemovedActor = (int32_t)actor;
 
-				if (! actor->unkShort2)
+				if (! actor->respawnDelay)
 					actor->creatureId = 0;
 
 				actor->actorFlags &= 0xFFFC;
@@ -778,9 +778,9 @@ namespace Toy2
 				latSpeedTarget = 32;
 			}
 
-			actor->unkShort1 = actor->unkShort1 - (Renderer::g_frameDelta);
+			actor->scriptWaitTimer = actor->scriptWaitTimer - (Renderer::g_frameDelta);
 
-			if (actor->unkShort1 < 0)
+			if (actor->scriptWaitTimer < 0)
 			{
 				int32_t scriptFlag = 0;
 
@@ -791,13 +791,13 @@ namespace Toy2
 					switch ((int16_t)*movementData)
 					{
 						case 1:
-							actor->unkShort1 = movementData[1];
+							actor->scriptWaitTimer = movementData[1];
 							movementData += 2;
 							break;
 						case 2:
-							actor->unkShort1 = *g_randDatBufferPtr & movementData[1];
+							actor->scriptWaitTimer = *g_randDatBufferPtr & movementData[1];
 							++g_randDatBufferPtr;
-							actor->unkShort1 += movementData[2];
+							actor->scriptWaitTimer += movementData[2];
 							movementData += 3;
 							break;
 						case 3: {
@@ -896,9 +896,9 @@ namespace Toy2
 						case 13: {
 							actor->primaryAnimIdx = movementData[1];
 
-							uint8_t* animSet = g_unk4E0588[(int16_t)movementData[2]];
+							uint8_t* animSet = g_animSequences[(int16_t)movementData[2]];
 
-							actor->unkVar30 = (int32_t)animSet;
+							actor->animSequence = (int32_t)animSet;
 							actor->primaryAnimTime = *animSet << 16;
 							movementData += 3;
 							break;
@@ -1086,11 +1086,11 @@ namespace Toy2
 			{
 				case 6:
 					snapFlag = 1;
-					actor->unkShort1 = 20;
+					actor->scriptWaitTimer = 20;
 					break;
 				case 7:
 					snapFlag = 2;
-					actor->unkShort1 = 20;
+					actor->scriptWaitTimer = 20;
 					break;
 				case 32:
 					actor->targetYaw =
@@ -1167,7 +1167,7 @@ namespace Toy2
 				}
 
 				if (chaseFlag)
-					actor->unkShort1 = actor->unkShort1 + Renderer::g_frameDelta;
+					actor->scriptWaitTimer = actor->scriptWaitTimer + Renderer::g_frameDelta;
 
 				actorFlags = 1;
 
@@ -1415,7 +1415,7 @@ namespace Toy2
 					{
 						if (snapFlag)
 						{
-							actor->unkShort1 = 0;
+							actor->scriptWaitTimer = 0;
 							actor->movementData = actor->movementData + 1;
 
 							if ((actor->actorFlags & ACTOR_VEL_CLAMP_OVERRIDE) != 0)
@@ -1523,7 +1523,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x00408A60
 		void HandleDamage(Toy2::CreatureActor* actor, int32_t angle, int32_t hitType)
 		{
-			g_unk50A54C = -1;
+			g_lastRemovedActor = -1;
 
 			if (g_hitStructs[hitType].unkShort1 != 2 || (actor->creatureRam->defenseMode & 1) != 0)
 			{
@@ -1536,7 +1536,7 @@ namespace Toy2
 
 				if (! actor->damageCooldownTimer)
 				{
-					actor->damageCooldownTimer = g_hitStructs[hitType].unkShort2;
+					actor->damageCooldownTimer = g_hitStructs[hitType].damageCooldown;
 
 					if (g_hitStructs[hitType].unkShort1)
 					{
@@ -1555,7 +1555,7 @@ namespace Toy2
 						// Phases below 100 take health damage.
 						if (actor->actorPhase < 100)
 						{
-							actor->actorPhase -= g_hitStructs[hitType].unkShort3;
+							actor->actorPhase -= g_hitStructs[hitType].damage;
 							AudioManager::PlaySoundEffect(9, &actor->transform.pos);
 						}
 
@@ -1565,7 +1565,7 @@ namespace Toy2
 								| ACTOR_VEL_CLAMP_OVERRIDE | ACTOR_NO_DESPAWN | ACTOR_UNUSED_1000 | ACTOR_FORCE_REMOVE | ACTOR_CAMERA_HOVER
 								| ACTOR_UNKNOWN_8000;
 							actor->actorPhase = 999;
-							actor->unkShort1 = 0;
+							actor->scriptWaitTimer = 0;
 							actor->movementData = g_movementData[2];
 							Kill(actor, 1);
 						}
@@ -1686,12 +1686,12 @@ namespace Toy2
 			// the actor reminds Buzz of the quest from time to time
 			if (! *state && (g_levelActors[actorIdx].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_inCutscene & 1) == 0)
 			{
-				Gadget::g_unk830C98 -= Renderer::g_frameDelta;
+				Gadget::g_questRewardSoundTimer -= Renderer::g_frameDelta;
 
-				if (Gadget::g_unk830C98 < 0)
+				if (Gadget::g_questRewardSoundTimer < 0)
 				{
 					int32_t random = *g_randDatBufferPtr++;
-					Gadget::g_unk830C98 = 2 * random + 240;
+					Gadget::g_questRewardSoundTimer = 2 * random + 240;
 
 					AudioManager::PlayOneShotSound3DActor(
 						&g_levelActors[actorIdx],
@@ -1740,7 +1740,7 @@ namespace Toy2
 							AudioManager::g_soundEffectPresets[174].volume,
 							&actor->transform.pos);
 
-						Gadget::g_unk830D1C = 1;
+						Gadget::g_questRewardGiven = 1;
 						Dialogue::Begin(actorIdx, recordIdx, "well done buzz! here is your pizza planet ^token^.", camAngle, camAngleValue, pickupSlotIdx);
 					}
 				}
@@ -1750,17 +1750,17 @@ namespace Toy2
 		// FUNCTION: TOY2 0x004A1E60
 		void RotatingHint(int32_t actorIdx, int32_t recordIdx, char** hintTable)
 		{
-			if (Gadget::g_unk830D24 == -1 && (g_levelActors[actorIdx].actorFlags & ACTOR_CUTSCENE_MOVE) != 0)
-				Gadget::g_unk830D24 = *g_randDatBufferPtr++ & 3;
+			if (Gadget::g_nextHintIdx == -1 && (g_levelActors[actorIdx].actorFlags & ACTOR_CUTSCENE_MOVE) != 0)
+				Gadget::g_nextHintIdx = *g_randDatBufferPtr++ & 3;
 
 			if ((g_levelActors[actorIdx].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_inCutscene & 1) == 0)
 			{
-				Gadget::g_unk830CA4 -= Renderer::g_frameDelta;
+				Gadget::g_rotatingHintSoundTimer -= Renderer::g_frameDelta;
 
-				if (Gadget::g_unk830CA4 < 0)
+				if (Gadget::g_rotatingHintSoundTimer < 0)
 				{
 					int32_t random = *g_randDatBufferPtr++;
-					Gadget::g_unk830CA4 = 2 * random + 240;
+					Gadget::g_rotatingHintSoundTimer = 2 * random + 240;
 
 					AudioManager::PlayOneShotSound3DActor(
 						&g_levelActors[actorIdx],
@@ -1776,8 +1776,8 @@ namespace Toy2
 			// Buzz talks to the actor
 			if ((flags & ACTOR_PLAYER_TRIGGER) != 0)
 			{
-				if (Gadget::g_unk830D24 == -1)
-					Gadget::g_unk830D24 = 0;
+				if (Gadget::g_nextHintIdx == -1)
+					Gadget::g_nextHintIdx = 0;
 
 				flags &= ~ACTOR_PLAYER_TRIGGER;
 				g_levelActors[actorIdx].actorFlags = flags;
@@ -1795,9 +1795,9 @@ namespace Toy2
 						AudioManager::g_soundEffectPresets[171].volume,
 						&g_levelActors[actorIdx].transform.pos);
 
-					int32_t hintIdx = Gadget::g_unk830D24;
+					int32_t hintIdx = Gadget::g_nextHintIdx;
 
-					if (((tokens >> Gadget::g_unk830D24) & 1) != 0)
+					if (((tokens >> Gadget::g_nextHintIdx) & 1) != 0)
 					{
 						do
 						{
@@ -1805,15 +1805,15 @@ namespace Toy2
 								hintIdx = 0;
 						} while (((tokens >> hintIdx) & 1) != 0);
 
-						Gadget::g_unk830D24 = hintIdx;
+						Gadget::g_nextHintIdx = hintIdx;
 					}
 
 					int32_t nextHintIdx = hintIdx + 1;
 					hint = hintTable[nextHintIdx - 1];
-					Gadget::g_unk830D24 = nextHintIdx;
+					Gadget::g_nextHintIdx = nextHintIdx;
 
 					if (nextHintIdx > 4)
-						Gadget::g_unk830D24 = 0;
+						Gadget::g_nextHintIdx = 0;
 				}
 				else
 				{
@@ -1836,12 +1836,12 @@ namespace Toy2
 		{
 			if ((g_levelActors[actorIdx].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_inCutscene & 1) == 0)
 			{
-				Gadget::g_unk830D34 -= Renderer::g_frameDelta;
+				Gadget::g_itemReturnSoundTimer -= Renderer::g_frameDelta;
 
-				if (Gadget::g_unk830D34 < 0)
+				if (Gadget::g_itemReturnSoundTimer < 0)
 				{
 					int32_t random = *g_randDatBufferPtr++;
-					Gadget::g_unk830D34 = 2 * random + 240;
+					Gadget::g_itemReturnSoundTimer = 2 * random + 240;
 
 					AudioManager::PlayOneShotSound3DActor(
 						&g_levelActors[actorIdx],
@@ -1860,13 +1860,13 @@ namespace Toy2
 				flags &= ~ACTOR_PLAYER_TRIGGER;
 				g_levelActors[actorIdx].actorFlags = flags;
 
-				// Gadget::g_unk830D48 is 0 when the item is back, positive while it is still missing and the negative piece that was found
-				if (! Gadget::g_unk830D48)
+				// Gadget::g_missingPartNode is 0 when the item is back, positive while it is still missing and the negative piece that was found
+				if (! Gadget::g_missingPartNode)
 					Dialogue::Begin(actorIdx, recordIdx, textComplete, camAngleValue, camAngle, -1);
 
-				bool foundPiece = Gadget::g_unk830D48 < 0;
+				bool foundPiece = Gadget::g_missingPartNode < 0;
 
-				if (Gadget::g_unk830D48 > 0)
+				if (Gadget::g_missingPartNode > 0)
 				{
 					Dialogue::Begin(actorIdx, recordIdx, textInProgress, camAngleValue, camAngle, -1);
 
@@ -1877,7 +1877,7 @@ namespace Toy2
 						AudioManager::g_soundEffectPresets[176].volume,
 						&g_levelActors[actorIdx].transform.pos);
 
-					foundPiece = Gadget::g_unk830D48 < 0;
+					foundPiece = Gadget::g_missingPartNode < 0;
 				}
 
 				if (foundPiece)
@@ -1889,9 +1889,9 @@ namespace Toy2
 						AudioManager::g_soundEffectPresets[177].volume,
 						&g_levelActors[actorIdx].transform.pos);
 
-					ShowModelNode(9, -Gadget::g_unk830D48);
+					ShowModelNode(9, -Gadget::g_missingPartNode);
 
-					if (Gadget::g_unk830D48 == -1)
+					if (Gadget::g_missingPartNode == -1)
 					{
 						ShowModelNode(9, 11);
 						ShowModelNode(9, 12);
@@ -1899,7 +1899,7 @@ namespace Toy2
 					}
 
 					Dialogue::Begin(actorIdx, recordIdx, textFoundPiece, camAngleValue, camAngle, -1);
-					Gadget::g_unk830D48 = 0;
+					Gadget::g_missingPartNode = 0;
 					int32_t unlock = Gadget::g_levelGadgets[g_levelFileIndex - 1].unlockMask;
 
 					g_playerUnlocks |= unlock;
@@ -1934,7 +1934,7 @@ namespace Toy2
 		{
 			if (soundIdx == 181)
 			{
-				if (g_unk52F2F8)
+				if (g_challengeState)
 					return;
 			}
 			else if (g_collectionCount < 0)

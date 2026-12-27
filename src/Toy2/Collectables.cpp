@@ -52,7 +52,7 @@ namespace Toy2
 		int32_t g_pendingPickupY;
 
 		// GLOBAL: TOY2 0x00830CAC
-		int32_t g_unk830CAC;
+		int32_t g_skipTokenMenu;
 
 		// GLOBAL: TOY2 0x005546B8
 		PickupTable g_pickupTable;
@@ -267,16 +267,16 @@ namespace Toy2
 			{
 				if (Camera::g_cameraState)
 				{
-					if (Camera::g_unk50A538 != (Nu3D::Particles::ParticleInstance*)-1)
+					if (Camera::g_aimMarker != (Nu3D::Particles::ParticleInstance*)-1)
 					{
-						Camera::g_unk50A538->lifetime = 1;
-						Camera::g_unk50A538 = (Nu3D::Particles::ParticleInstance*)-1;
+						Camera::g_aimMarker->lifetime = 1;
+						Camera::g_aimMarker = (Nu3D::Particles::ParticleInstance*)-1;
 					}
 
-					if (Camera::g_unk50A4DC != (Nu3D::Particles::ParticleInstance*)-1)
+					if (Camera::g_targetMarker != (Nu3D::Particles::ParticleInstance*)-1)
 					{
-						Camera::g_unk50A4DC->lifetime = 1;
-						Camera::g_unk50A4DC = (Nu3D::Particles::ParticleInstance*)-1;
+						Camera::g_targetMarker->lifetime = 1;
+						Camera::g_targetMarker = (Nu3D::Particles::ParticleInstance*)-1;
 					}
 
 					g_buzzActor.actorFlags |= Actor::ACTOR_CUTSCENE_MOVE;
@@ -310,7 +310,7 @@ namespace Toy2
 				Renderer::g_enableCinematicBars = 1;
 
 				Camera::g_unk50A4D0 = 0;
-				Camera::g_unk50A294 = g_tokenScript;
+				Camera::g_cutsceneScriptPtr = g_tokenScript;
 				Camera::g_unk50A134 = 0;
 				char* text = (char*)g_tokenTable[index].text;
 				int32_t recordIdx = g_tokenTable[index].recordType;
@@ -319,15 +319,15 @@ namespace Toy2
 				Camera::g_unk50A144 = 0;
 				Camera::g_unk50A0CC = 0;
 				Camera::g_unk50A1F0 = 0;
-				Camera::g_unk50A514 = 0;
-				Camera::g_unk50A4BC = 0;
-				Camera::g_unk50A0C8 = recordIdx;
+				Camera::g_cutsceneFocusIdx = 0;
+				Camera::g_cutsceneEyeIdx = 0;
+				Camera::g_cutsceneRecordIdx = recordIdx;
 
 				if (text)
 				{
 					Dialogue::WrapSubtitleText(text);
 
-					Dialogue::g_unk50A518 = 1;
+					Dialogue::g_subtitleActive = 1;
 
 					for (int32_t i = 0; i < 36; i++)
 						((int32_t*)Dialogue::g_subtitleBuffer)[i] = 0x200020;
@@ -346,7 +346,7 @@ namespace Toy2
 				}
 				else
 				{
-					Dialogue::g_unk50A518 = 0;
+					Dialogue::g_subtitleActive = 0;
 				}
 
 				g_buzzActor.transform.angles.yaw = (int16_t)g_tokenTable[index].yaw;
@@ -364,13 +364,13 @@ namespace Toy2
 			uint8_t tokenBits = SaveManager::g_save0Data.tokens[g_levelFileIndex];
 			int32_t remainingBits = tokenBits;
 
-			g_unk830CC4 = 0;
+			g_tokenCollectState = 0;
 
 			if (linkTable)
 			{
 				int32_t currentLinkId = linkId;
 
-				g_unk830CAC = 0;
+				g_skipTokenMenu = 0;
 
 				PickupSlot* slot = g_pickupSlots;
 
@@ -444,7 +444,7 @@ namespace Toy2
 			}
 			else
 			{
-				g_unk830CAC = 1;
+				g_skipTokenMenu = 1;
 
 				PickupSlot* slot = g_pickupSlots;
 
@@ -585,15 +585,15 @@ namespace Toy2
 			}
 
 			// the pickup of the last gadget comes back
-			if (g_unk830C90 > 0)
+			if (g_pendingPickupTimer > 0)
 			{
-				g_unk830C90 -= Renderer::g_frameDelta;
+				g_pendingPickupTimer -= Renderer::g_frameDelta;
 
-				if (g_unk830C90 <= 0)
+				if (g_pendingPickupTimer <= 0)
 				{
 					Levels::Type63* pickup = g_pendingPickup;
 					g_pendingPickup->pos.y = g_pendingPickupY;
-					g_unk830C90 = 0;
+					g_pendingPickupTimer = 0;
 
 					Nu3D::Link::SetScaleFromFixedOffsets(pickup->props.linkId, 4096, 4096, 4096);
 					int32_t x = 32 * pickup->pos.x;
@@ -661,7 +661,7 @@ namespace Toy2
 								switch (category)
 								{
 									case -1:
-										Gadget::g_unk830D48 = -Gadget::g_unk830D48;
+										Gadget::g_missingPartNode = -Gadget::g_missingPartNode;
 										goto LBL_SET_PICKUP_SOUND;
 
 									// a heart
@@ -697,7 +697,7 @@ namespace Toy2
 
 										g_pickupSlots[slotIdx].state = 2;
 										g_pickupSlots[slotIdx].collectTimer = 0;
-										g_unk830CC4 = 1;
+										g_tokenCollectState = 1;
 
 										SaveManager::g_save0Data.tokens[g_levelFileIndex] |= 1 << slotIdx;
 										goto LBL_SET_PICKUP_SOUND;
@@ -733,12 +733,12 @@ namespace Toy2
 										if (g_grappleTimer > 10)
 											g_grappleTimer = 10;
 
-										if (g_unk830C90 > 0)
+										if (g_pendingPickupTimer > 0)
 										{
 											Levels::Type63* pickup = g_pendingPickup;
 											g_pendingPickup->pos.y = g_pendingPickupY;
 
-											g_unk830C90 = 0;
+											g_pendingPickupTimer = 0;
 											Nu3D::Link::SetScaleFromFixedOffsets(pickup->props.linkId, 4096, 4096, 4096);
 											int32_t pickupX = pickup->pos.x;
 											int32_t pickupY = pickup->pos.y;
@@ -768,11 +768,11 @@ namespace Toy2
 										if (g_discLauncherTimer > 30)
 											g_discLauncherTimer = 30;
 
-										if (g_unk830C90 > 0)
+										if (g_pendingPickupTimer > 0)
 										{
 											Levels::Type63* pickup = g_pendingPickup;
 											g_pendingPickup->pos.y = g_pendingPickupY;
-											g_unk830C90 = 0;
+											g_pendingPickupTimer = 0;
 											Nu3D::Link::SetScaleFromFixedOffsets(pickup->props.linkId, 4096, 4096, 4096);
 
 											int32_t pickupX = pickup->pos.x;
@@ -798,11 +798,11 @@ namespace Toy2
 										soundId = -1;
 										ActivateGravityBoots();
 
-										if (g_unk830C90 > 0)
+										if (g_pendingPickupTimer > 0)
 										{
 											Levels::Type63* pickup = g_pendingPickup;
 											g_pendingPickup->pos.y = g_pendingPickupY;
-											g_unk830C90 = 0;
+											g_pendingPickupTimer = 0;
 
 											Nu3D::Link::SetScaleFromFixedOffsets(pickup->props.linkId, 4096, 4096, 4096);
 
@@ -823,7 +823,7 @@ namespace Toy2
 										}
 
 									LBL_RETAIN_TIMED_PICKUP:
-										g_unk830C90 = 400;
+										g_pendingPickupTimer = 400;
 										g_pendingPickupY = data->pos.y;
 										g_pendingPickup = data;
 
@@ -831,7 +831,7 @@ namespace Toy2
 										goto LBL_APPLY_PICKUP_DISPOSITION;
 
 									case 9:
-										++g_unk830D4C;
+										++g_challengeCollectionCount;
 										goto LBL_SET_PICKUP_SOUND;
 
 									// the green gun
@@ -940,11 +940,11 @@ namespace Toy2
 			} while (timerSlot < &g_pickupSlots[5]);
 
 			// what happens after a token is collected
-			int32_t state = g_unk830CC4;
+			int32_t state = g_tokenCollectState;
 
-			if (g_unk830CC4)
+			if (g_tokenCollectState)
 			{
-				if (g_unk830CC4 == 1)
+				if (g_tokenCollectState == 1)
 				{
 					ResetBuzzState();
 					g_buzzActor.actorFlags |= Actor::ACTOR_LOCKED_MOVE;
@@ -952,9 +952,9 @@ namespace Toy2
 
 					g_buzzActor.velX = 0;
 					g_buzzActor.velForward = 0;
-					g_unk830CC4 = 2;
+					g_tokenCollectState = 2;
 				}
-				else if (g_unk830CC4 != 2)
+				else if (g_tokenCollectState != 2)
 				{
 				LBL_UPDATE_TOKEN_CUTSCENE:
 					if (state == 9)
@@ -975,8 +975,8 @@ namespace Toy2
 						{
 							if (g_levelTransitionTimer < 890)
 							{
-								Levels::Method2(-3072, 5);
-								g_unk830CC4 = 4;
+								Levels::LaunchBuzz(-3072, 5);
+								g_tokenCollectState = 4;
 								g_levelTransitionTimer = 68;
 								AudioManager::PlaySoundEffect(51, &g_buzzActor.transform.pos);
 								g_unk830D28 = g_buzzActor.gravityVel;
@@ -990,7 +990,7 @@ namespace Toy2
 
 							g_buzzActor.transform.angles.yaw = (g_buzzActor.transform.angles.yaw + (yawDelta * (int32_t)Renderer::g_frameDelta) / 16) & 0xFFF;
 							g_buzzActor.facingAngle = (yaw + (yawDelta * (int32_t)Renderer::g_frameDelta) / 16) & 0xFFF;
-							state = g_unk830CC4;
+							state = g_tokenCollectState;
 						}
 
 						if (state == 4)
@@ -1005,28 +1005,28 @@ namespace Toy2
 					return;
 				}
 
-				Buzz::g_unk53C838 = 0;
+				Buzz::g_fallTimer = 0;
 
 				if (! g_buzzActor.collisionFlags || g_buzzActor.velX || g_buzzActor.velForward)
 					return;
 
 				Camera::BeginScriptedCutsceneOnBuzz(1000);
 
-				if (g_unk830CAC)
+				if (g_skipTokenMenu)
 				{
-					g_unk830CC4 = 3;
+					g_tokenCollectState = 3;
 					g_levelTransition = 1;
 					g_levelTransitionTimer = 1000;
 					AudioManager::PlaySoundEffect(169, 0);
 				}
 				else
 				{
-					g_unk830CC4 = 9;
+					g_tokenCollectState = 9;
 				}
 
-				state = g_unk830CC4;
+				state = g_tokenCollectState;
 
-				g_unk830C94 = 0;
+				g_tokenMenuScrollIdx = 0;
 				goto LBL_UPDATE_TOKEN_CUTSCENE;
 			}
 		}

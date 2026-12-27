@@ -28,10 +28,10 @@ namespace Nu3D
 			uint8_t spriteSheet;
 			int8_t unkByte2;
 			int16_t lifetime;
-			uint8_t unkByte3;
+			uint8_t tileCount;
 			uint8_t collisionFlags;
-			int16_t unkByte4;
-			int16_t unkByte5;
+			int16_t width;
+			int16_t height;
 			int16_t renderFlags;
 			uint8_t updateMode;
 			uint8_t colorR;
@@ -340,8 +340,8 @@ namespace Nu3D
 			instance->velZ = velZ / 2;
 			instance->yawAngle = scale / 4;
 			instance->lifetime = 2 * typeDef->lifetime;
-			instance->width = typeDef->unkByte4;
-			instance->height = typeDef->unkByte5;
+			instance->width = typeDef->width;
+			instance->height = typeDef->height;
 
 			unkByte2 = typeDef->unkByte2;
 
@@ -351,17 +351,17 @@ namespace Nu3D
 			}
 			else
 			{
-				// quirk: unkByte7 still holds the value of the particle that used this slot before
+				// quirk: tileCount still holds the value of the particle that used this slot before
 				instance->unkByte1 = 2 * ((*g_randDatBufferPtr++ & 3) + 127 * unkByte2);
-				instance->lifetime = 2 * instance->unkByte1 * instance->unkByte7;
+				instance->lifetime = 2 * instance->unkByte1 * instance->tileCount;
 			}
 
-			instance->unkByte2 = instance->unkByte1;
+			instance->tileTimer = instance->unkByte1;
 			instance->spriteSheet = typeDef->spriteSheet;
 			instance->typeId = particleTypeIndex;
 			instance->collisionFlags = typeDef->collisionFlags;
 			instance->updateMode = typeDef->updateMode;
-			instance->unkByte7 = typeDef->unkByte3;
+			instance->tileCount = typeDef->tileCount;
 			instance->tileIndex = 0;
 
 			renderFlags = typeDef->renderFlags;
@@ -979,9 +979,9 @@ namespace Nu3D
 						}
 						else
 						{
-							attach = (int16_t*)(targetActor->unkVar34 + 16 * targetActor->primaryAnimIdx);
+							attach = (int16_t*)(targetActor->attachBone + 16 * targetActor->primaryAnimIdx);
 
-							if (! targetActor->actorPhase || targetActor->unkVar29 < 0)
+							if (! targetActor->actorPhase || targetActor->killTimer < 0)
 								particle->lifetime = 1;
 
 							value = targetActor->transform.pos.x + attach[0] - particle->pos.x;
@@ -1063,15 +1063,15 @@ namespace Nu3D
 				particle->pos.x = spawnX;
 				particle->pos.z = spawnZ;
 
-				if (particle->unkByte7 > 1)
+				if (particle->tileCount > 1)
 				{
-					particle->unkByte2 -= frameDelta;
+					particle->tileTimer -= frameDelta;
 
-					while ((int8_t)particle->unkByte2 <= 0)
+					while ((int8_t)particle->tileTimer <= 0)
 					{
 						tileIndex = particle->tileIndex + 1;
-						particle->unkByte2 += particle->unkByte1;
-						unkByte7 = particle->unkByte7;
+						particle->tileTimer += particle->unkByte1;
+						unkByte7 = particle->tileCount;
 						particle->tileIndex = tileIndex;
 
 						if (tileIndex >= unkByte7)
@@ -1536,7 +1536,7 @@ namespace Nu3D
 							AudioManager::PlaySoundEffect(85, &particle->pos);
 
 						targetActor = (Toy2::CreatureActor*)particle->velY;
-						attach = (int16_t*)(targetActor->unkVar34 + 16 * targetActor->primaryAnimIdx);
+						attach = (int16_t*)(targetActor->attachBone + 16 * targetActor->primaryAnimIdx);
 						value = targetActor->transform.pos.z;
 
 						value2 = attach[1];

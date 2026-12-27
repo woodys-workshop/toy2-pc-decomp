@@ -151,7 +151,7 @@ namespace Renderer
 	void SetVertexColorModulation(int32_t red, int32_t green, int32_t blue);
 	int32_t EnableVertexColorModulation(int32_t a1);
 	void DrawSingleTexturedTriangle(void* vertices, int32_t texIndex, int32_t renderState);
-	int32_t Set9F5FF8(int32_t value);
+	int32_t EnableLighting(int32_t value);
 
 	STATIC_ASSERT(sizeof(RenderEntry) == 0x18);
 }

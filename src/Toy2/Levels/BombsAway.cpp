@@ -193,7 +193,7 @@ namespace Toy2
 				{
 					g_bossState = 999;
 					g_levelActors[0].movementData = Actor::g_movementData[14] + 9;
-					g_levelActors[0].unkShort1 = 0;
+					g_levelActors[0].scriptWaitTimer = 0;
 					Nu3D::Link::SetRotationRelative8bit(0, 0, 0, 0);
 				}
 			}
@@ -250,7 +250,7 @@ namespace Toy2
 									g_currentSize = 1;
 									g_targetSize = 1;
 
-									g_levelActors[0].unkShort1 = 0;
+									g_levelActors[0].scriptWaitTimer = 0;
 									g_bossState = 1000;
 									g_levelActors[0].transform.pos.y -= 11000;
 									g_buzzActor.transform.pos.x += 10000;
@@ -272,7 +272,7 @@ namespace Toy2
 
 								g_levelActors[0].transform.pos.y -= 14000;
 								g_levelActors[0].movementData = Actor::g_movementData[14] + 79;
-								g_levelActors[0].unkShort1 = 0;
+								g_levelActors[0].scriptWaitTimer = 0;
 
 								Camera::BeginScriptedCutsceneAtPoint(&g_levelActors[0].transform.pos, g_hitCutsceneLength, 16);
 
@@ -302,7 +302,7 @@ namespace Toy2
 								}
 								else
 								{
-									g_levelActors[0].unkShort1 = 5;
+									g_levelActors[0].scriptWaitTimer = 5;
 								}
 							}
 							else
@@ -337,7 +337,7 @@ namespace Toy2
 							}
 
 							if (g_levelActors[0].unkShort4 == 3)
-								Camera::g_unk50A510 = 40;
+								Camera::g_cameraShakeTimer = 40;
 
 							g_levelActors[0].unkShort4 = 0;
 						}
@@ -413,12 +413,12 @@ namespace Toy2
 
 			if (g_bossState > 1001)
 			{
-				if (! g_unk830CC4)
+				if (! g_tokenCollectState)
 				{
 					g_bossState += Renderer::g_frameDelta;
 
 					if (g_bossState > 1030)
-						g_unk830CC4 = 1;
+						g_tokenCollectState = 1;
 				}
 			}
 
@@ -449,22 +449,22 @@ namespace Toy2
 				if (! unkInt1)
 					unkInt1 = 1;
 
-				*(int16_t*)(g_levelActors[0].unkVar34 + 18) = unkInt1;
-				*(int16_t*)(g_levelActors[0].unkVar34 + 50) = unkInt1;
-				*(int16_t*)(g_levelActors[0].unkVar34 + 82) = unkInt1;
-				*(int16_t*)(g_levelActors[0].unkVar34 + 114) = unkInt1;
+				*(int16_t*)(g_levelActors[0].attachBone + 18) = unkInt1;
+				*(int16_t*)(g_levelActors[0].attachBone + 50) = unkInt1;
+				*(int16_t*)(g_levelActors[0].attachBone + 82) = unkInt1;
+				*(int16_t*)(g_levelActors[0].attachBone + 114) = unkInt1;
 
 				int32_t unkInt2 = g_currentSize / 16;
 				if (! unkInt2)
 					unkInt2 = 1;
 
-				*(int16_t*)(g_levelActors[0].unkVar34 + 30) = unkInt2;
-				*(int16_t*)(g_levelActors[0].unkVar34 + 62) = unkInt2;
-				*(int16_t*)(g_levelActors[0].unkVar34 + 94) = unkInt2;
-				*(int16_t*)(g_levelActors[0].unkVar34 + 126) = unkInt2;
+				*(int16_t*)(g_levelActors[0].attachBone + 30) = unkInt2;
+				*(int16_t*)(g_levelActors[0].attachBone + 62) = unkInt2;
+				*(int16_t*)(g_levelActors[0].attachBone + 94) = unkInt2;
+				*(int16_t*)(g_levelActors[0].attachBone + 126) = unkInt2;
 			}
 
-			g_unk52B7E0 = 54 * ((14336 - g_damageLevel) / 2048) / 5;
+			g_bossHealthBar = 54 * ((14336 - g_damageLevel) / 2048) / 5;
 
 			if (g_bossState >= 999)
 				g_hudWidgetTimers[7] = 90;
@@ -475,9 +475,9 @@ namespace Toy2
 
 			if (g_bossState >= 999)
 			{
-				Camera::g_unk50A118.x = g_levelActors[0].transform.pos.x;
-				Camera::g_unk50A118.y = g_levelActors[0].transform.pos.y - 10000;
-				Camera::g_unk50A118.z = g_levelActors[0].transform.pos.z;
+				Camera::g_cameraFocusPos.x = g_levelActors[0].transform.pos.x;
+				Camera::g_cameraFocusPos.y = g_levelActors[0].transform.pos.y - 10000;
+				Camera::g_cameraFocusPos.z = g_levelActors[0].transform.pos.z;
 			}
 
 			transform.pos.x = 13453;

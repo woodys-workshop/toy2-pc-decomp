@@ -61,7 +61,7 @@ namespace Toy2
 		int32_t g_buzzCameraDistance;
 
 		// GLOBAL: TOY2 0x0050A118
-		Vector3I g_unk50A118;
+		Vector3I g_cameraFocusPos;
 
 		// GLOBAL: TOY2 0x0052F1CC
 		int32_t g_freezeBuzz;
@@ -79,35 +79,35 @@ namespace Toy2
 		int32_t g_unk52AD98;
 
 		// GLOBAL: TOY2 0x0050A4B4
-		int32_t g_unk50A4B4;
+		int32_t g_orbitTurnSpeed;
 
 		// GLOBAL: TOY2 0x0050A4B8
 		int32_t g_unk50A4B8;
 
 		// GLOBAL: TOY2 0x0050A12C
-		int32_t g_unk50A12C;
+		int32_t g_cameraProbeFlags;
 
 		// GLOBAL: TOY2 0x0050A4E4
 		int32_t g_unk50A4E4;
 
 		// GLOBAL: TOY2 0x0050A534
-		int32_t g_unk50A534;
+		int32_t g_cameraIdleTimer;
 
 		// GLOBAL: TOY2 0x0050A510
-		int32_t g_unk50A510;
+		int32_t g_cameraShakeTimer;
 
 		// GLOBAL: TOY2 0x0050A4FC
 		int32_t g_lockOnActorIdx;
 
 		// GLOBAL: TOY2 0x0050A540
-		int32_t g_unk50A540;
+		int32_t g_isLockedOn;
 
 		// GLOBAL: TOY2 0x0050A4E0
-		int32_t g_unk50A4E0;
+		int32_t g_cameraPlatformFollowStrength;
 
 		// the cutscene script that is running
 		// GLOBAL: TOY2 0x0050A294
-		int32_t* g_unk50A294;
+		int32_t* g_cutsceneScriptPtr;
 
 		// GLOBAL: TOY2 0x0050A134
 		int32_t g_unk50A134;
@@ -122,17 +122,17 @@ namespace Toy2
 		int32_t g_unk50A0CC;
 
 		// GLOBAL: TOY2 0x0050A514
-		int32_t g_unk50A514;
+		int32_t g_cutsceneFocusIdx;
 
 		// GLOBAL: TOY2 0x0050A4BC
-		int32_t g_unk50A4BC;
+		int32_t g_cutsceneEyeIdx;
 
 		// the particles of the visor mode, -1 for none
 		// GLOBAL: TOY2 0x0050A538
-		Nu3D::Particles::ParticleInstance* g_unk50A538;
+		Nu3D::Particles::ParticleInstance* g_aimMarker;
 
 		// GLOBAL: TOY2 0x0050A4DC
-		Nu3D::Particles::ParticleInstance* g_unk50A4DC;
+		Nu3D::Particles::ParticleInstance* g_targetMarker;
 
 		// where the scripted camera looks at
 		// GLOBAL: TOY2 0x0050A500
@@ -152,7 +152,7 @@ namespace Toy2
 
 		// the record the cutscene script uses
 		// GLOBAL: TOY2 0x0050A0C8
-		int32_t g_unk50A0C8;
+		int32_t g_cutsceneRecordIdx;
 
 		// the yaw and pitch of the visor rings, they follow the aim with a delay
 		// GLOBAL: TOY2 0x0050A290
@@ -163,10 +163,10 @@ namespace Toy2
 
 		// the turn speed of the visor
 		// GLOBAL: TOY2 0x0050A130
-		int32_t g_unk50A130;
+		int32_t g_visorYawVelocity;
 
 		// GLOBAL: TOY2 0x0050A138
-		int32_t g_unk50A138;
+		int32_t g_visorPitchVelocity;
 
 		// the phase of the spin of the visor rings
 		// GLOBAL: TOY2 0x0050A4C8
@@ -215,16 +215,16 @@ namespace Toy2
 		{
 			if (g_cameraState)
 			{
-				if (g_unk50A538 != (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_aimMarker != (Nu3D::Particles::ParticleInstance*)-1)
 				{
-					g_unk50A538->lifetime = 1;
-					g_unk50A538 = (Nu3D::Particles::ParticleInstance*)-1;
+					g_aimMarker->lifetime = 1;
+					g_aimMarker = (Nu3D::Particles::ParticleInstance*)-1;
 				}
 
-				if (g_unk50A4DC != (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_targetMarker != (Nu3D::Particles::ParticleInstance*)-1)
 				{
-					g_unk50A4DC->lifetime = 1;
-					g_unk50A4DC = (Nu3D::Particles::ParticleInstance*)-1;
+					g_targetMarker->lifetime = 1;
+					g_targetMarker = (Nu3D::Particles::ParticleInstance*)-1;
 				}
 
 				g_buzzActor.actorFlags |= Actor::ACTOR_CUTSCENE_MOVE;
@@ -272,16 +272,16 @@ namespace Toy2
 		{
 			if (g_cameraState)
 			{
-				if (g_unk50A538 != (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_aimMarker != (Nu3D::Particles::ParticleInstance*)-1)
 				{
-					g_unk50A538->lifetime = 1;
-					g_unk50A538 = (Nu3D::Particles::ParticleInstance*)-1;
+					g_aimMarker->lifetime = 1;
+					g_aimMarker = (Nu3D::Particles::ParticleInstance*)-1;
 				}
 
-				if (g_unk50A4DC != (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_targetMarker != (Nu3D::Particles::ParticleInstance*)-1)
 				{
-					g_unk50A4DC->lifetime = 1;
-					g_unk50A4DC = (Nu3D::Particles::ParticleInstance*)-1;
+					g_targetMarker->lifetime = 1;
+					g_targetMarker = (Nu3D::Particles::ParticleInstance*)-1;
 				}
 
 				g_buzzActor.actorFlags |= Actor::ACTOR_CUTSCENE_MOVE;
@@ -391,30 +391,30 @@ namespace Toy2
 			cameraState->smoothedYaw = 0;
 
 			g_cameraState = 0;
-			g_unk50A118.x = 0x80000000;
+			g_cameraFocusPos.x = 0x80000000;
 			g_cutsceneTimer = 0;
 			g_unk50A4E8 = 0;
 			g_unk52AD98 = 16;
-			g_unk50A4B4 = 0;
+			g_orbitTurnSpeed = 0;
 			g_unk50A4B8 = 0;
-			g_unk50A12C = 0;
+			g_cameraProbeFlags = 0;
 			g_unk50A4E4 = 0;
 
 			g_buzzCameraDistance = 1200;
 
-			g_unk50A534 = 0;
-			g_unk50A510 = 0;
-			g_unk50A4E0 = 0;
+			g_cameraIdleTimer = 0;
+			g_cameraShakeTimer = 0;
+			g_cameraPlatformFollowStrength = 0;
 			g_cameraBlendTimer = 0;
 			Renderer::g_enableCinematicBars = 0;
-			g_unk50A294 = 0;
+			g_cutsceneScriptPtr = 0;
 			g_unk50A134 = 0;
 			g_unk50A53C = 0;
 			g_unk50A144 = 0;
 			g_unk50A0CC = 0;
 			g_cutsceneFrameTimer = 0;
-			g_unk50A514 = 0;
-			g_unk50A4BC = 0;
+			g_cutsceneFocusIdx = 0;
+			g_cutsceneEyeIdx = 0;
 
 			Nu3D::Link::SetScaleFromFixedOffsets(45, 0, 0, 0);
 			Nu3D::Link::SetScaleFromFixedOffsets(46, 0, 0, 0);
@@ -425,7 +425,7 @@ namespace Toy2
 		int32_t PrepareCameraCollisionCandidates(int32_t* position, int32_t displacementX, int32_t displacementY, int32_t displacementZ, int32_t radius)
 		{
 			// the triangles around the camera are gathered in an extra cache entry, after the 8 of the ground queries
-			Collision::CollisionCacheEntry* entry = (Collision::CollisionCacheEntry*)Collision::g_unk72871C + 8;
+			Collision::CollisionCacheEntry* entry = (Collision::CollisionCacheEntry*)Collision::g_collisionCache + 8;
 			Collision::CollisionMeshInstance* mesh;
 			Collision::CollisionTreeNode* node;
 			Collision::CollisionTriangle* triangle;
@@ -453,7 +453,7 @@ namespace Toy2
 			int32_t j;
 			int32_t count;
 
-			Collision::g_unk72D2AC = 0;
+			Collision::g_wallSegmentPointCount = 0;
 			Collision::g_unk7291D8 = 0;
 			entry->count = 0;
 
@@ -533,7 +533,7 @@ namespace Toy2
 
 				if ((uint32_t)(minX - mesh->boundsMin.x) < (uint32_t)(extXWide + mesh->boundsExt.x)
 					&& (uint32_t)(minY - mesh->boundsMin.y) < (uint32_t)(extYWide + mesh->boundsExt.y)
-					&& (uint32_t)(minZ - mesh->boundsMin.z) < (uint32_t)(extZWide + mesh->boundsExt.z) && mesh->typeFlags && (mesh->unk & 0x200) == 0)
+					&& (uint32_t)(minZ - mesh->boundsMin.z) < (uint32_t)(extZWide + mesh->boundsExt.z) && mesh->typeFlags && (mesh->flags & 0x200) == 0)
 				{
 					cellY = (minY - mesh->origin.y) / 32;
 					node = (Collision::CollisionTreeNode*)mesh->collisionTree;
@@ -625,16 +625,16 @@ namespace Toy2
 		// FUNCTION: TOY2 0x00403730
 		void SnapBehindBuzz(Toy2::Camera::GameplayCameraState* cameraState)
 		{
-			if (reinterpret_cast<int32_t>(g_unk50A538) != -1)
+			if (reinterpret_cast<int32_t>(g_aimMarker) != -1)
 			{
-				g_unk50A538->lifetime = 1;
-				g_unk50A538 = reinterpret_cast<Nu3D::Particles::ParticleInstance*>(-1);
+				g_aimMarker->lifetime = 1;
+				g_aimMarker = reinterpret_cast<Nu3D::Particles::ParticleInstance*>(-1);
 			}
 
-			if (reinterpret_cast<int32_t>(g_unk50A4DC) != -1)
+			if (reinterpret_cast<int32_t>(g_targetMarker) != -1)
 			{
-				g_unk50A4DC->lifetime = 1;
-				g_unk50A4DC = reinterpret_cast<Nu3D::Particles::ParticleInstance*>(-1);
+				g_targetMarker->lifetime = 1;
+				g_targetMarker = reinterpret_cast<Nu3D::Particles::ParticleInstance*>(-1);
 			}
 
 			cameraState->orbitYaw = Toy2::g_buzzActor.transform.angles.yaw;
@@ -664,7 +664,7 @@ namespace Toy2
 
 			int16_t angleOffset = yawAngle - 2048;
 			int32_t cosYaw = Numerics::g_sinCosLUT[(yawAngle - 1024) & 0xFFF];
-			Vector3I16* lockOnOffset = (Vector3I16*)(actor->unkVar34 + 16 * actor->primaryAnimIdx);
+			Vector3I16* lockOnOffset = (Vector3I16*)(actor->attachBone + 16 * actor->primaryAnimIdx);
 
 			int32_t sinYaw = Numerics::g_sinCosLUT[angleOffset & 0xFFF] >> 2;
 			cosYaw >>= 2;
@@ -744,15 +744,15 @@ namespace Toy2
 				targetIdx = -1;
 				g_buzzActor.actorFlags &= ~Actor::ACTOR_CUTSCENE_MOVE;
 				g_unk50A28C = 0;
-				g_unk50A130 = 0;
-				g_unk50A138 = 0;
+				g_visorYawVelocity = 0;
+				g_visorPitchVelocity = 0;
 				g_unk50A4C8 = 2040;
-				g_unk50A538 = (Nu3D::Particles::ParticleInstance*)-1;
-				g_unk50A4DC = (Nu3D::Particles::ParticleInstance*)-1;
+				g_aimMarker = (Nu3D::Particles::ParticleInstance*)-1;
+				g_targetMarker = (Nu3D::Particles::ParticleInstance*)-1;
 				g_cameraState = 4;
 				g_lockOnActorIdx = -1;
 				g_unk50A14C = 0;
-				g_unk50A540 = 0;
+				g_isLockedOn = 0;
 			}
 			else
 			{
@@ -774,7 +774,7 @@ namespace Toy2
 
 					do
 					{
-						if ((uint8_t)actor->creatureRam->defenseMode && actor->unkVar29 >= 0 && (actor->actorFlags & 3) == 3)
+						if ((uint8_t)actor->creatureRam->defenseMode && actor->killTimer >= 0 && (actor->actorFlags & 3) == 3)
 						{
 							if (GetActorLockOnPoint(&lockOnPoint, actor, 0x1000000))
 							{
@@ -821,7 +821,7 @@ namespace Toy2
 			LBL_CLEAR_LOCK_TARGET:
 				targetIdx = -1;
 				g_unk50A14C = 1;
-				g_unk50A540 = 0;
+				g_isLockedOn = 0;
 				g_lockOnActorIdx = -1;
 			}
 			else
@@ -838,14 +838,14 @@ namespace Toy2
 						goto LBL_CLEAR_LOCK_TARGET;
 				}
 
-				if ((InputManager::g_directionInputState & 0x800) == 0 || (InputManager::g_prevDirectionInputState & 0x800) != 0 || ! g_unk50A540)
+				if ((InputManager::g_directionInputState & 0x800) == 0 || (InputManager::g_prevDirectionInputState & 0x800) != 0 || ! g_isLockedOn)
 					goto LBL_UPDATE_TARGET_MARKER;
 			}
 
 			// switch to the next target
-			if (g_unk50A4DC != (Nu3D::Particles::ParticleInstance*)-1)
+			if (g_targetMarker != (Nu3D::Particles::ParticleInstance*)-1)
 			{
-				g_unk50A4DC->width = 8;
+				g_targetMarker->width = 8;
 				targetIdx = g_lockOnActorIdx;
 				firstCandidate = g_lockOnCandidates[0];
 			}
@@ -905,28 +905,28 @@ namespace Toy2
 					lockOnPoint.z = z;
 				}
 
-				particle = g_unk50A4DC;
+				particle = g_targetMarker;
 
-				if (g_unk50A4DC == (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_targetMarker == (Nu3D::Particles::ParticleInstance*)-1)
 				{
 					particle = Nu3D::Particles::SpawnFromPreset(x, y, z, 48, 2);
 					x = lockOnPoint.x;
-					g_unk50A4DC = particle;
+					g_targetMarker = particle;
 				}
 
 				particle->pos.x = x;
-				g_unk50A4DC->pos.y = lockOnPoint.y;
-				g_unk50A4DC->pos.z = lockOnPoint.z;
-				g_unk50A4DC->lifetime = 10000;
+				g_targetMarker->pos.y = lockOnPoint.y;
+				g_targetMarker->pos.z = lockOnPoint.z;
+				g_targetMarker->lifetime = 10000;
 				goto LBL_RELOAD_LOCK_TARGET_INDEX;
 			}
 
 		LBL_CLEAR_TARGET_MARKER:
-			if (g_unk50A4DC == (Nu3D::Particles::ParticleInstance*)-1)
+			if (g_targetMarker == (Nu3D::Particles::ParticleInstance*)-1)
 				goto LBL_READ_AIM_INPUT;
 
-			g_unk50A4DC->lifetime = 1;
-			g_unk50A4DC = (Nu3D::Particles::ParticleInstance*)-1;
+			g_targetMarker->lifetime = 1;
+			g_targetMarker = (Nu3D::Particles::ParticleInstance*)-1;
 
 		LBL_RELOAD_LOCK_TARGET_INDEX:
 			targetIdx = g_lockOnActorIdx;
@@ -965,10 +965,10 @@ namespace Toy2
 				{
 					frameDelta = Renderer::g_frameDelta;
 
-					if (g_unk50A130 > 0)
+					if (g_visorYawVelocity > 0)
 						yawAccel = -(int32_t)Renderer::g_frameDelta;
 
-					if (g_unk50A130 < 0)
+					if (g_visorYawVelocity < 0)
 						yawAccel = Renderer::g_frameDelta;
 				}
 			}
@@ -980,8 +980,8 @@ namespace Toy2
 			}
 
 			{
-				int32_t newYawVel = (yawAccel << 6) / 2 + g_unk50A130;
-				g_unk50A130 = newYawVel;
+				int32_t newYawVel = (yawAccel << 6) / 2 + g_visorYawVelocity;
+				g_visorYawVelocity = newYawVel;
 
 				if (yawAccel >= 0)
 				{
@@ -993,7 +993,7 @@ namespace Toy2
 					goto LBL_UPDATE_PITCH_ACCELERATION;
 				}
 
-				g_unk50A130 = yawTarget;
+				g_visorYawVelocity = yawTarget;
 			}
 
 		LBL_UPDATE_PITCH_ACCELERATION:
@@ -1012,12 +1012,12 @@ namespace Toy2
 			}
 			else
 			{
-				bool negative = g_unk50A138 < 0;
+				bool negative = g_visorPitchVelocity < 0;
 
-				if (g_unk50A138 > 0)
+				if (g_visorPitchVelocity > 0)
 				{
 					pitchAccel = -frameDelta;
-					negative = g_unk50A138 < 0;
+					negative = g_visorPitchVelocity < 0;
 				}
 
 				if (negative)
@@ -1025,14 +1025,14 @@ namespace Toy2
 			}
 
 			{
-				int32_t newPitchVel = (pitchAccel << 6) / 2 + g_unk50A138;
-				g_unk50A138 = newPitchVel;
+				int32_t newPitchVel = (pitchAccel << 6) / 2 + g_visorPitchVelocity;
+				g_visorPitchVelocity = newPitchVel;
 
 				if (pitchAccel >= 0)
 				{
 					if (newPitchVel > pitchCap)
 					LBL_CLAMP_PITCH_VELOCITY:
-						g_unk50A138 = pitchCap;
+						g_visorPitchVelocity = pitchCap;
 				}
 				else if (newPitchVel < pitchCap)
 				{
@@ -1041,37 +1041,37 @@ namespace Toy2
 			}
 
 			{
-				int32_t lockHeld = g_unk50A540;
+				int32_t lockHeld = g_isLockedOn;
 
-				if (! g_unk50A540 && (InputManager::g_directionInputState & 0x800) != 0)
+				if (! g_isLockedOn && (InputManager::g_directionInputState & 0x800) != 0)
 				{
 					lockHeld = 1;
-					g_unk50A540 = 1;
+					g_isLockedOn = 1;
 				}
 
 				if ((InputManager::g_directionInputState & 0xF0) != 0)
 				{
-					g_unk50A540 = 0;
+					g_isLockedOn = 0;
 				LBL_USE_MANUAL_AIM:
-					if (g_unk50A4DC != (Nu3D::Particles::ParticleInstance*)-1)
+					if (g_targetMarker != (Nu3D::Particles::ParticleInstance*)-1)
 					{
 						if (targetIdx < 1000)
 						{
-							g_unk50A4DC->groundAlignRot = 0;
-							g_unk50A4DC->colourR = 0;
+							g_targetMarker->groundAlignRot = 0;
+							g_targetMarker->colourR = 0;
 						}
 						else
 						{
-							g_unk50A4DC->groundAlignRot = 512;
-							g_unk50A4DC->colourR = -1;
+							g_targetMarker->groundAlignRot = 512;
+							g_targetMarker->colourR = -1;
 						}
 
-						g_unk50A4DC->colourG = -1;
+						g_targetMarker->colourG = -1;
 						frameDelta = Renderer::g_frameDelta;
 					}
 
-					yawVel = g_unk50A130;
-					pitchTarget = g_unk50A138;
+					yawVel = g_visorYawVelocity;
+					pitchTarget = g_visorPitchVelocity;
 					g_unk50A14C = 0;
 					goto LBL_APPLY_AIM_VELOCITY;
 				}
@@ -1094,12 +1094,12 @@ namespace Toy2
 				if (g_tickState[8])
 				{
 					AudioManager::PlaySoundEffect(40, &g_buzzActor.transform.pos);
-					marker = g_unk50A4DC;
+					marker = g_targetMarker;
 					targetIdx = g_lockOnActorIdx;
 				}
 				else
 				{
-					marker = g_unk50A4DC;
+					marker = g_targetMarker;
 				}
 
 				if (marker != (Nu3D::Particles::ParticleInstance*)-1)
@@ -1111,17 +1111,17 @@ namespace Toy2
 
 					if (g_tickAccumulators.tick8Acc >= 4u)
 					{
-						g_unk50A4DC->colourR = -1;
-						g_unk50A4DC->colourG = 0;
+						g_targetMarker->colourR = -1;
+						g_targetMarker->colourG = 0;
 					}
 					else
 					{
 						if (g_lockOnActorIdx < 1000)
-							g_unk50A4DC->colourR = 0;
+							g_targetMarker->colourR = 0;
 						else
-							g_unk50A4DC->colourR = -1;
+							g_targetMarker->colourR = -1;
 
-						g_unk50A4DC->colourG = -1;
+						g_targetMarker->colourG = -1;
 					}
 
 					targetIdx = g_lockOnActorIdx;
@@ -1152,7 +1152,7 @@ namespace Toy2
 					yawDelta -= 4096;
 
 				yawVel = 4 * yawDelta;
-				g_unk50A130 = 0;
+				g_visorYawVelocity = 0;
 
 				int32_t pitchDelta =
 					(Nu3D::Math::CartesianToFixedAngle((int32_t)sqrt((double)(lockOnPoint.x * lockOnPoint.x + lockOnPoint.z * lockOnPoint.z)), -lockOnPoint.y)
@@ -1164,7 +1164,7 @@ namespace Toy2
 
 				frameDelta = Renderer::g_frameDelta;
 				pitchTarget = 4 * pitchDelta;
-				g_unk50A138 = 0;
+				g_visorPitchVelocity = 0;
 			}
 
 		LBL_APPLY_AIM_VELOCITY:
@@ -1185,7 +1185,7 @@ namespace Toy2
 					pitch = 1824;
 				}
 
-				g_unk50A138 = 0;
+				g_visorPitchVelocity = 0;
 
 			LBL_STORE_TARGET_PITCH:
 				state->targetPos.x = (pitch - 1024) & 0xFFF;
@@ -1194,13 +1194,13 @@ namespace Toy2
 			{
 				int32_t pitchKick = 0;
 
-				if (g_unk50A510 > 0)
+				if (g_cameraShakeTimer > 0)
 				{
-					pitchKick = Numerics::g_sinCosLUT[(-384 * g_unk50A510) & 0xFFF] / (16 * (g_unk50A510 - 50));
-					g_unk50A510 -= Renderer::g_frameDelta;
+					pitchKick = Numerics::g_sinCosLUT[(-384 * g_cameraShakeTimer) & 0xFFF] / (16 * (g_cameraShakeTimer - 50));
+					g_cameraShakeTimer -= Renderer::g_frameDelta;
 
-					if (g_unk50A510 < 0)
-						g_unk50A510 = 0;
+					if (g_cameraShakeTimer < 0)
+						g_cameraShakeTimer = 0;
 				}
 
 				int32_t pitchDelta = (pitchKick + state->targetPos.x - state->angles.pitch) & 0xFFF;
@@ -1244,29 +1244,29 @@ namespace Toy2
 				int32_t hitWorld = Nu3D::Collision::SweepAndSlide(&startPos, &displacement, 0x8000, 0, 256);
 				int32_t hit = SweepSegmentVsActors(&startPos, &displacement, 0) | hitWorld;
 
-				particle = g_unk50A538;
+				particle = g_aimMarker;
 
-				if (g_unk50A538 == (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_aimMarker == (Nu3D::Particles::ParticleInstance*)-1)
 				{
 					particle = Nu3D::Particles::SpawnFromPreset(
 						startPos.pos.x + displacement.pos.x, startPos.pos.y + displacement.pos.y, startPos.pos.z + displacement.pos.z, 8, 5);
-					g_unk50A538 = particle;
+					g_aimMarker = particle;
 				}
 
 				particle->pos.x = startPos.pos.x + displacement.pos.x;
-				g_unk50A538->pos.y = startPos.pos.y + displacement.pos.y;
-				g_unk50A538->pos.z = startPos.pos.z + displacement.pos.z;
-				g_unk50A538->lifetime = 10000;
+				g_aimMarker->pos.y = startPos.pos.y + displacement.pos.y;
+				g_aimMarker->pos.z = startPos.pos.z + displacement.pos.z;
+				g_aimMarker->lifetime = 10000;
 
 				if (hit > 1)
 				{
-					g_unk50A538->colourR = -1;
-					g_unk50A538->colourG = 0;
+					g_aimMarker->colourR = -1;
+					g_aimMarker->colourG = 0;
 				}
 				else
 				{
-					g_unk50A538->colourR = 0;
-					g_unk50A538->colourG = -1;
+					g_aimMarker->colourR = 0;
+					g_aimMarker->colourG = -1;
 				}
 			}
 
@@ -1341,16 +1341,16 @@ namespace Toy2
 
 			if (cameraState == 5)
 			{
-				if (g_unk50A538 != (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_aimMarker != (Nu3D::Particles::ParticleInstance*)-1)
 				{
-					g_unk50A538->lifetime = 1;
-					g_unk50A538 = (Nu3D::Particles::ParticleInstance*)-1;
+					g_aimMarker->lifetime = 1;
+					g_aimMarker = (Nu3D::Particles::ParticleInstance*)-1;
 				}
 
-				if (g_unk50A4DC != (Nu3D::Particles::ParticleInstance*)-1)
+				if (g_targetMarker != (Nu3D::Particles::ParticleInstance*)-1)
 				{
-					g_unk50A4DC->lifetime = 1;
-					g_unk50A4DC = (Nu3D::Particles::ParticleInstance*)-1;
+					g_targetMarker->lifetime = 1;
+					g_targetMarker = (Nu3D::Particles::ParticleInstance*)-1;
 				}
 
 				state->orbitYaw = g_buzzActor.transform.angles.yaw;
@@ -1383,17 +1383,17 @@ namespace Toy2
 
 			if (contactIsPlatformMesh && g_buzzActor.collisionFlags)
 			{
-				g_unk50A4E0 += 2 * frameDelta;
+				g_cameraPlatformFollowStrength += 2 * frameDelta;
 
-				if (g_unk50A4E0 > 192)
-					g_unk50A4E0 = 192;
+				if (g_cameraPlatformFollowStrength > 192)
+					g_cameraPlatformFollowStrength = 192;
 			}
 			else
 			{
-				g_unk50A4E0 -= frameDelta;
+				g_cameraPlatformFollowStrength -= frameDelta;
 
-				if (g_unk50A4E0 < 0)
-					g_unk50A4E0 = 0;
+				if (g_cameraPlatformFollowStrength < 0)
+					g_cameraPlatformFollowStrength = 0;
 			}
 
 			int32_t buzzZ = g_buzzActor.transform.pos.z;
@@ -1417,27 +1417,27 @@ namespace Toy2
 			}
 
 			int32_t moving = ! (
-				(abs(g_buzzActor.velX) < 4 && abs(g_buzzActor.velForward) < 4 && ! Buzz::g_unk53C660 && g_buzzActor.supportGraceTimer)
-				|| (Buzz::g_unk53C668 > 0 && g_buzzActor.animState == 15));
+				(abs(g_buzzActor.velX) < 4 && abs(g_buzzActor.velForward) < 4 && ! Buzz::g_ledgeClimbTimer && g_buzzActor.supportGraceTimer)
+				|| (Buzz::g_poleState > 0 && g_buzzActor.animState == 15));
 
 			if (! moving)
 			{
 				int32_t recenter = 0;
 				int32_t turnSpeed = 10;
-				g_unk50A534 += frameDelta;
-				int32_t idleCameraTimer = g_unk50A534;
+				g_cameraIdleTimer += frameDelta;
+				int32_t idleCameraTimer = g_cameraIdleTimer;
 
 				if (idleCameraTimer - frameDelta < 66 && idleCameraTimer >= 66)
 				{
 					idleCameraTimer += 66;
-					g_unk50A534 = idleCameraTimer;
+					g_cameraIdleTimer = idleCameraTimer;
 				}
 
 				if (idleCameraTimer >= 240)
 				{
 					idleCameraTimer = 240;
 					recenter = 1;
-					g_unk50A534 = 240;
+					g_cameraIdleTimer = 240;
 				}
 
 				if ((SaveManager::g_save0Data.cameraType & SaveManager::CAMERA_ACTIVE) == 0)
@@ -1471,7 +1471,7 @@ namespace Toy2
 					if (idleCameraTimer < 100)
 					{
 						idleCameraTimer = 100;
-						g_unk50A534 = 100;
+						g_cameraIdleTimer = 100;
 						g_unk50A4E4 = (g_buzzActor.facingAngle - state->orbitYaw) & 0xFFF;
 
 						if (g_unk50A4E4 > 2048)
@@ -1528,7 +1528,7 @@ namespace Toy2
 
 					if (turn)
 					{
-						g_unk50A534 = 66;
+						g_cameraIdleTimer = 66;
 						state->orbitYaw += turn;
 						recenter = 1;
 					}
@@ -1545,7 +1545,7 @@ namespace Toy2
 						if (state->orbitPitch <= 64)
 							state->orbitPitch = 64;
 					}
-					else if (Buzz::g_unk53C668 <= 0)
+					else if (Buzz::g_poleState <= 0)
 					{
 						state->orbitPitch += 8 * frameDelta;
 
@@ -1557,22 +1557,24 @@ namespace Toy2
 				state->followY -= (state->followY - g_buzzActor.transform.pos.y + 4096) >> 5;
 				state->smoothedY -= frameDelta * (state->smoothedY - state->followY) / 16;
 
-				if (g_unk50A4E0)
-					state->smoothedY =
-						g_buzzActor.transform.pos.y - (256 - g_unk50A4E0) * ((g_buzzActor.transform.pos.y - state->smoothedY - 4096) / 256) - 4096;
+				if (g_cameraPlatformFollowStrength)
+					state->smoothedY = g_buzzActor.transform.pos.y
+						- (256 - g_cameraPlatformFollowStrength) * ((g_buzzActor.transform.pos.y - state->smoothedY - 4096) / 256) - 4096;
 
-				if (g_unk50A118.x != 0x80000000)
+				if (g_cameraFocusPos.x != 0x80000000)
 				{
 					int16_t orbitYaw = state->orbitYaw;
 					int32_t yawDelta =
-						(orbitYaw - Nu3D::Math::CartesianToFixedAngle(g_unk50A118.x - g_buzzActor.transform.pos.x, g_unk50A118.z - g_buzzActor.transform.pos.z))
+						(orbitYaw
+						 - Nu3D::Math::CartesianToFixedAngle(
+							 g_cameraFocusPos.x - g_buzzActor.transform.pos.x, g_cameraFocusPos.z - g_buzzActor.transform.pos.z))
 						& 0xFFF;
 
 					if (yawDelta >= 2048)
 						yawDelta -= 4096;
 
 					state->orbitYaw = orbitYaw - (yawDelta >> 3);
-					g_unk50A118.x = 0x80000000;
+					g_cameraFocusPos.x = 0x80000000;
 				}
 
 				int32_t orbitPitch = state->orbitPitch;
@@ -1596,8 +1598,8 @@ namespace Toy2
 
 				int32_t radius = 2840;
 
-				if (g_unk50A534 < 66)
-					radius = 80 * (g_unk50A534 / 2) + 200;
+				if (g_cameraIdleTimer < 66)
+					radius = 80 * (g_cameraIdleTimer / 2) + 200;
 
 				if (Nu3D::Collision::SweepAndSlide(&startPos, &displacement, 0x8000, 1, radius))
 				{
@@ -1612,7 +1614,7 @@ namespace Toy2
 			}
 			else
 			{
-				g_unk50A534 = 0;
+				g_cameraIdleTimer = 0;
 
 				if (g_buzzActor.transform.pos.y > state->followY + 0x4000)
 					state->followY = g_buzzActor.transform.pos.y - 0x4000;
@@ -1625,9 +1627,9 @@ namespace Toy2
 
 				state->smoothedY -= frameDelta * (state->smoothedY - state->followY) / 16;
 
-				if (g_unk50A4E0)
-					state->smoothedY =
-						g_buzzActor.transform.pos.y - (256 - g_unk50A4E0) * ((g_buzzActor.transform.pos.y - state->smoothedY - 4096) / 256) - 4096;
+				if (g_cameraPlatformFollowStrength)
+					state->smoothedY = g_buzzActor.transform.pos.y
+						- (256 - g_cameraPlatformFollowStrength) * ((g_buzzActor.transform.pos.y - state->smoothedY - 4096) / 256) - 4096;
 
 				if (g_gravityBootsDuration && state->smoothedY > g_buzzActor.transform.pos.y - 4096)
 					state->smoothedY = g_buzzActor.transform.pos.y - 4096;
@@ -1655,10 +1657,10 @@ namespace Toy2
 				{
 					int32_t turn = 0;
 
-					if ((InputManager::g_directionInputState & DIR_CAMERA_LEFT) != 0 && (g_unk50A12C & 9) == 0)
+					if ((InputManager::g_directionInputState & DIR_CAMERA_LEFT) != 0 && (g_cameraProbeFlags & 9) == 0)
 						turn = 32 * frameDelta / 2;
 
-					if ((InputManager::g_directionInputState & DIR_CAMERA_RIGHT) != 0 && (g_unk50A12C & 10) == 0)
+					if ((InputManager::g_directionInputState & DIR_CAMERA_RIGHT) != 0 && (g_cameraProbeFlags & 10) == 0)
 						turn = -32 * frameDelta / 2;
 
 					state->orbitYaw += turn;
@@ -1667,7 +1669,7 @@ namespace Toy2
 						state->orbitYaw = g_buzzActor.transform.angles.yaw;
 				}
 
-				if (Buzz::g_unk53C618 || g_rocketBootsDuration || Buzz::g_unk53C818 || g_grappleState == 2 || (g_buzzActor.actorFlags & 0x40) != 0)
+				if (Buzz::g_ziplineState || g_rocketBootsDuration || Buzz::g_slideState || g_grappleState == 2 || (g_buzzActor.actorFlags & 0x40) != 0)
 				{
 					int32_t yawDelta = (state->orbitYaw - g_buzzActor.transform.angles.yaw) & 0xFFF;
 
@@ -1743,7 +1745,7 @@ namespace Toy2
 				if (Nu3D::Collision::SweepAndSlide(&lowerProbePos, &displacement, 0x8000, 1, 200))
 					probeFlags |= 4;
 
-				g_unk50A12C = probeFlags;
+				g_cameraProbeFlags = probeFlags;
 
 				if ((probeFlags & 8) != 0)
 					probeFlags = 3;
@@ -1796,41 +1798,41 @@ namespace Toy2
 				{
 					if ((state->collisionFlags & 3) == 1)
 					{
-						if (g_unk50A4B4 > 0)
-							g_unk50A4B4 = 0;
+						if (g_orbitTurnSpeed > 0)
+							g_orbitTurnSpeed = 0;
 
-						g_unk50A4B4 -= 8 * frameDelta;
+						g_orbitTurnSpeed -= 8 * frameDelta;
 
-						if (g_unk50A4B4 <= -96)
-							g_unk50A4B4 = -96;
+						if (g_orbitTurnSpeed <= -96)
+							g_orbitTurnSpeed = -96;
 					}
 
 					if ((state->collisionFlags & 3) == 2)
 					{
-						if (g_unk50A4B4 < 0)
-							g_unk50A4B4 = 0;
+						if (g_orbitTurnSpeed < 0)
+							g_orbitTurnSpeed = 0;
 
-						g_unk50A4B4 += 8 * frameDelta;
+						g_orbitTurnSpeed += 8 * frameDelta;
 
-						if (g_unk50A4B4 >= 96)
-							g_unk50A4B4 = 96;
+						if (g_orbitTurnSpeed >= 96)
+							g_orbitTurnSpeed = 96;
 					}
 
-					state->orbitYaw = (state->orbitYaw + frameDelta * g_unk50A4B4 / 2) & 0xFFF;
+					state->orbitYaw = (state->orbitYaw + frameDelta * g_orbitTurnSpeed / 2) & 0xFFF;
 				}
-				else if (g_unk50A4B4 > 0)
+				else if (g_orbitTurnSpeed > 0)
 				{
-					g_unk50A4B4 -= 16 * frameDelta;
+					g_orbitTurnSpeed -= 16 * frameDelta;
 
-					if (g_unk50A4B4 < 0)
-						g_unk50A4B4 = 0;
+					if (g_orbitTurnSpeed < 0)
+						g_orbitTurnSpeed = 0;
 				}
-				else if (g_unk50A4B4 < 0)
+				else if (g_orbitTurnSpeed < 0)
 				{
-					g_unk50A4B4 += 16 * frameDelta;
+					g_orbitTurnSpeed += 16 * frameDelta;
 
-					if (g_unk50A4B4 > 0)
-						g_unk50A4B4 = 0;
+					if (g_orbitTurnSpeed > 0)
+						g_orbitTurnSpeed = 0;
 				}
 
 				int32_t collisionFlags = state->collisionFlags;
@@ -1869,18 +1871,20 @@ namespace Toy2
 					}
 				}
 
-				if (g_unk50A118.x != 0x80000000)
+				if (g_cameraFocusPos.x != 0x80000000)
 				{
 					int16_t orbitYaw = state->orbitYaw;
 					int32_t yawDelta =
-						(orbitYaw - Nu3D::Math::CartesianToFixedAngle(g_unk50A118.x - g_buzzActor.transform.pos.x, g_unk50A118.z - g_buzzActor.transform.pos.z))
+						(orbitYaw
+						 - Nu3D::Math::CartesianToFixedAngle(
+							 g_cameraFocusPos.x - g_buzzActor.transform.pos.x, g_cameraFocusPos.z - g_buzzActor.transform.pos.z))
 						& 0xFFF;
 
 					if (yawDelta >= 2048)
 						yawDelta -= 4096;
 
 					state->orbitYaw = orbitYaw - (yawDelta >> 3);
-					g_unk50A118.x = 0x80000000;
+					g_cameraFocusPos.x = 0x80000000;
 				}
 			}
 
@@ -1936,13 +1940,13 @@ namespace Toy2
 
 			int32_t pitchKick = 0;
 
-			if (g_unk50A510 > 0)
+			if (g_cameraShakeTimer > 0)
 			{
-				pitchKick = Numerics::g_sinCosLUT[(-384 * g_unk50A510) & 0xFFF] / (16 * (g_unk50A510 - 50));
-				g_unk50A510 -= Renderer::g_frameDelta;
+				pitchKick = Numerics::g_sinCosLUT[(-384 * g_cameraShakeTimer) & 0xFFF] / (16 * (g_cameraShakeTimer - 50));
+				g_cameraShakeTimer -= Renderer::g_frameDelta;
 
-				if (g_unk50A510 < 0)
-					g_unk50A510 = 0;
+				if (g_cameraShakeTimer < 0)
+					g_cameraShakeTimer = 0;
 			}
 
 			int32_t pitchDelta =
@@ -1951,7 +1955,7 @@ namespace Toy2
 			if (pitchDelta >= 2048)
 				pitchDelta -= 4096;
 
-			if (Buzz::g_unk53C660)
+			if (Buzz::g_ledgeClimbTimer)
 			{
 				if (pitchDelta > 32)
 					pitchDelta = 32;
@@ -2232,8 +2236,8 @@ namespace Toy2
 									buzzActor->transform.pos.y = v7;
 									buzzActor->transform.pos.z += v5;
 
-									Buzz::g_unk53C660 = 82;
-									Platform::g_unk559E80 = Collision::GetGroundContactIdx();
+									Buzz::g_ledgeClimbTimer = 82;
+									Platform::g_ledgeClimbPlatformIdx = Collision::GetGroundContactIdx();
 
 									startPos.pos.y = v7;
 
@@ -2247,7 +2251,7 @@ namespace Toy2
 				}
 			}
 
-			if (Buzz::g_unk53C660)
+			if (Buzz::g_ledgeClimbTimer)
 			{
 				int32_t turn = (buzzActor->transform.angles.yaw - buzzActor->facingAngle) & 0xFFF;
 
@@ -2257,15 +2261,15 @@ namespace Toy2
 				buzzActor->transform.angles.yaw = (buzzActor->transform.angles.yaw - (turn * (int32_t)Renderer::g_frameDelta) / 16) & 0xFFF;
 				g_gameplayCameraState.orbitYaw = (g_gameplayCameraState.orbitYaw - (turn * (int32_t)Renderer::g_frameDelta) / 16) & 0xFFF;
 
-				Buzz::g_unk53C660 -= Renderer::g_frameDelta;
+				Buzz::g_ledgeClimbTimer -= Renderer::g_frameDelta;
 
-				if (Buzz::g_unk53C660 < 0)
-					Buzz::g_unk53C660 = 0;
+				if (Buzz::g_ledgeClimbTimer < 0)
+					Buzz::g_ledgeClimbTimer = 0;
 
 				return 7;
 			}
 
-			Platform::g_unk559E80 = -1;
+			Platform::g_ledgeClimbPlatformIdx = -1;
 
 			return 0;
 		}
@@ -2328,7 +2332,7 @@ namespace Toy2
 		{
 			int32_t effectOffset;
 
-			Buzz::g_unk53C838 = 0;
+			Buzz::g_fallTimer = 0;
 			buzzActor->collisionFlags = 0;
 
 			if (buzzActor->transform.pos.y >= buzzActor->floorYPos - g_gravityBootsHoverHeight)
@@ -2530,13 +2534,13 @@ namespace Toy2
 
 			do
 			{
-				if ((actor->creatureRam->defenseMode & 4) != 0 && actor->damageCooldownTimer >= 0 && actor->unkVar29 >= 0)
+				if ((actor->creatureRam->defenseMode & 4) != 0 && actor->damageCooldownTimer >= 0 && actor->killTimer >= 0)
 				{
 					int32_t endX = displacement->pos.x + startPos->pos.x;
 					int32_t endY = displacement->pos.y + startPos->pos.y;
 					int32_t endZ = displacement->pos.z + startPos->pos.z;
 
-					int16_t* attach = (int16_t*)(actor->unkVar34 + 16 * actor->primaryAnimIdx);
+					int16_t* attach = (int16_t*)(actor->attachBone + 16 * actor->primaryAnimIdx);
 
 					int32_t cosYaw = Numerics::g_sinCosLUT[(actor->transform.angles.yaw - 1024) & 0xFFF] >> 2;
 					int32_t sinYaw = Numerics::g_sinCosLUT[(actor->transform.angles.yaw - 2048) & 0xFFF] >> 2;

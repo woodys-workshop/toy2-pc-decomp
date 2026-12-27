@@ -171,16 +171,16 @@ namespace Toy2
 		int32_t* g_unk52F9F4;
 
 		// GLOBAL: TOY2 0x0052FA14
-		int32_t g_unk52FA14;
+		int32_t g_bossState;
 
 		// GLOBAL: TOY2 0x0052FA20
 		int32_t g_unk52FA20;
 
 		// GLOBAL: TOY2 0x0052FA2C
-		int32_t g_unk52FA2C;
+		int32_t g_lastBossPhase;
 
 		// GLOBAL: TOY2 0x0052FA50
-		int32_t g_unk52FA50;
+		int32_t g_hitFlashTimer;
 
 		// FUNCTION: TOY2 0x00421090
 		void Initialize()
@@ -199,10 +199,10 @@ namespace Toy2
 			Platform::AddFlags(0, 256);
 			g_levelActors[6].actorFlags &= 0xFF7E;
 			g_unk52FA0C = 0;
-			g_unk52FA14 = 0;
+			g_bossState = 0;
 			g_unk52FA20 = 0;
-			g_unk52FA50 = 0;
-			g_unk52FA2C = g_levelActors[0].actorPhase;
+			g_hitFlashTimer = 0;
+			g_lastBossPhase = g_levelActors[0].actorPhase;
 			g_unk52F9DC = 0;
 			g_unk52F9E0 = 0;
 			g_unk52FA18 = 0;
@@ -218,8 +218,8 @@ namespace Toy2
 			g_unk52FA08 = 0;
 			g_unk52FA1C = 0;
 			g_unk52FA10 = 0;
-			g_unk52F2F8 = 0;
-			g_unk52AD64 = 0;
+			g_challengeState = 0;
+			g_challengeCounter = 0;
 			g_unk52FA00 = g_unk4F294C;
 			g_unk52FA44 = 0;
 			g_unk52FA04 = g_unk4F2970;
@@ -328,8 +328,8 @@ namespace Toy2
 			if (g_unk52FA24 > 0)
 			{
 			LABEL_5:
-				g_unk52F2F8 = 2;
-				g_unk52AD64 = v0 / 60 + 100;
+				g_challengeState = 2;
+				g_challengeCounter = v0 / 60 + 100;
 
 				v0 -= (int32_t)Renderer::g_frameDelta;
 				v4 = (int32_t)Renderer::g_frameDelta + g_unk52FA28 <= 512;
@@ -346,8 +346,8 @@ namespace Toy2
 					Platform::SetRotationAngles(15, 0, 0, 0);
 					Nu3D::Link::SetRotationRelative8bit(33, 0, 0, 0);
 
-					g_unk52F2F8 = 0;
-					g_unk52AD64 = 100;
+					g_challengeState = 0;
+					g_challengeCounter = 100;
 				LABEL_16:
 
 					v0 = g_unk52FA24;
@@ -366,12 +366,12 @@ namespace Toy2
 
 			if (Buzz::g_groundSlamTicker)
 			{
-				if (Platform::HadBuzzContactThisFrame(15) && ! g_unk52F2F8)
+				if (Platform::HadBuzzContactThisFrame(15) && ! g_challengeState)
 				{
 					Platform::SetRotationAngles(15, 0, 0, -384);
 					Nu3D::Link::SetRotationRelative8bit(33, 0, 0, -384);
 					g_unk52FA24 = 2700;
-					Levels::Method3(0, 1);
+					Levels::HideIcon(0, 1);
 				}
 				goto LABEL_16;
 			}
@@ -391,7 +391,7 @@ namespace Toy2
 			{
 				g_unk52F9E4 = 1;
 				Buzz::g_groundSlamTicker = 0;
-				Levels::Method2(-3072, 2);
+				Levels::LaunchBuzz(-3072, 2);
 				AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
 
 				Camera::g_unk52AD98 = 64;
@@ -492,7 +492,7 @@ namespace Toy2
 			Nu3D::Link::SetScaleFromFixedOffsets(30, 4096, abs(g_unk52F9C0) << 7, 4096);
 			Nu3D::Link::SetRotationRelative8bit(2, 0, 0, 32 * abs(g_unk52F9C0));
 
-			if (g_buzzActor.collisionFlags && Buzz::g_unk52B81C == 8)
+			if (g_buzzActor.collisionFlags && Buzz::g_surfaceQuality == 8)
 			{
 				v3 = g_unk52F9C0;
 				v4 = g_unk52F9C0 <= 0;
@@ -502,7 +502,7 @@ namespace Toy2
 					if (! Buzz::g_groundSlamTicker)
 						goto LABEL_52;
 
-					Levels::Method3(1, 1);
+					Levels::HideIcon(1, 1);
 					v3 = 2;
 					goto LABEL_45;
 				}
@@ -527,7 +527,7 @@ namespace Toy2
 					if (v5 > 6 && v5 - (int32_t)Renderer::g_frameDelta <= 6)
 					{
 						Buzz::g_groundSlamTicker = 0;
-						Levels::Method2(-3072, 2);
+						Levels::LaunchBuzz(-3072, 2);
 						AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
 
 						g_buzzActor.actorFlags |= 0x44u;
@@ -553,7 +553,7 @@ namespace Toy2
 				g_unk52F9C0 = 0;
 		LABEL_52:
 
-			if (g_buzzActor.collisionFlags && Buzz::g_unk52B81C == 9)
+			if (g_buzzActor.collisionFlags && Buzz::g_surfaceQuality == 9)
 			{
 				*(uint8_t*)&g_buzzActor.actorFlags &= 0xBBu;
 				g_unk52F9EC = 1;
@@ -561,11 +561,11 @@ namespace Toy2
 				if (Buzz::g_groundSlamTicker)
 				{
 					Buzz::g_groundSlamTicker = 0;
-					Levels::Method2(-3072, 2);
+					Levels::LaunchBuzz(-3072, 2);
 				}
 				else
 				{
-					Levels::Method2(-2432, 2);
+					Levels::LaunchBuzz(-2432, 2);
 				}
 
 				AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
@@ -602,7 +602,7 @@ namespace Toy2
 				if ((Platform::GetFlags(10) & 3) == 2 && ((int16_t*)Platform::GetContactFace32(10))[2] < -12288)
 				{
 					g_unk52FA4C = 32;
-					Levels::Method3(3, 1);
+					Levels::HideIcon(3, 1);
 				}
 
 				v6 = g_unk52FA4C <= 0;
@@ -654,7 +654,7 @@ namespace Toy2
 
 					if ((Platform::GetFlags(10) & 3) == 2)
 					{
-						Levels::Method2(-2560, 2);
+						Levels::LaunchBuzz(-2560, 2);
 						AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
 						*(uint8_t*)&g_buzzActor.actorFlags |= 0x44u;
 
@@ -675,7 +675,7 @@ namespace Toy2
 				if ((Platform::GetFlags(14) & 3) == 2 && ((int16_t*)Platform::GetContactFace32(14))[2] < -12288)
 				{
 					g_unk52F9E8 = 32;
-					Levels::Method3(2, 1);
+					Levels::HideIcon(2, 1);
 				}
 			}
 
@@ -705,7 +705,7 @@ namespace Toy2
 
 					if ((Platform::GetFlags(14) & 3) == 2)
 					{
-						Levels::Method2(-2560, 2);
+						Levels::LaunchBuzz(-2560, 2);
 						AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
 						*(uint8_t*)&g_buzzActor.actorFlags |= 0x44u;
 
@@ -942,7 +942,7 @@ namespace Toy2
 			{
 				g_levelActors[13].actorFlags &= ~0x200u;
 
-				if (g_unk52F2F8)
+				if (g_challengeState)
 				{
 					AudioManager::PlaySoundEffect(114, &g_levelActors[13].transform.pos);
 					Dialogue::Begin(13, 8, "hurry up, buzz! the ^egg^ is still hatching!", -1, 0, -1);
@@ -953,12 +953,12 @@ namespace Toy2
 						goto LABEL_194;
 
 					AudioManager::PlaySoundEffect(114, &g_levelActors[13].transform.pos);
-					g_unk52F2F8 = 1;
+					g_challengeState = 1;
 					g_unk52FA10 = 0x4000;
 
 					if (g_unk52FA1C)
 					{
-						g_unk52AD64 = 126;
+						g_challengeCounter = 126;
 						Dialogue::Begin(
 							13,
 							8,
@@ -969,7 +969,7 @@ namespace Toy2
 					}
 					else
 					{
-						g_unk52AD64 = 150;
+						g_challengeCounter = 150;
 						Dialogue::Begin(
 							13,
 							8,
@@ -982,11 +982,11 @@ namespace Toy2
 				}
 			}
 
-			v20 = g_unk52F2F8;
+			v20 = g_challengeState;
 
-			if (g_unk52F2F8 != 1)
+			if (g_challengeState != 1)
 			{
-				if (g_unk52F2F8 != 2)
+				if (g_challengeState != 2)
 				{
 				LABEL_189:
 					if (! v20)
@@ -1003,39 +1003,39 @@ namespace Toy2
 					if (Collectables::g_pickupSlots[2].state == 2)
 					{
 						g_unk52FA1C = 2;
-						g_unk52F2F8 = 0;
+						g_challengeState = 0;
 						goto LABEL_194;
 					}
 				}
 				else if (! g_levelActors[6].creatureId)
 				{
 					g_unk52FA1C = 1;
-					g_unk52F2F8 = 0;
+					g_challengeState = 0;
 					g_unk52FA10 = 0;
 
-					Levels::Method2(-1536, 2);
+					Levels::LaunchBuzz(-1536, 2);
 
-					v20 = g_unk52F2F8;
-					if (! g_unk52F2F8)
+					v20 = g_challengeState;
+					if (! g_challengeState)
 						goto LABEL_194;
 				}
 
 				if (g_curSectorCopy1 == 4)
-					g_unk52AD64 = 99;
+					g_challengeCounter = 99;
 
 				if (g_tickState[11])
-					--g_unk52AD64;
+					--g_challengeCounter;
 
-				if (g_unk52AD64 < 100)
+				if (g_challengeCounter < 100)
 				{
-					g_unk52AD64 = 100;
+					g_challengeCounter = 100;
 					v20 = 0;
-					g_unk52F2F8 = 0;
+					g_challengeState = 0;
 
 					if (g_unk52FA1C)
 					{
 						Collectables::Deactivate(2);
-						v20 = g_unk52F2F8;
+						v20 = g_challengeState;
 					}
 
 					g_unk52FA10 = 0;
@@ -1046,7 +1046,7 @@ namespace Toy2
 			if (! Renderer::g_enableCinematicBars)
 			{
 				v20 = 2;
-				g_unk52F2F8 = 2;
+				g_challengeState = 2;
 				goto LABEL_177;
 			}
 		LABEL_190:
@@ -1061,7 +1061,7 @@ namespace Toy2
 			*(uint8_t*)&g_levelActors[6].actorFlags &= 0x7Eu;
 		LABEL_195:
 
-			if (Gadget::g_unk830D48 <= 0)
+			if (Gadget::g_missingPartNode <= 0)
 				Actor::ItemReturnReward(
 					14,
 					2,
@@ -1085,15 +1085,15 @@ namespace Toy2
 			Actor::CollectQuestReward(1, 3, 3600, 1760, 0);
 			Actor::RotatingHint(31, 11, g_unk4F2A34);
 
-			v21 = g_unk52FA14;
-			if (! g_unk52FA14)
+			v21 = g_bossState;
+			if (! g_bossState)
 			{
 				if (! g_buzzActor.collisionFlags || g_buzzActor.transform.pos.y <= -1596 || g_curSectorCopy1 != 4)
 					goto LABEL_211;
 
-				g_unk52FA14 = 1;
+				g_bossState = 1;
 				Dialogue::Begin(0, 5, "ha ha ha ha ... defeat the ^dinosaur^ boss to get a pizza planet ^token^!", -1, 0, -1);
-				v21 = g_unk52FA14;
+				v21 = g_bossState;
 			}
 
 			if (v21 == 1)
@@ -1102,11 +1102,11 @@ namespace Toy2
 					goto LABEL_211;
 
 				g_unk830D44 = 180;
-				g_unk52FA14 = 2;
+				g_bossState = 2;
 				g_levelActors[0].movementData = Actor::g_movementData[24] + 14;
-				g_levelActors[0].unkShort1 = 0;
+				g_levelActors[0].scriptWaitTimer = 0;
 				g_levelActors[0].creatureRam->initialFacingAngle = 0;
-				v21 = g_unk52FA14;
+				v21 = g_bossState;
 			}
 
 			if (v21 >= 3)
@@ -1116,12 +1116,12 @@ namespace Toy2
 					if (v21 != 200)
 					{
 						Collectables::Activate(4, 0);
-						g_unk52FA14 = 200;
+						g_bossState = 200;
 					}
 				}
 				else
 				{
-					g_unk52FA14 = (int32_t)Renderer::g_frameDelta + v21;
+					g_bossState = (int32_t)Renderer::g_frameDelta + v21;
 				}
 			}
 		LABEL_211:
@@ -1135,7 +1135,7 @@ namespace Toy2
 
 			if (g_rocketBootsDuration && g_buzzActor.transform.pos.y < -50176 && g_buzzActor.transform.pos.y > -53248 && g_buzzActor.collisionFlags)
 			{
-				Levels::Method2(-1920, 2);
+				Levels::LaunchBuzz(-1920, 2);
 			}
 
 			PlayLevelMusic();

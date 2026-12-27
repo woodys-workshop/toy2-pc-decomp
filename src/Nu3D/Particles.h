@@ -20,12 +20,12 @@ namespace Nu3D
 			int16_t width;
 			int16_t height;
 			uint8_t unkByte1;
-			uint8_t unkByte2;
+			uint8_t tileTimer;
 			uint8_t spriteSheet;
 			uint8_t typeId;
 			uint8_t collisionFlags;
 			uint8_t updateMode;
-			uint8_t unkByte7;
+			uint8_t tileCount;
 			uint8_t tileIndex;
 			int16_t renderFlags;
 			int16_t groundAlignRot;

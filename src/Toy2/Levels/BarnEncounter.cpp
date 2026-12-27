@@ -109,7 +109,7 @@ namespace Toy2
 
 			do
 			{
-				actor->unkShort2 = 10000;
+				actor->respawnDelay = 10000;
 				actor->actorPhase = 0;
 				actor->scaleControl = 0;
 
@@ -618,8 +618,8 @@ namespace Toy2
 								goto LABEL_92;
 
 							g_unk52FBF0 = 1;
-							g_levelActors[g_unk52FBC8].unkShort2 = 10000;
-							g_levelActors[v52].unkShort2 = 10000;
+							g_levelActors[g_unk52FBC8].respawnDelay = 10000;
+							g_levelActors[v52].respawnDelay = 10000;
 						}
 						if (g_levelActors[v53].actorPhase == 0 && g_levelActors[v52].actorPhase == 0)
 						{
@@ -673,8 +673,8 @@ namespace Toy2
 					g_unk52FC04 = 5;
 				LABEL_104:
 
-					if (Camera::g_cutsceneTimer == 0 && g_unk830CC4 == 0)
-						g_unk830CC4 = 1;
+					if (Camera::g_cutsceneTimer == 0 && g_tokenCollectState == 0)
+						g_tokenCollectState = 1;
 				}
 			}
 			else
@@ -889,23 +889,23 @@ namespace Toy2
 				{
 					v69 = g_levelActors[v73].transform.pos.z;
 					v74 = g_levelActors[v73].transform.pos.y - 0x2000;
-					Camera::g_unk50A118.x = g_levelActors[v73].transform.pos.x;
-					Camera::g_unk50A118.y = v74;
+					Camera::g_cameraFocusPos.x = g_levelActors[v73].transform.pos.x;
+					Camera::g_cameraFocusPos.y = v74;
 					goto LABEL_151;
 				}
 			LABEL_150:
 
 				v69 = g_levelActors[0].transform.pos.z;
-				Camera::g_unk50A118.x = g_levelActors[0].transform.pos.x;
-				Camera::g_unk50A118.y = g_levelActors[0].transform.pos.y - 0x4000;
+				Camera::g_cameraFocusPos.x = g_levelActors[0].transform.pos.x;
+				Camera::g_cameraFocusPos.y = g_levelActors[0].transform.pos.y - 0x4000;
 			LABEL_151:
-				Camera::g_unk50A118.z = v69;
+				Camera::g_cameraFocusPos.z = v69;
 			}
 
 			if (v55 == 2 || v55 == 3)
 				g_hudWidgetTimers[7] = 90;
 
-			g_unk52B7E0 = 54 * (g_levelActors[0].actorPhase - 10) / 16;
+			g_bossHealthBar = 54 * (g_levelActors[0].actorPhase - 10) / 16;
 		}
 
 	}

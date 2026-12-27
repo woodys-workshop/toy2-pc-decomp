@@ -58,7 +58,7 @@ namespace Toy2
 				localStrafeSpeed = 256;
 			}
 
-			bool playerSideNegative = actor->unkVar29 < 0;
+			bool playerSideNegative = actor->killTimer < 0;
 			actor->rollAngle -= (int32_t)Renderer::g_frameDelta * (localStrafeSpeed + actor->rollAngle) / 16;
 
 			if (! playerSideNegative)
@@ -74,8 +74,8 @@ namespace Toy2
 					if (previousTimer > 200 && actor->unkShort4 <= 200)
 					{
 						actor->primaryAnimIdx = 1;
-						actor->unkVar30 = (int32_t)Actor::g_unk4E0588[8];
-						actor->primaryAnimTime = *Actor::g_unk4E0588[8] << 16;
+						actor->animSequence = (int32_t)Actor::g_animSequences[8];
+						actor->primaryAnimTime = *Actor::g_animSequences[8] << 16;
 					}
 
 					if (previousTimer > 182 && actor->unkShort4 <= 182)
@@ -117,8 +117,8 @@ namespace Toy2
 					if (previousTimer > 136 && actor->unkShort4 <= 136)
 					{
 						actor->primaryAnimIdx = 0;
-						actor->unkVar30 = (int32_t)Actor::g_unk4E0588[7];
-						actor->primaryAnimTime = *Actor::g_unk4E0588[7] << 16;
+						actor->animSequence = (int32_t)Actor::g_animSequences[7];
+						actor->primaryAnimTime = *Actor::g_animSequences[7] << 16;
 					}
 				}
 				else
@@ -138,8 +138,8 @@ namespace Toy2
 				if (actor->primaryAnimIdx == 1)
 				{
 					actor->primaryAnimIdx = 0;
-					actor->unkVar30 = (int32_t)Actor::g_unk4E0588[7];
-					actor->primaryAnimTime = *Actor::g_unk4E0588[7] << 16;
+					actor->animSequence = (int32_t)Actor::g_animSequences[7];
+					actor->primaryAnimTime = *Actor::g_animSequences[7] << 16;
 				}
 
 				actor->unkShort4 = 260;
@@ -163,7 +163,7 @@ namespace Toy2
 
 				if (! isAnim1)
 				{
-					actor->unkShort1 = 0;
+					actor->scriptWaitTimer = 0;
 					actor->movementData = Actor::g_movementData[12] + 62;
 				}
 			}
@@ -179,7 +179,7 @@ namespace Toy2
 				AudioManager::PlaySoundEffect(65, &actor->transform.pos);
 			}
 
-			if ((actor->actorFlags & 1) == 1 && actor->unkVar29 >= 0 && context->localForwardSpeed > 256)
+			if ((actor->actorFlags & 1) == 1 && actor->killTimer >= 0 && context->localForwardSpeed > 256)
 			{
 				if (g_tickState[4])
 				{
@@ -217,7 +217,7 @@ namespace Toy2
 				localStrafeSpeed = 512;
 			}
 
-			bool playerSideNegative = actor->unkVar29 < 0;
+			bool playerSideNegative = actor->killTimer < 0;
 			actor->rollAngle -= (int32_t)Renderer::g_frameDelta * (localStrafeSpeed + actor->rollAngle) / 16;
 
 			if (! playerSideNegative)
@@ -304,19 +304,19 @@ namespace Toy2
 
 				if (nextActorPhaseIsZero)
 				{
-					actor[1].unkShort2 = 30;
-					actor->unkShort1 = 0;
+					actor[1].respawnDelay = 30;
+					actor->scriptWaitTimer = 0;
 					actor->movementData = Actor::g_movementData[21] + 53;
 				}
 				else if (actor[2].actorPhase)
 				{
-					actor->unkShort1 = 0;
+					actor->scriptWaitTimer = 0;
 					actor->movementData = Actor::g_movementData[21] + 59;
 				}
 				else
 				{
-					actor[2].unkShort2 = 30;
-					actor->unkShort1 = 0;
+					actor[2].respawnDelay = 30;
+					actor->scriptWaitTimer = 0;
 					actor->movementData = Actor::g_movementData[21] + 53;
 				}
 			}
@@ -328,7 +328,7 @@ namespace Toy2
 			Toy2::CreatureActor* actor = context->actor;
 			Vector3I particlePos;
 
-			if (actor->unkVar29 >= 0)
+			if (actor->killTimer >= 0)
 				AudioManager::PlaySoundEffect(93, &actor->transform.pos);
 
 			if ((actor->actorFlags & Actor::ACTOR_PLAYER_TRIGGER) != 0 && actor->actorPhase == 1)
@@ -531,7 +531,7 @@ namespace Toy2
 						count = 5;
 						actor->movementData = Actor::g_movementData[5] + 101;
 						*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-						unkVar34 = (int16_t*)actor->unkVar34;
+						unkVar34 = (int16_t*)actor->attachBone;
 						actor->actorFlags &= ~0x100;
 						spawnX = actor->transform.pos.x + unkVar34[0];
 						spawnY = actor->transform.pos.y + unkVar34[1];
@@ -551,7 +551,7 @@ namespace Toy2
 					}
 
 					AndysHouse::g_tinRobotLastPhase = actor->actorPhase;
-					actor->unkShort1 = 0;
+					actor->scriptWaitTimer = 0;
 				}
 			}
 			else
@@ -611,7 +611,7 @@ namespace Toy2
 			{
 				if (actor->primaryAnimIdx == 2)
 				{
-					actor->unkShort1 = 0;
+					actor->scriptWaitTimer = 0;
 					actor->movementData = Actor::g_movementData[5] + 10;
 				}
 			}
@@ -620,7 +620,7 @@ namespace Toy2
 				if (AndysHouse::g_inTinRobotFight)
 				{
 					if (AndysHouse::g_inTinRobotFight == 2)
-						Camera::g_unk50A118 = actor->transform.pos;
+						Camera::g_cameraFocusPos = actor->transform.pos;
 				}
 				else if (g_buzzActor.supportGraceTimer && g_buzzActor.transform.pos.y < -179566)
 				{
@@ -629,7 +629,7 @@ namespace Toy2
 				}
 			}
 
-			g_unk52B7E0 = 54 * (actor->actorPhase - 9) / 11;
+			g_bossHealthBar = 54 * (actor->actorPhase - 9) / 11;
 
 			if (context->localForwardSpeed <= 0)
 			{
@@ -667,7 +667,7 @@ namespace Toy2
 				AudioManager::PlaySoundEffect(55, &actor->transform.pos);
 			}
 
-			if (g_unk52F2F8 >= 2)
+			if (g_challengeState >= 2)
 			{
 				if (context->localForwardSpeed < 8 * actor->creatureRam->speedTarget)
 				{
@@ -810,7 +810,7 @@ namespace Toy2
 				AudioManager::PlaySoundEffect(55, &actor->transform.pos);
 			}
 
-			if (g_unk52F2F8 >= 2)
+			if (g_challengeState >= 2)
 			{
 				if (context->localForwardSpeed < 8 * actor->creatureRam->speedTarget)
 				{
@@ -890,7 +890,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x004189C0
 		void ZKite(Toy2::CreatureActor::ActorBehaviourContext* context)
 		{
-			int32_t flashToggle = (AndysNeighborhood::g_unk52F63C - 1) & 1;
+			int32_t flashToggle = (AndysNeighborhood::g_zKiteFlash - 1) & 1;
 			Toy2::CreatureActor* actor = context->actor;
 			bool timerExpired = AndysNeighborhood::g_zKiteFlashTimer - (int32_t)Renderer::g_frameDelta < 0;
 			int32_t buzzYPos;
@@ -900,7 +900,7 @@ namespace Toy2
 			int32_t yawAngle;
 			int32_t vel;
 
-			AndysNeighborhood::g_unk52F63C = flashToggle;
+			AndysNeighborhood::g_zKiteFlash = flashToggle;
 			AndysNeighborhood::g_zKiteFlashTimer -= Renderer::g_frameDelta;
 
 			if (timerExpired)
@@ -928,14 +928,14 @@ namespace Toy2
 				 - 2048)
 				& 0xFFF;
 
-			if (AndysNeighborhood::g_unk52F664 == 2)
+			if (AndysNeighborhood::g_zKiteState == 2)
 			{
 				buzzYPos = g_buzzActor.transform.pos.y;
 
 				if (g_buzzActor.transform.pos.y <= -466944)
 				{
 					g_hudWidgetTimers[7] = 90;
-					Camera::g_unk50A118 = actor->transform.pos;
+					Camera::g_cameraFocusPos = actor->transform.pos;
 					forceReturn = 0;
 				}
 				else
@@ -946,7 +946,7 @@ namespace Toy2
 					actor->motionTargetPos.z = actor->boundary.z;
 
 					*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-					actor->unkShort1 = 50;
+					actor->scriptWaitTimer = 50;
 				}
 
 				if (buzzYPos > -467373)
@@ -958,7 +958,7 @@ namespace Toy2
 					{
 						AndysNeighborhood::g_zKiteFlashTimer = 60;
 						AndysNeighborhood::g_zKitePhase = actor->actorPhase;
-						actor->unkShort1 = 0;
+						actor->scriptWaitTimer = 0;
 
 						if (AndysNeighborhood::g_zKitePhase > 0)
 							AudioManager::PlaySoundEffect(152, &actor->transform.pos);
@@ -1092,7 +1092,7 @@ namespace Toy2
 			int32_t actorZ;
 			Nu3D::Particles::ParticleInstance* particle;
 
-			ConstructionYard::g_unk52F798 = (ConstructionYard::g_unk52F798 - 1) & 1;
+			ConstructionYard::g_tintBlink = (ConstructionYard::g_tintBlink - 1) & 1;
 			AudioManager::PlaySoundEffect(153, &actor->transform.pos);
 
 			if ((actor->actorFlags & 0x200) != 0)
@@ -1101,30 +1101,30 @@ namespace Toy2
 				AudioManager::PlaySoundEffect(154, &actor->transform.pos);
 			}
 
-			if (Camera::g_unk50A510 || ! Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &actor->transform.pos, 300))
+			if (Camera::g_cameraShakeTimer || ! Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &actor->transform.pos, 300))
 			{
-				if (Camera::g_unk50A510 < 20 && Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &actor->transform.pos, 100))
-					Camera::g_unk50A510 = 40;
+				if (Camera::g_cameraShakeTimer < 20 && Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &actor->transform.pos, 100))
+					Camera::g_cameraShakeTimer = 40;
 			}
 			else
 			{
-				Camera::g_unk50A510 = 20;
+				Camera::g_cameraShakeTimer = 20;
 			}
 
-			if (ConstructionYard::g_unk52F804 > 1)
+			if (ConstructionYard::g_bossState > 1)
 			{
-				ConstructionYard::g_unk52F864 -= Renderer::g_frameDelta;
+				ConstructionYard::g_hitFlashTimer -= Renderer::g_frameDelta;
 
-				if (ConstructionYard::g_unk52F864 < 0)
+				if (ConstructionYard::g_hitFlashTimer < 0)
 				{
-					ConstructionYard::g_unk52F864 = 0;
+					ConstructionYard::g_hitFlashTimer = 0;
 					*(uint8_t*)&actor->creatureRam->defenseMode = 7;
 				LABEL_12:
 					actor->useTint = 0;
 					goto LABEL_13;
 				}
 
-				if (! ConstructionYard::g_unk52F798)
+				if (! ConstructionYard::g_tintBlink)
 					goto LABEL_12;
 
 				actor->useTint = 1;
@@ -1133,14 +1133,14 @@ namespace Toy2
 				actor->actorTint.b = 0x2000;
 			}
 		LABEL_13:
-			if (actor->actorPhase != ConstructionYard::g_unk52F884)
+			if (actor->actorPhase != ConstructionYard::g_lastBossPhase)
 			{
-				ConstructionYard::g_unk52F884 = actor->actorPhase;
-				ConstructionYard::g_unk52F864 = 60;
+				ConstructionYard::g_lastBossPhase = actor->actorPhase;
+				ConstructionYard::g_hitFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 			}
 
-			if (g_discLauncherAmmo == 6 || ConstructionYard::g_unk52F804 <= 1)
+			if (g_discLauncherAmmo == 6 || ConstructionYard::g_bossState <= 1)
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 			else
 				*(uint8_t*)&actor->creatureRam->defenseMode = 5;
@@ -1172,7 +1172,7 @@ namespace Toy2
 
 			if ((cell & 0x11) == 0x11)
 			{
-				if ((ConstructionYard::g_unk52F7CC & 1) == 0)
+				if ((ConstructionYard::g_bossCell & 1) == 0)
 				{
 					v7 = (cell & 3) - 1;
 					v8 = ConstructionYard::g_unk4F1CEC[v7];
@@ -1185,7 +1185,7 @@ namespace Toy2
 					cell &= ~1u;
 				}
 
-				if ((ConstructionYard::g_unk52F7CC & 0x10) == 0)
+				if ((ConstructionYard::g_bossCell & 0x10) == 0)
 				{
 					v9 = ((cell >> 4) & 3) - 1;
 					v10 = ConstructionYard::g_unk4F1CFC[v9];
@@ -1199,15 +1199,15 @@ namespace Toy2
 				}
 			}
 
-			ConstructionYard::g_unk52F7CC = cell;
+			ConstructionYard::g_bossCell = cell;
 
 			if ((uint32_t)actor->transform.pos.y > 0xFFF63C20u)
 				actor->transform.pos.y = -639968;
 
-			if (ConstructionYard::g_unk52F804 < 3 && g_tickState[4])
+			if (ConstructionYard::g_bossState < 3 && g_tickState[4])
 				Nu3D::Particles::SpawnFromPreset(actor->transform.pos.x, actor->transform.pos.y, actor->transform.pos.z, 4, 9)->lifetime = 32;
 
-			if (ConstructionYard::g_unk52F804 == 2 && g_buzzActor.transform.pos.y < -515621)
+			if (ConstructionYard::g_bossState == 2 && g_buzzActor.transform.pos.y < -515621)
 			{
 				if (g_tickState[10])
 				{
@@ -1252,7 +1252,7 @@ namespace Toy2
 					particle->height = 100;
 				}
 
-				g_unk52B7E0 = 54 * v1->actorPhase / 30;
+				g_bossHealthBar = 54 * v1->actorPhase / 30;
 			}
 		}
 
@@ -1282,36 +1282,36 @@ namespace Toy2
 		void Clown(Toy2::CreatureActor::ActorBehaviourContext* context)
 		{
 			Toy2::CreatureActor* actor = context->actor;
-			int32_t flash = (AlleysAndGullies::g_unk52F8FC - 1) & 1;
+			int32_t flash = (AlleysAndGullies::g_tintBlink - 1) & 1;
 
-			AlleysAndGullies::g_unk52F8FC = flash;
+			AlleysAndGullies::g_tintBlink = flash;
 
-			if (actor->actorPhase != AlleysAndGullies::g_unk52F8B8)
+			if (actor->actorPhase != AlleysAndGullies::g_lastBossPhase)
 			{
-				AlleysAndGullies::g_unk52F8B8 = actor->actorPhase;
-				AlleysAndGullies::g_unk52F8B0 = 60;
+				AlleysAndGullies::g_lastBossPhase = actor->actorPhase;
+				AlleysAndGullies::g_hitFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-				flash = AlleysAndGullies::g_unk52F8FC;
+				flash = AlleysAndGullies::g_tintBlink;
 			}
 
 			if ((actor->actorFlags & 0x200) != 0)
 			{
 				actor->actorFlags &= 0xFDFF;
 				AudioManager::PlaySoundEffect(161, &actor->transform.pos);
-				flash = AlleysAndGullies::g_unk52F8FC;
+				flash = AlleysAndGullies::g_tintBlink;
 			}
 
-			if (AlleysAndGullies::g_unk52F8E8 <= 1)
+			if (AlleysAndGullies::g_bossState <= 1)
 			{
 				actor->useTint = 0;
 			}
 			else
 			{
-				AlleysAndGullies::g_unk52F8B0 -= Renderer::g_frameDelta;
+				AlleysAndGullies::g_hitFlashTimer -= Renderer::g_frameDelta;
 
-				if (AlleysAndGullies::g_unk52F8B0 < 0)
+				if (AlleysAndGullies::g_hitFlashTimer < 0)
 				{
-					AlleysAndGullies::g_unk52F8B0 = 0;
+					AlleysAndGullies::g_hitFlashTimer = 0;
 					*(uint8_t*)&actor->creatureRam->defenseMode = 7;
 				LABEL_8:
 					actor->useTint = 0;
@@ -1327,9 +1327,9 @@ namespace Toy2
 				actor->actorTint.b = 0x2000;
 			}
 		LABEL_12:
-			if (AlleysAndGullies::g_unk52F8E8 == 2)
+			if (AlleysAndGullies::g_bossState == 2)
 			{
-				g_unk52B7E0 = 54 * actor->actorPhase / 20;
+				g_bossHealthBar = 54 * actor->actorPhase / 20;
 
 				if (g_curSectorCopy1 == 2)
 					g_hudWidgetTimers[7] = 90;
@@ -1409,10 +1409,10 @@ namespace Toy2
 
 			AlsToyBarn::g_unk52FA20 = (AlsToyBarn::g_unk52FA20 - 1) & 1;
 
-			if (actor->actorPhase != AlsToyBarn::g_unk52FA2C)
+			if (actor->actorPhase != AlsToyBarn::g_lastBossPhase)
 			{
-				AlsToyBarn::g_unk52FA2C = actor->actorPhase;
-				AlsToyBarn::g_unk52FA50 = 60;
+				AlsToyBarn::g_lastBossPhase = actor->actorPhase;
+				AlsToyBarn::g_hitFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				AudioManager::PlaySoundEffect(121, &actor->transform.pos);
 			}
@@ -1438,7 +1438,7 @@ namespace Toy2
 
 					if (actor->unkShort4 == 30)
 					{
-						Camera::g_unk50A510 = 40;
+						Camera::g_cameraShakeTimer = 40;
 						*(uint8_t*)&particle->renderFlags |= 2;
 					}
 				}
@@ -1449,11 +1449,11 @@ namespace Toy2
 					actor->unkShort4 = 0;
 			}
 
-			if (AlsToyBarn::g_unk52FA14 > 1)
+			if (AlsToyBarn::g_bossState > 1)
 			{
-				AlsToyBarn::g_unk52FA50 -= Renderer::g_frameDelta;
+				AlsToyBarn::g_hitFlashTimer -= Renderer::g_frameDelta;
 
-				if (AlsToyBarn::g_unk52FA50 >= 0)
+				if (AlsToyBarn::g_hitFlashTimer >= 0)
 				{
 					if (AlsToyBarn::g_unk52FA20)
 					{
@@ -1466,21 +1466,21 @@ namespace Toy2
 				}
 				else
 				{
-					AlsToyBarn::g_unk52FA50 = 0;
+					AlsToyBarn::g_hitFlashTimer = 0;
 
-					if (AlsToyBarn::g_unk52FA14 == 2)
+					if (AlsToyBarn::g_bossState == 2)
 						*(uint8_t*)&actor->creatureRam->defenseMode = 7;
 				}
 			}
 
 			actor->useTint = 0;
 		LBL_CHECK_DEATH:
-			if (actor->actorPhase < 10 && AlsToyBarn::g_unk52FA14 == 2)
+			if (actor->actorPhase < 10 && AlsToyBarn::g_bossState == 2)
 			{
 				count = 5;
 				actor->movementData = Actor::g_movementData[24] + 58;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-				unkVar34 = (int16_t*)actor->unkVar34;
+				unkVar34 = (int16_t*)actor->attachBone;
 				actor->actorFlags &= ~0x100;
 				spawnX = actor->transform.pos.x + unkVar34[0];
 				spawnY = actor->transform.pos.y + unkVar34[1];
@@ -1496,10 +1496,10 @@ namespace Toy2
 
 				Lighting::SpawnLight(spawnX, spawnY, spawnZ, 15761408, 32, (int32_t)actor);
 				AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
-				AlsToyBarn::g_unk52FA14 = 3;
-				g_unk52B7E0 = 0;
+				AlsToyBarn::g_bossState = 3;
+				g_bossHealthBar = 0;
 			}
-			else if (AlsToyBarn::g_unk52FA14 < 3)
+			else if (AlsToyBarn::g_bossState < 3)
 			{
 				goto LBL_UPDATE_HEALTH_BAR;
 			}
@@ -1541,9 +1541,9 @@ namespace Toy2
 				}
 			}
 		LBL_UPDATE_HEALTH_BAR:
-			if (AlsToyBarn::g_unk52FA14 == 2)
+			if (AlsToyBarn::g_bossState == 2)
 			{
-				g_unk52B7E0 = 54 * (actor->actorPhase - 9) / 20;
+				g_bossHealthBar = 54 * (actor->actorPhase - 9) / 20;
 
 				if (g_curSectorCopy1 == 4)
 					g_hudWidgetTimers[7] = 90;
@@ -1604,27 +1604,27 @@ namespace Toy2
 				actor->motionTargetPos.z = actor->boundary.z;
 			}
 
-			flash = (AlsSpaceLand::g_unk52FA58 - 1) & 1;
-			AlsSpaceLand::g_unk52FA58 = flash;
+			flash = (AlsSpaceLand::g_tintBlink - 1) & 1;
+			AlsSpaceLand::g_tintBlink = flash;
 
-			if (actor->actorPhase != AlsSpaceLand::g_unk52FA88)
+			if (actor->actorPhase != AlsSpaceLand::g_lastBossPhase)
 			{
-				AlsSpaceLand::g_unk52FA88 = actor->actorPhase;
-				AlsSpaceLand::g_unk52FA8C = 60;
+				AlsSpaceLand::g_lastBossPhase = actor->actorPhase;
+				AlsSpaceLand::g_hitFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-				flash = AlsSpaceLand::g_unk52FA58;
+				flash = AlsSpaceLand::g_tintBlink;
 			}
 
-			if (AlsSpaceLand::g_unk52FAE0 <= 1)
+			if (AlsSpaceLand::g_bossState <= 1)
 				goto LBL_CLEAR_TINT;
 
-			AlsSpaceLand::g_unk52FA8C -= Renderer::g_frameDelta;
+			AlsSpaceLand::g_hitFlashTimer -= Renderer::g_frameDelta;
 
-			if (AlsSpaceLand::g_unk52FA8C < 0)
+			if (AlsSpaceLand::g_hitFlashTimer < 0)
 			{
-				AlsSpaceLand::g_unk52FA8C = 0;
+				AlsSpaceLand::g_hitFlashTimer = 0;
 
-				if (AlsSpaceLand::g_unk52FAE0 == 2)
+				if (AlsSpaceLand::g_bossState == 2)
 					*(uint8_t*)&actor->creatureRam->defenseMode = 7;
 
 				goto LBL_CLEAR_TINT;
@@ -1642,7 +1642,7 @@ namespace Toy2
 			actor->actorTint.g = 0x2000;
 			actor->actorTint.b = 0x2000;
 		LBL_UPDATE_FIGHT:
-			if (AlsSpaceLand::g_unk52FAE0 == 2)
+			if (AlsSpaceLand::g_bossState == 2)
 			{
 				AlsSpaceLand::g_unk52FB9C -= Renderer::g_frameDelta;
 
@@ -1687,12 +1687,12 @@ namespace Toy2
 					AlsSpaceLand::g_unk52FB9C = 240;
 				}
 
-				g_unk52B7E0 = 54 * (actor->actorPhase - 9) / 20;
+				g_bossHealthBar = 54 * (actor->actorPhase - 9) / 20;
 
 				if (g_curSectorCopy2 == 5)
 				{
 					g_hudWidgetTimers[7] = 90;
-					Camera::g_unk50A118 = actor->transform.pos;
+					Camera::g_cameraFocusPos = actor->transform.pos;
 					AlsSpaceLand::g_unk52FB7C -= Renderer::g_frameDelta;
 
 					if (AlsSpaceLand::g_unk52FB7C <= 0)
@@ -1725,12 +1725,12 @@ namespace Toy2
 				}
 			}
 
-			if (actor->actorPhase < 10 && AlsSpaceLand::g_unk52FAE0 == 2)
+			if (actor->actorPhase < 10 && AlsSpaceLand::g_bossState == 2)
 			{
 				count = 5;
 				actor->movementData = Actor::g_movementData[35] + 34;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-				unkVar34 = (int16_t*)actor->unkVar34;
+				unkVar34 = (int16_t*)actor->attachBone;
 				actor->actorFlags &= ~0x100;
 				spawnX = actor->transform.pos.x + unkVar34[0];
 				spawnY = actor->transform.pos.y + unkVar34[1];
@@ -1746,8 +1746,8 @@ namespace Toy2
 
 				Lighting::SpawnLight(spawnX, spawnY, spawnZ, 15761408, 32, (int32_t)actor);
 				AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
-				AlsSpaceLand::g_unk52FAE0 = 3;
-				g_unk52B7E0 = 0;
+				AlsSpaceLand::g_bossState = 3;
+				g_bossHealthBar = 0;
 			}
 
 			wheelState = 0;
@@ -1842,27 +1842,27 @@ namespace Toy2
 		void GunsP(Toy2::CreatureActor::ActorBehaviourContext* context)
 		{
 			Toy2::CreatureActor* actor = context->actor;
-			int32_t flash = (ElevatorHop::g_unk52FC20 - 1) & 1;
+			int32_t flash = (ElevatorHop::g_tintBlink - 1) & 1;
 			int32_t shotIndex;
 			int32_t rotSpeed;
 			Vector3I spawnPos;
 
-			ElevatorHop::g_unk52FC20 = flash;
+			ElevatorHop::g_tintBlink = flash;
 
-			if (actor->actorPhase != ElevatorHop::g_unk52FCF8)
+			if (actor->actorPhase != ElevatorHop::g_lastBossPhase)
 			{
-				ElevatorHop::g_unk52FCF8 = actor->actorPhase;
-				ElevatorHop::g_unk52FCE0 = 60;
+				ElevatorHop::g_lastBossPhase = actor->actorPhase;
+				ElevatorHop::g_hitFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				AudioManager::PlaySoundEffect(138, &actor->transform.pos);
-				flash = ElevatorHop::g_unk52FC20;
+				flash = ElevatorHop::g_tintBlink;
 			}
 
-			if (ElevatorHop::g_unk52FC4C > 1)
+			if (ElevatorHop::g_bossState > 1)
 			{
-				ElevatorHop::g_unk52FCE0 -= Renderer::g_frameDelta;
+				ElevatorHop::g_hitFlashTimer -= Renderer::g_frameDelta;
 
-				if (ElevatorHop::g_unk52FCE0 >= 0)
+				if (ElevatorHop::g_hitFlashTimer >= 0)
 				{
 					if (flash)
 					{
@@ -1875,14 +1875,14 @@ namespace Toy2
 				}
 				else
 				{
-					ElevatorHop::g_unk52FCE0 = 0;
+					ElevatorHop::g_hitFlashTimer = 0;
 					*(uint8_t*)&actor->creatureRam->defenseMode = 7;
 				}
 			}
 
 			actor->useTint = 0;
 		LABEL_9:
-			if (ElevatorHop::g_unk52FC4C == 2)
+			if (ElevatorHop::g_bossState == 2)
 			{
 				ElevatorHop::g_unk52FC40 -= Renderer::g_frameDelta;
 
@@ -1930,7 +1930,7 @@ namespace Toy2
 					}
 				}
 
-				if (ElevatorHop::g_unk52FC34 > 1024 || Actor::IsInsideBounds(&actor->transform.pos, -31232, 31232, -31232, 31232))
+				if (ElevatorHop::g_bossFanSpeed > 1024 || Actor::IsInsideBounds(&actor->transform.pos, -31232, 31232, -31232, 31232))
 				{
 					int32_t boundaryY = actor->boundary.y;
 					actor->actorFlags |= 0x10;
@@ -1956,7 +1956,7 @@ namespace Toy2
 					}
 				}
 
-				g_unk52B7E0 = 54 * actor->actorPhase / 30;
+				g_bossHealthBar = 54 * actor->actorPhase / 30;
 
 				if (g_buzzActor.transform.pos.y <= -1844489)
 				{
@@ -1966,7 +1966,7 @@ namespace Toy2
 				{
 					g_hudWidgetTimers[7] = 90;
 
-					if (! ElevatorHop::g_unk52FCE0)
+					if (! ElevatorHop::g_hitFlashTimer)
 						*(uint8_t*)&actor->creatureRam->defenseMode = 7;
 				}
 			}
@@ -2007,31 +2007,31 @@ namespace Toy2
 		void GunsL_Level11(Toy2::CreatureActor::ActorBehaviourContext* context)
 		{
 			Toy2::CreatureActor* actor = context->actor;
-			int32_t flash = (AlsPenthouse::g_unk52FD70 - 1) & 1;
+			int32_t flash = (AlsPenthouse::g_tintBlink - 1) & 1;
 			int32_t fired;
 			int32_t yawAngle;
 			int32_t count;
 			Vector3I spawnPos;
 
-			AlsPenthouse::g_unk52FD70 = flash;
+			AlsPenthouse::g_tintBlink = flash;
 
-			if (actor->actorPhase != AlsPenthouse::g_unk52FD2C)
+			if (actor->actorPhase != AlsPenthouse::g_lastBossPhase)
 			{
-				AlsPenthouse::g_unk52FD2C = actor->actorPhase;
-				AlsPenthouse::g_unk52FD10 = 60;
+				AlsPenthouse::g_lastBossPhase = actor->actorPhase;
+				AlsPenthouse::g_hitFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				AudioManager::PlaySoundEffect(165, &actor->transform.pos);
-				flash = AlsPenthouse::g_unk52FD70;
+				flash = AlsPenthouse::g_tintBlink;
 			}
 
-			if (AlsPenthouse::g_unk52FD40 != 2)
+			if (AlsPenthouse::g_bossState != 2)
 				goto LBL_CLEAR_TINT;
 
-			AlsPenthouse::g_unk52FD10 -= Renderer::g_frameDelta;
+			AlsPenthouse::g_hitFlashTimer -= Renderer::g_frameDelta;
 
-			if (AlsPenthouse::g_unk52FD10 < 0)
+			if (AlsPenthouse::g_hitFlashTimer < 0)
 			{
-				AlsPenthouse::g_unk52FD10 = 0;
+				AlsPenthouse::g_hitFlashTimer = 0;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 7;
 			LBL_CLEAR_TINT:
 				actor->useTint = 0;
@@ -2052,7 +2052,7 @@ namespace Toy2
 				actor->motionTargetPos.z = actor->boundary.z;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 			}
-			else if (! AlsPenthouse::g_unk52FD10)
+			else if (! AlsPenthouse::g_hitFlashTimer)
 			{
 				*(uint8_t*)&actor->creatureRam->defenseMode = 7;
 			}
@@ -2118,26 +2118,26 @@ namespace Toy2
 				}
 			}
 		LBL_UPDATE_FIGHT:
-			if (AlsPenthouse::g_unk52FD40 == 2)
+			if (AlsPenthouse::g_bossState == 2)
 			{
-				g_unk52B7E0 = 54 * (actor->actorPhase - 9) / 20;
+				g_bossHealthBar = 54 * (actor->actorPhase - 9) / 20;
 
 				if (g_curSectorCopy1 == 2 && g_buzzActor.transform.pos.y < 140293)
 					g_hudWidgetTimers[7] = 90;
 			}
 
-			if (actor->actorPhase < 10 && AlsPenthouse::g_unk52FD40 == 2)
+			if (actor->actorPhase < 10 && AlsPenthouse::g_bossState == 2)
 			{
 				actor->movementData = Actor::g_movementData[33] + 52;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				actor->actorFlags &= ~0x100;
 				AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
-				AlsPenthouse::g_unk52FD40 = 3;
-				g_unk52B7E0 = 0;
-				actor->unkShort1 = 0;
+				AlsPenthouse::g_bossState = 3;
+				g_bossHealthBar = 0;
+				actor->scriptWaitTimer = 0;
 			}
 
-			if (AlsPenthouse::g_unk52FD40 >= 2)
+			if (AlsPenthouse::g_bossState >= 2)
 			{
 				if (actor->transform.pos.z >= -374000)
 				{
@@ -2155,7 +2155,7 @@ namespace Toy2
 				}
 			}
 
-			if (AlsPenthouse::g_unk52FD40 == 200)
+			if (AlsPenthouse::g_bossState == 200)
 			{
 				actor->transform.pos.x = actor->boundary.x;
 				actor->transform.pos.z = actor->boundary.z;
@@ -2188,18 +2188,18 @@ namespace Toy2
 		void ProsP_Level13(Toy2::CreatureActor::ActorBehaviourContext* l_actor)
 		{
 			Toy2::CreatureActor* actor = l_actor->actor;
-			int32_t flash = (AirportInfiltration::g_unk52FF2C - 1) & 1;
+			int32_t flash = (AirportInfiltration::g_tintBlink - 1) & 1;
 			int32_t soundIndex;
 			int32_t randValue;
 			int32_t yawAngle;
 			int32_t cosValue;
 
-			AirportInfiltration::g_unk52FF2C = flash;
+			AirportInfiltration::g_tintBlink = flash;
 
-			if (actor->actorPhase != AirportInfiltration::g_unk52FF3C)
+			if (actor->actorPhase != AirportInfiltration::g_lastBossPhase)
 			{
-				AirportInfiltration::g_unk52FF3C = actor->actorPhase;
-				AirportInfiltration::g_unk52FF44 = 60;
+				AirportInfiltration::g_lastBossPhase = actor->actorPhase;
+				AirportInfiltration::g_hitFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				soundIndex = *g_randDatBufferPtr++ & 3;
 
@@ -2207,10 +2207,10 @@ namespace Toy2
 					soundIndex = 0;
 
 				AudioManager::Preset::PlayOneShotSound2(soundIndex + 196, actor);
-				flash = AirportInfiltration::g_unk52FF2C;
+				flash = AirportInfiltration::g_tintBlink;
 			}
 
-			if (AirportInfiltration::g_unk52FF1C == 2)
+			if (AirportInfiltration::g_bossState == 2)
 			{
 				AirportInfiltration::g_unk52FF30 -= Renderer::g_frameDelta;
 
@@ -2219,12 +2219,12 @@ namespace Toy2
 					randValue = *g_randDatBufferPtr++;
 					AirportInfiltration::g_unk52FF30 = 2 * randValue + 400;
 					AudioManager::Preset::PlayOneShotSound2(195, actor);
-					flash = AirportInfiltration::g_unk52FF2C;
+					flash = AirportInfiltration::g_tintBlink;
 				}
 
-				AirportInfiltration::g_unk52FF44 -= Renderer::g_frameDelta;
+				AirportInfiltration::g_hitFlashTimer -= Renderer::g_frameDelta;
 
-				if (AirportInfiltration::g_unk52FF44 >= 0)
+				if (AirportInfiltration::g_hitFlashTimer >= 0)
 				{
 					if (flash)
 					{
@@ -2237,7 +2237,7 @@ namespace Toy2
 				}
 				else
 				{
-					AirportInfiltration::g_unk52FF44 = 0;
+					AirportInfiltration::g_hitFlashTimer = 0;
 					*(uint8_t*)&actor->creatureRam->defenseMode = 6;
 				}
 			}
@@ -2264,7 +2264,7 @@ namespace Toy2
 
 			if (actor->primaryAnimIdx == 3 && (actor->primaryAnimTime & 0xFFFF0000) > 1376256)
 			{
-				actor->unkShort1 = 0;
+				actor->scriptWaitTimer = 0;
 				actor->movementData = Actor::g_movementData[41] + 16;
 				actor->creatureRam->speedTarget = 16;
 				actor->actorFlags &= 0xFFF3;
@@ -2294,21 +2294,21 @@ namespace Toy2
 				}
 			}
 
-			if (AirportInfiltration::g_unk52FF1C == 2)
+			if (AirportInfiltration::g_bossState == 2)
 			{
 				g_hudWidgetTimers[7] = 90;
-				g_unk52B7E0 = 54 * (actor->actorPhase - 9) / 20;
+				g_bossHealthBar = 54 * (actor->actorPhase - 9) / 20;
 			}
 
-			if (actor->actorPhase < 10 && AirportInfiltration::g_unk52FF1C == 2)
+			if (actor->actorPhase < 10 && AirportInfiltration::g_bossState == 2)
 			{
 				actor->movementData = Actor::g_movementData[41] + 45;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				actor->actorFlags &= 0xFEF7;
-				actor->unkShort1 = 0;
+				actor->scriptWaitTimer = 0;
 				AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
-				AirportInfiltration::g_unk52FF1C = 3;
-				g_unk52B7E0 = 0;
+				AirportInfiltration::g_bossState = 3;
+				g_bossHealthBar = 0;
 				AirportInfiltration::g_unk52FEE8 = 0;
 				actor->creatureRam->speedTarget = 0;
 			}
@@ -2340,28 +2340,28 @@ namespace Toy2
 		void Smith_Level14(Toy2::CreatureActor::ActorBehaviourContext* context)
 		{
 			Toy2::CreatureActor* actor = context->actor;
-			int32_t flash = (TarmacTrouble::g_unk52FF4C - 1) & 1;
+			int32_t flash = (TarmacTrouble::g_tintBlink - 1) & 1;
 			int32_t throwTimer;
 			Vector3I spawnPos;
 
-			TarmacTrouble::g_unk52FF4C = flash;
+			TarmacTrouble::g_tintBlink = flash;
 
-			if (actor->actorPhase != TarmacTrouble::g_unk52FF74)
+			if (actor->actorPhase != TarmacTrouble::g_lastBossPhase)
 			{
-				TarmacTrouble::g_unk52FF74 = actor->actorPhase;
-				TarmacTrouble::g_unk52FF78 = 60;
+				TarmacTrouble::g_lastBossPhase = actor->actorPhase;
+				TarmacTrouble::g_hitFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-				flash = TarmacTrouble::g_unk52FF4C;
+				flash = TarmacTrouble::g_tintBlink;
 			}
 
-			if (TarmacTrouble::g_unk52FFAC != 2)
+			if (TarmacTrouble::g_bossState != 2)
 				goto LABEL_8;
 
-			TarmacTrouble::g_unk52FF78 -= Renderer::g_frameDelta;
+			TarmacTrouble::g_hitFlashTimer -= Renderer::g_frameDelta;
 
-			if (TarmacTrouble::g_unk52FF78 < 0)
+			if (TarmacTrouble::g_hitFlashTimer < 0)
 			{
-				TarmacTrouble::g_unk52FF78 = 0;
+				TarmacTrouble::g_hitFlashTimer = 0;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 6;
 			LABEL_8:
 				actor->useTint = 0;
@@ -2391,7 +2391,7 @@ namespace Toy2
 
 			if (actor->primaryAnimIdx == 3 && (actor->primaryAnimTime & 0xFFFF0000) > 3014656)
 			{
-				actor->unkShort1 = 0;
+				actor->scriptWaitTimer = 0;
 				actor->movementData = Actor::g_movementData[39] + 16;
 				actor->creatureRam->speedTarget = 16;
 				actor->actorFlags &= 0xFFF3;
@@ -2414,21 +2414,21 @@ namespace Toy2
 				}
 			}
 
-			if (TarmacTrouble::g_unk52FFAC == 2)
+			if (TarmacTrouble::g_bossState == 2)
 			{
 				g_hudWidgetTimers[7] = 90;
-				g_unk52B7E0 = 54 * (actor->actorPhase - 9) / 20;
+				g_bossHealthBar = 54 * (actor->actorPhase - 9) / 20;
 			}
 
-			if (actor->actorPhase < 10 && TarmacTrouble::g_unk52FFAC == 2)
+			if (actor->actorPhase < 10 && TarmacTrouble::g_bossState == 2)
 			{
 				actor->movementData = Actor::g_movementData[39] + 45;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				actor->actorFlags &= 0xFEF7;
-				actor->unkShort1 = 0;
+				actor->scriptWaitTimer = 0;
 				AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
-				TarmacTrouble::g_unk52FFAC = 3;
-				g_unk52B7E0 = 0;
+				TarmacTrouble::g_bossState = 3;
+				g_bossHealthBar = 0;
 				TarmacTrouble::g_unk52FFE8 = 0;
 				actor->creatureRam->speedTarget = 16;
 			}
@@ -2451,29 +2451,29 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0042F310
 		void Smith(Toy2::CreatureActor::ActorBehaviourContext* context)
 		{
-			int32_t flash = (FinalShowdown::g_unk530054 - 1) & 1;
+			int32_t flash = (FinalShowdown::g_blacksmithFlash - 1) & 1;
 			Toy2::CreatureActor* actor = context->actor;
 			int32_t throwTimer;
 			Vector3I spawnPos;
 
-			FinalShowdown::g_unk530054 = flash;
+			FinalShowdown::g_blacksmithFlash = flash;
 
-			if (actor->actorPhase != FinalShowdown::g_unk530028)
+			if (actor->actorPhase != FinalShowdown::g_blacksmithLastPhase)
 			{
-				FinalShowdown::g_unk530028 = actor->actorPhase;
-				FinalShowdown::g_unk530018 = 60;
+				FinalShowdown::g_blacksmithLastPhase = actor->actorPhase;
+				FinalShowdown::g_blacksmithFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-				flash = FinalShowdown::g_unk530054;
+				flash = FinalShowdown::g_blacksmithFlash;
 			}
 
-			if (FinalShowdown::g_unk530008 != 2)
+			if (FinalShowdown::g_blacksmithState != 2)
 				goto LABEL_8;
 
-			FinalShowdown::g_unk530018 -= Renderer::g_frameDelta;
+			FinalShowdown::g_blacksmithFlashTimer -= Renderer::g_frameDelta;
 
-			if (FinalShowdown::g_unk530018 < 0)
+			if (FinalShowdown::g_blacksmithFlashTimer < 0)
 			{
-				FinalShowdown::g_unk530018 = 0;
+				FinalShowdown::g_blacksmithFlashTimer = 0;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 6;
 			LABEL_8:
 				actor->useTint = 0;
@@ -2503,7 +2503,7 @@ namespace Toy2
 
 			if (actor->primaryAnimIdx == 3 && (actor->primaryAnimTime & 0xFFFF0000) > 3014656)
 			{
-				actor->unkShort1 = 0;
+				actor->scriptWaitTimer = 0;
 				actor->movementData = Actor::g_movementData[39] + 16;
 				actor->creatureRam->speedTarget = 16;
 				actor->actorFlags &= 0xFFF3;
@@ -2526,17 +2526,17 @@ namespace Toy2
 				}
 			}
 
-			if (actor->actorPhase < 10 && FinalShowdown::g_unk530008 == 2)
+			if (actor->actorPhase < 10 && FinalShowdown::g_blacksmithState == 2)
 			{
 				actor->movementData = Actor::g_movementData[39] + 45;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				actor->actorFlags &= 0xFEF7;
-				actor->unkShort1 = 0;
+				actor->scriptWaitTimer = 0;
 				AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
-				FinalShowdown::g_unk530008 = 3;
+				FinalShowdown::g_blacksmithState = 3;
 
-				if (++FinalShowdown::g_unk530064 == 3)
-					FinalShowdown::g_unk52FFF4 = 0;
+				if (++FinalShowdown::g_fightProgress == 3)
+					FinalShowdown::g_lastDefeatedBoss = 0;
 
 				FinalShowdown::g_unk530060 = 0;
 				actor->creatureRam->speedTarget = 16;
@@ -2547,28 +2547,28 @@ namespace Toy2
 		void GunsL(Toy2::CreatureActor::ActorBehaviourContext* context)
 		{
 			Toy2::CreatureActor* actor = context->actor;
-			int32_t flash = (FinalShowdown::g_unk530050 - 1) & 1;
+			int32_t flash = (FinalShowdown::g_gunslingerFlash - 1) & 1;
 			int32_t fired;
 			int32_t yawAngle;
 			int32_t count;
 			Vector3I spawnPos;
 
-			FinalShowdown::g_unk530050 = flash;
+			FinalShowdown::g_gunslingerFlash = flash;
 
-			if (actor->actorPhase != FinalShowdown::g_unk530030)
+			if (actor->actorPhase != FinalShowdown::g_gunslingerLastPhase)
 			{
-				FinalShowdown::g_unk530030 = actor->actorPhase;
-				FinalShowdown::g_unk530020 = 60;
+				FinalShowdown::g_gunslingerLastPhase = actor->actorPhase;
+				FinalShowdown::g_gunslingerFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				AudioManager::PlaySoundEffect(193, &actor->transform.pos);
-				flash = FinalShowdown::g_unk530050;
+				flash = FinalShowdown::g_gunslingerFlash;
 			}
 
-			if (FinalShowdown::g_unk530004 == 2)
+			if (FinalShowdown::g_gunslingerState == 2)
 			{
-				FinalShowdown::g_unk530020 -= Renderer::g_frameDelta;
+				FinalShowdown::g_gunslingerFlashTimer -= Renderer::g_frameDelta;
 
-				if (FinalShowdown::g_unk530020 >= 0)
+				if (FinalShowdown::g_gunslingerFlashTimer >= 0)
 				{
 					if (flash)
 					{
@@ -2581,7 +2581,7 @@ namespace Toy2
 				}
 				else
 				{
-					FinalShowdown::g_unk530020 = 0;
+					FinalShowdown::g_gunslingerFlashTimer = 0;
 					*(uint8_t*)&actor->creatureRam->defenseMode = 7;
 				}
 			}
@@ -2648,18 +2648,18 @@ namespace Toy2
 				}
 			}
 		LBL_CHECK_DEATH:
-			if (actor->actorPhase < 10 && FinalShowdown::g_unk530004 == 2)
+			if (actor->actorPhase < 10 && FinalShowdown::g_gunslingerState == 2)
 			{
 				actor->movementData = Actor::g_movementData[33] + 52;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				actor->actorFlags &= ~0x100;
 				AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
-				FinalShowdown::g_unk530004 = 3;
+				FinalShowdown::g_gunslingerState = 3;
 
-				if (++FinalShowdown::g_unk530064 == 3)
-					FinalShowdown::g_unk52FFF4 = 1;
+				if (++FinalShowdown::g_fightProgress == 3)
+					FinalShowdown::g_lastDefeatedBoss = 1;
 
-				actor->unkShort1 = 0;
+				actor->scriptWaitTimer = 0;
 			}
 		}
 
@@ -2667,18 +2667,18 @@ namespace Toy2
 		void ProsP(Toy2::CreatureActor::ActorBehaviourContext* l_actor)
 		{
 			Toy2::CreatureActor* actor = l_actor->actor;
-			int32_t flash = (FinalShowdown::g_unk53004C - 1) & 1;
+			int32_t flash = (FinalShowdown::g_prospectorFlash - 1) & 1;
 			int32_t soundIndex;
 			int32_t randValue;
 			int32_t yawAngle;
 			int32_t cosValue;
 
-			FinalShowdown::g_unk53004C = flash;
+			FinalShowdown::g_prospectorFlash = flash;
 
-			if (actor->actorPhase != FinalShowdown::g_unk53002C)
+			if (actor->actorPhase != FinalShowdown::g_prospectorLastPhase)
 			{
-				FinalShowdown::g_unk53002C = actor->actorPhase;
-				FinalShowdown::g_unk53001C = 60;
+				FinalShowdown::g_prospectorLastPhase = actor->actorPhase;
+				FinalShowdown::g_prospectorFlashTimer = 60;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				soundIndex = *g_randDatBufferPtr++ & 3;
 
@@ -2686,10 +2686,10 @@ namespace Toy2
 					soundIndex = 0;
 
 				AudioManager::Preset::PlayOneShotSound2(soundIndex + 196, actor);
-				flash = FinalShowdown::g_unk53004C;
+				flash = FinalShowdown::g_prospectorFlash;
 			}
 
-			if (FinalShowdown::g_unk53000C == 2)
+			if (FinalShowdown::g_prospectorState == 2)
 			{
 				FinalShowdown::g_unk52FFFC -= Renderer::g_frameDelta;
 
@@ -2703,12 +2703,12 @@ namespace Toy2
 						soundIndex = -4;
 
 					AudioManager::Preset::PlayOneShotSound(soundIndex + 199, actor);
-					flash = FinalShowdown::g_unk53004C;
+					flash = FinalShowdown::g_prospectorFlash;
 				}
 
-				FinalShowdown::g_unk53001C -= Renderer::g_frameDelta;
+				FinalShowdown::g_prospectorFlashTimer -= Renderer::g_frameDelta;
 
-				if (FinalShowdown::g_unk53001C >= 0)
+				if (FinalShowdown::g_prospectorFlashTimer >= 0)
 				{
 					if (flash)
 					{
@@ -2721,7 +2721,7 @@ namespace Toy2
 				}
 				else
 				{
-					FinalShowdown::g_unk53001C = 0;
+					FinalShowdown::g_prospectorFlashTimer = 0;
 					*(uint8_t*)&actor->creatureRam->defenseMode = 6;
 				}
 			}
@@ -2748,7 +2748,7 @@ namespace Toy2
 
 			if (actor->primaryAnimIdx == 3 && (actor->primaryAnimTime & 0xFFFF0000) > 1376256)
 			{
-				actor->unkShort1 = 0;
+				actor->scriptWaitTimer = 0;
 				actor->movementData = Actor::g_movementData[41] + 16;
 				actor->creatureRam->speedTarget = 16;
 				actor->actorFlags &= 0xFFF3;
@@ -2778,17 +2778,17 @@ namespace Toy2
 				}
 			}
 
-			if (actor->actorPhase < 10 && FinalShowdown::g_unk53000C == 2)
+			if (actor->actorPhase < 10 && FinalShowdown::g_prospectorState == 2)
 			{
 				actor->movementData = Actor::g_movementData[41] + 45;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
 				actor->actorFlags &= 0xFEF7;
-				actor->unkShort1 = 0;
+				actor->scriptWaitTimer = 0;
 				AudioManager::PlaySoundEffect(-2, &actor->transform.pos);
-				FinalShowdown::g_unk53000C = 3;
+				FinalShowdown::g_prospectorState = 3;
 
-				if (++FinalShowdown::g_unk530064 == 3)
-					FinalShowdown::g_unk52FFF4 = 2;
+				if (++FinalShowdown::g_fightProgress == 3)
+					FinalShowdown::g_lastDefeatedBoss = 2;
 
 				FinalShowdown::g_unk53005C = 0;
 				actor->creatureRam->speedTarget = 16;

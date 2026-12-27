@@ -28,7 +28,7 @@ namespace CharacterLoader
 
 	// the bone data that a character gets when it has no bone to attach to
 	// GLOBAL: TOY2 0x004F6EA0
-	int32_t g_unk4F6EA0 = 0xFF060000;
+	int32_t g_defaultAttachBone = 0xFF060000;
 
 	// GLOBAL: TOY2 0x0053E6C8
 	void* g_attachBone[128];
@@ -666,7 +666,7 @@ namespace CharacterLoader
 	}
 
 	// FUNCTION: TOY2 0x0043ACA0
-	void Load(const char* fileName, int32_t* a2, uint8_t** levelData, int16_t creatureId, uint32_t* a5, CharacterBoundData* boundData)
+	void Load(const char* fileName, int32_t* a2, uint8_t** levelData, int16_t creatureId, uint32_t* attachBone, CharacterBoundData* boundData)
 	{
 		char fullFilePath[256];
 
@@ -707,7 +707,7 @@ namespace CharacterLoader
 			if (*(uint8_t*)&g_boneTransforms[*a2 - 1].unkInt14_ == 12)
 			{
 				--*a2;
-				*a5 = g_boneTransforms[*a2].unkInt9;
+				*attachBone = g_boneTransforms[*a2].unkInt9;
 				*boundData = g_unk547180;
 			}
 
@@ -1070,7 +1070,7 @@ namespace CharacterLoader
 
 			if (actor->creatureId > 0)
 			{
-				actor->unkVar34 = (int32_t)g_attachBone[actor->creatureId];
+				actor->attachBone = (int32_t)g_attachBone[actor->creatureId];
 				actor->boundingOffset.x = g_boundingData[actor->creatureId].boundingOffset.x;
 				actor->boundingOffset.y = g_boundingData[actor->creatureId].boundingOffset.y;
 				actor->boundingOffset.z = g_boundingData[actor->creatureId].boundingOffset.z;
@@ -1106,7 +1106,7 @@ namespace CharacterLoader
 		memset(g_boneTransforms, 0, sizeof(g_boneTransforms));
 
 		for (i = 0; i < 128; i++)
-			g_attachBone[i] = &g_unk4F6EA0;
+			g_attachBone[i] = &g_defaultAttachBone;
 
 		memset(g_unk547188, 0, sizeof(g_unk547188));
 		memset(g_unk547CD4, 0, sizeof(g_unk547CD4));

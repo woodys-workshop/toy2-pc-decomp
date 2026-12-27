@@ -116,8 +116,8 @@ namespace Toy2
 
 					for (int32_t i = 0; i < count; i++)
 					{
-						Levels::g_datContents[sector].unkByte1 = 0xFF;
-						Levels::g_datContents[i].unkByte1 = 0xFF;
+						Levels::g_datContents[sector].visibility = 0xFF;
+						Levels::g_datContents[i].visibility = 0xFF;
 						Levels::g_datContents[sector].unkShort1 = 0;
 						Levels::g_datContents[i].unkShort1 = 0;
 						Levels::g_datContents[sector].unkShort2 = 0;
@@ -137,7 +137,7 @@ namespace Toy2
 
 			for (int32_t i = 0; i < count; i++)
 			{
-				Levels::g_datContents[i].unkByte1 = 0;
+				Levels::g_datContents[i].visibility = 0;
 				Levels::g_datContents[i].unkByte2 = 0;
 			}
 
@@ -145,8 +145,8 @@ namespace Toy2
 			int32_t cameraY = (int32_t)mathScratch[226];
 			int32_t cameraZ = (int32_t)mathScratch[227];
 
-			Levels::g_datContents[sector].unkByte1 = 0xFF;
-			Levels::g_datContents[0].unkByte1 = 0xFF;
+			Levels::g_datContents[sector].visibility = 0xFF;
+			Levels::g_datContents[0].visibility = 0xFF;
 			Levels::g_datContents[sector].unkShort1 = 0;
 			Levels::g_datContents[0].unkShort1 = 0;
 			Levels::g_datContents[sector].unkShort2 = 0;
@@ -186,7 +186,7 @@ namespace Toy2
 
 				do
 				{
-					if (contents->unkByte1)
+					if (contents->visibility)
 					{
 						if ((int16_t)contents->unkShort1 >= 3 || (int16_t)contents->unkShort3 <= 509 || (int16_t)contents->unkShort2 >= 3
 							|| (int16_t)contents->unkShort4 <= 253)
