@@ -37,13 +37,13 @@ namespace Toy2
 			if (! Renderer::g_enableCinematicBars)
 				return;
 
-			if (Dialogue::g_unk50A518)
+			if (Dialogue::g_subtitleActive)
 				Dialogue::UpdateSubtitleBox();
 
-			Levels::RecordData* record = Levels::g_recordData[Camera::g_unk50A0C8];
+			Levels::RecordData* record = Levels::g_recordData[Camera::g_cutsceneRecordIdx];
 			Camera::g_unk50A4D0 += Renderer::g_frameDelta;
 
-			if (! Dialogue::g_unk50A518)
+			if (! Dialogue::g_subtitleActive)
 			{
 				int32_t reward = 0;
 
@@ -67,9 +67,9 @@ namespace Toy2
 				return;
 			}
 
-			int32_t* script = Camera::g_unk50A294;
-			int32_t eyeIdx = Camera::g_unk50A4BC;
-			int32_t focusIdx = Camera::g_unk50A514;
+			int32_t* script = Camera::g_cutsceneScriptPtr;
+			int32_t eyeIdx = Camera::g_cutsceneEyeIdx;
+			int32_t focusIdx = Camera::g_cutsceneFocusIdx;
 
 			if (Camera::g_unk50A134 == 0)
 			{
@@ -80,16 +80,16 @@ namespace Toy2
 					case -1:
 						script -= 1;
 						Camera::g_unk50A134 = 1;
-						Camera::g_unk50A294 = script;
+						Camera::g_cutsceneScriptPtr = script;
 
 						goto LBL_UPDATE_WAIT;
 
 					// use a record
 					case 0:
-						Camera::g_unk50A0C8 = script[1];
+						Camera::g_cutsceneRecordIdx = script[1];
 						script += 2;
-						Camera::g_unk50A294 = script;
-						record = Levels::g_recordData[Camera::g_unk50A0C8];
+						Camera::g_cutsceneScriptPtr = script;
+						record = Levels::g_recordData[Camera::g_cutsceneRecordIdx];
 
 						goto LBL_READ_COMMAND;
 
@@ -126,10 +126,10 @@ namespace Toy2
 							InputManager::g_directionInputState &= 0x309;
 						}
 
-						eyeIdx = Camera::g_unk50A4BC;
-						focusIdx = Camera::g_unk50A514;
-						script = Camera::g_unk50A294 + 3;
-						Camera::g_unk50A294 += 3;
+						eyeIdx = Camera::g_cutsceneEyeIdx;
+						focusIdx = Camera::g_cutsceneFocusIdx;
+						script = Camera::g_cutsceneScriptPtr + 3;
+						Camera::g_cutsceneScriptPtr += 3;
 
 						break;
 
@@ -139,16 +139,16 @@ namespace Toy2
 						{
 							g_levelActors[script[1]].creatureRam->initialFacingAngle = script[2] >> 4;
 
-							eyeIdx = Camera::g_unk50A4BC;
-							g_levelActors[Camera::g_unk50A294[1]].transform.angles.yaw = Camera::g_unk50A294[2];
+							eyeIdx = Camera::g_cutsceneEyeIdx;
+							g_levelActors[Camera::g_cutsceneScriptPtr[1]].transform.angles.yaw = Camera::g_cutsceneScriptPtr[2];
 
-							int32_t actorIdx = Camera::g_unk50A294[1];
-							int32_t yaw = Camera::g_unk50A294[2];
+							int32_t actorIdx = Camera::g_cutsceneScriptPtr[1];
+							int32_t yaw = Camera::g_cutsceneScriptPtr[2];
 
-							script = Camera::g_unk50A294 + 3;
-							Camera::g_unk50A294 = script;
+							script = Camera::g_cutsceneScriptPtr + 3;
+							Camera::g_cutsceneScriptPtr = script;
 							g_levelActors[actorIdx].targetYaw = yaw;
-							focusIdx = Camera::g_unk50A514;
+							focusIdx = Camera::g_cutsceneFocusIdx;
 						}
 						else
 						{
@@ -158,7 +158,7 @@ namespace Toy2
 							g_buzzActor.transform.angles.yaw = yaw;
 							g_buzzActor.facingAngle = script[-1];
 							Camera::g_gameplayCameraState.orbitYaw = script[-1];
-							Camera::g_unk50A294 = script;
+							Camera::g_cutsceneScriptPtr = script;
 						}
 
 						break;
@@ -171,8 +171,8 @@ namespace Toy2
 							focusIdx = eyeIdx + (record->recordCount - eyeIdx) / 2;
 
 						script += 2;
-						Camera::g_unk50A514 = focusIdx;
-						Camera::g_unk50A294 = script;
+						Camera::g_cutsceneFocusIdx = focusIdx;
+						Camera::g_cutsceneScriptPtr = script;
 
 						goto LBL_READ_COMMAND;
 
@@ -180,8 +180,8 @@ namespace Toy2
 					case 4:
 						eyeIdx = script[1];
 						script += 2;
-						Camera::g_unk50A4BC = eyeIdx;
-						Camera::g_unk50A294 = script;
+						Camera::g_cutsceneEyeIdx = eyeIdx;
+						Camera::g_cutsceneScriptPtr = script;
 
 						goto LBL_READ_COMMAND;
 
@@ -189,7 +189,7 @@ namespace Toy2
 					case 7:
 						Camera::g_unk50A134 = script[1];
 						script += 2;
-						Camera::g_unk50A294 = script;
+						Camera::g_cutsceneScriptPtr = script;
 
 						break;
 
@@ -231,11 +231,11 @@ namespace Toy2
 							else
 								pitch = Nu3D::Math::CartesianToFixedAngle(y * y, x * x + z * z);
 
-							eyeIdx = Camera::g_unk50A4BC;
-							focusIdx = Camera::g_unk50A514;
-							script = Camera::g_unk50A294 + 1;
+							eyeIdx = Camera::g_cutsceneEyeIdx;
+							focusIdx = Camera::g_cutsceneFocusIdx;
+							script = Camera::g_cutsceneScriptPtr + 1;
 							Camera::g_scriptedCameraState.angles.pitch = -pitch;
-							Camera::g_unk50A294 += 1;
+							Camera::g_cutsceneScriptPtr += 1;
 						}
 
 						break;
@@ -283,7 +283,7 @@ namespace Toy2
 					if (focusIdx >= record->recordCount - 2)
 					{
 						Camera::g_unk50A53C = segmentLength - 1;
-						Camera::g_unk50A294 = script + 1;
+						Camera::g_cutsceneScriptPtr = script + 1;
 						Camera::g_unk50A0CC = 0;
 						Camera::g_unk50A134 = 0;
 
@@ -292,8 +292,8 @@ namespace Toy2
 
 					Camera::g_unk50A53C -= segmentLength;
 					Camera::g_unk50A1F0 = Camera::g_unk50A0CC;
-					Camera::g_unk50A4BC = nextEyeIdx;
-					Camera::g_unk50A514 = focusIdx + 1;
+					Camera::g_cutsceneEyeIdx = nextEyeIdx;
+					Camera::g_cutsceneFocusIdx = focusIdx + 1;
 
 					if (focusIdx + 1 == record->recordCount - 2)
 					{
@@ -319,7 +319,7 @@ namespace Toy2
 				if (Camera::g_unk50A134 <= 0)
 				{
 					Camera::g_unk50A134 = 0;
-					Camera::g_unk50A294 = script + 1;
+					Camera::g_cutsceneScriptPtr = script + 1;
 				}
 			}
 		}

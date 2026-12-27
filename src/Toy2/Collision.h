@@ -16,7 +16,7 @@ namespace Toy2
 			Vector3I boundsMin;
 			Vector3I boundsExt;
 			int16_t typeFlags;
-			int16_t unk;
+			int16_t flags;
 			int32_t boundingSqRadius;
 		};
 
@@ -51,12 +51,12 @@ namespace Toy2
 			int16_t e3x;
 			int16_t e3y;
 			int16_t e3z;
-			int16_t unk20;
-			int16_t unk22;
-			int16_t unk24;
-			int16_t unk26;
-			int16_t unk28;
-			int16_t unk2A;
+			int16_t n1x;
+			int16_t n1y;
+			int16_t n1z;
+			int16_t n2x;
+			int16_t n2y;
+			int16_t n2z;
 		};
 
 		struct CollisionGridCell
@@ -69,7 +69,7 @@ namespace Toy2
 			int32_t extZ;
 		};
 
-		// one of the 8 cached ground queries of GatherTrianglesAtXZ (g_unk72871C), the triangles near an x / z position
+		// one of the 8 cached ground queries of GatherTrianglesAtXZ (g_collisionCache), the triangles near an x / z position
 		struct CollisionCacheEntry
 		{
 			int32_t x;
@@ -127,8 +127,8 @@ namespace Toy2
 		};
 
 		extern CollisionMeshInstance g_collisionMeshInstances[300];
-		extern int16_t g_unk72D2A4;
-		extern int32_t g_unk7295A0;
+		extern int16_t g_motionScriptFlags;
+		extern int32_t g_pushStrength;
 		extern uint8_t g_mathScratch[1024];
 		extern CollisionGridCell g_collisionGrid[256];
 		extern uint16_t g_collisionMeshList[2048];
@@ -141,35 +141,35 @@ namespace Toy2
 		extern int16_t g_unk7284A0;
 		extern int16_t g_unk7284A2;
 		extern int32_t g_unk729120;
-		extern int32_t g_unk72912C;
-		extern int32_t g_unk729124;
-		extern int32_t g_unk729110;
-		extern int32_t g_unk728718;
-		extern int32_t g_unk7290E4;
-		extern int16_t g_unk7290A0[32];
+		extern int32_t g_floorPlatformIdx;
+		extern int32_t g_worldMaxY;
+		extern int32_t g_standingPlatformIdx;
+		extern int32_t g_carryingPlatformIdx;
+		extern int32_t g_nearbyPlatformCount;
+		extern int16_t g_nearbyPlatformIdx[32];
 		extern int32_t g_unk72D2A8;
-		extern int32_t g_unk72D2AC;
+		extern int32_t g_wallSegmentPointCount;
 		extern int16_t g_unk7291D8;
 		extern int16_t g_unk72D298;
 		extern CollisionTriangle* g_unk7286A0[19];
 		extern int16_t g_unk729134[30];
-		extern int32_t g_unk728DA0[96];
+		extern int32_t g_wallSegmentPoints[96];
 		extern int16_t g_groundContactMeshIdx;
 		extern Vector3I16 g_floorSlope;
 		extern Vector3I16 g_floorSlopePrev;
-		extern uint8_t* g_unk72871C;
-		extern int32_t g_unk7290F0[8];
+		extern uint8_t* g_collisionCache;
+		extern int32_t g_terrainListHeads[8];
 
 		void BuildCollisionWorld(int32_t level, uint8_t** buffer, int32_t terrainNum);
 		int32_t ResolveSubstep(
-			Toy2::Collision::ResolvedVelocity* a1,
-			Transform* a2,
+			Toy2::Collision::ResolvedVelocity* resolvedVelocity,
+			Transform* transform,
 			Vector3I* a3,
-			Toy2::Collision::BuzzCollisionState* a4,
-			uint16_t* a5,
-			int32_t* a6,
-			int32_t a7,
-			int32_t a8);
+			Toy2::Collision::BuzzCollisionState* collisionState,
+			uint16_t* meshList,
+			int32_t* triangleList,
+			int32_t triangleCount,
+			int32_t advancePlatforms);
 		int32_t ResolvePlatformFooting(
 			Toy2::Collision::ResolvedVelocity* resolvedVelocity,
 			Transform* transform,

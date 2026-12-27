@@ -53,7 +53,7 @@ namespace Toy2
 		int32_t g_unk52FF14;
 
 		// GLOBAL: TOY2 0x0052FF18
-		int32_t g_unk52FF18;
+		int32_t g_fanSpeed;
 
 		// GLOBAL: TOY2 0x0052FF20
 		int32_t g_unk52FF20;
@@ -62,37 +62,37 @@ namespace Toy2
 		int32_t g_unk52FF24;
 
 		// GLOBAL: TOY2 0x0052FF28
-		int32_t g_unk52FF28;
+		int32_t g_fanPhase;
 
 		// GLOBAL: TOY2 0x0052FF34
-		int32_t g_unk52FF34;
+		int32_t g_fanRotationOdd;
 
 		// GLOBAL: TOY2 0x0052FF38
-		int32_t g_unk52FF38;
+		int32_t g_fanRotationEven;
 
 		// GLOBAL: TOY2 0x0052FEE8
 		int32_t g_unk52FEE8;
 
 		// GLOBAL: TOY2 0x0052FF1C
-		int32_t g_unk52FF1C;
+		int32_t g_bossState;
 
 		// GLOBAL: TOY2 0x0052FF2C
-		int32_t g_unk52FF2C;
+		int32_t g_tintBlink;
 
 		// GLOBAL: TOY2 0x0052FF30
 		int32_t g_unk52FF30;
 
 		// GLOBAL: TOY2 0x0052FF3C
-		int32_t g_unk52FF3C;
+		int32_t g_lastBossPhase;
 
 		// GLOBAL: TOY2 0x0052FF40
 		int32_t g_unk52FF40;
 
 		// GLOBAL: TOY2 0x0052FF44
-		int32_t g_unk52FF44;
+		int32_t g_hitFlashTimer;
 
 		// FUNCTION: TOY2 0x0042C3E0
-		void Method2(int32_t arg0, int32_t arg4)
+		void UpdatePathPlatform(int32_t index, int32_t maxSpeed)
 		{
 			int32_t unkInt6;
 			int32_t unkInt1;
@@ -117,26 +117,27 @@ namespace Toy2
 			Vector3I a2;
 			Vector3I v23;
 
-			if (Platform::g_unk559E80 != Platform::g_pathPlatforms[arg0].platformIdx && arg0 != 2 && arg0 != 3
-				|| Platform::g_unk559E80 != Platform::g_pathPlatforms[2].platformIdx && Platform::g_unk559E80 != Platform::g_pathPlatforms[3].platformIdx)
+			if (Platform::g_ledgeClimbPlatformIdx != Platform::g_pathPlatforms[index].platformIdx && index != 2 && index != 3
+				|| Platform::g_ledgeClimbPlatformIdx != Platform::g_pathPlatforms[2].platformIdx
+					&& Platform::g_ledgeClimbPlatformIdx != Platform::g_pathPlatforms[3].platformIdx)
 			{
-				unkInt6 = Platform::g_pathPlatforms[arg0].pathIdx;
-				unkInt1 = Platform::g_pathPlatforms[arg0].pathPosition;
+				unkInt6 = Platform::g_pathPlatforms[index].pathIdx;
+				unkInt1 = Platform::g_pathPlatforms[index].pathPosition;
 				if (unkInt1 <= (Levels::g_recordData[unkInt6]->recordCount - 2) << 12)
 				{
 					Platform::SamplePoint(unkInt6, unkInt1, &v23);
-					Platform::GetOrigin(Platform::g_pathPlatforms[arg0].platformIdx, &p_v2);
-					unkInt2 = Platform::g_pathPlatforms[arg0].unkInt2;
-					if (unkInt2 < arg4)
-						Platform::g_pathPlatforms[arg0].unkInt2 = unkInt2 + 4 * (int32_t)Renderer::g_frameDelta;
-					if (Platform::g_pathPlatforms[arg0].unkInt2 > arg4 >> 1 && Platform::g_pathPlatforms[arg0].unkInt3 == p_v2.x
-						&& Platform::g_pathPlatforms[arg0].unkInt4 == p_v2.z)
+					Platform::GetOrigin(Platform::g_pathPlatforms[index].platformIdx, &p_v2);
+					unkInt2 = Platform::g_pathPlatforms[index].unkInt2;
+					if (unkInt2 < maxSpeed)
+						Platform::g_pathPlatforms[index].unkInt2 = unkInt2 + 4 * (int32_t)Renderer::g_frameDelta;
+					if (Platform::g_pathPlatforms[index].unkInt2 > maxSpeed >> 1 && Platform::g_pathPlatforms[index].unkInt3 == p_v2.x
+						&& Platform::g_pathPlatforms[index].unkInt4 == p_v2.z)
 					{
-						if (arg0 == 2 || arg0 == 3)
+						if (index == 2 || index == 3)
 						{
-							Platform::g_pathPlatforms[2].unkInt2 = -arg4;
-							Platform::g_pathPlatforms[3].unkInt2 = -arg4;
-							if (arg0 == 2)
+							Platform::g_pathPlatforms[2].unkInt2 = -maxSpeed;
+							Platform::g_pathPlatforms[3].unkInt2 = -maxSpeed;
+							if (index == 2)
 							{
 								Platform::GetOrigin(Platform::g_pathPlatforms[3].platformIdx, &a2);
 								x = a2.x;
@@ -161,7 +162,7 @@ namespace Toy2
 						}
 						else
 						{
-							Platform::g_pathPlatforms[arg0].unkInt2 = -arg4;
+							Platform::g_pathPlatforms[index].unkInt2 = -maxSpeed;
 						}
 					}
 					v7 = v23.y;
@@ -169,17 +170,17 @@ namespace Toy2
 					v9 = v23.x;
 					v10 = p_v2.x;
 					z = p_v2.z;
-					Platform::g_pathPlatforms[arg0].unkInt3 = p_v2.x;
+					Platform::g_pathPlatforms[index].unkInt3 = p_v2.x;
 					v12 = 32 * v7 - y;
 					v13 = 32 * v23.z;
 					v14 = 32 * v9 - v10;
-					Platform::g_pathPlatforms[arg0].unkInt4 = z;
+					Platform::g_pathPlatforms[index].unkInt4 = z;
 					v15 = v13 - z;
 					a1.x = v14;
 					a1.y = v12;
 					a1.z = v15;
 					if (abs(v14) < 0x4000 && abs(v12) < 0x4000 && abs(v15) < 0x4000)
-						Platform::g_pathPlatforms[arg0].pathPosition += 4096;
+						Platform::g_pathPlatforms[index].pathPosition += 4096;
 					while (abs(v14) > 0x4000 || abs(v12) > 0x4000 || abs(v15) > 0x4000)
 					{
 						v14 >>= 2;
@@ -191,35 +192,35 @@ namespace Toy2
 					a1.y = v12;
 					Nu3D::Math::NormalizeToFixedPoint(&a1, &a1);
 					Platform::SetVelocity(
-						Platform::g_pathPlatforms[arg0].platformIdx,
-						(a1.x * Platform::g_pathPlatforms[arg0].unkInt2 * (int32_t)Renderer::g_frameDelta) >> 10,
-						(a1.y * Platform::g_pathPlatforms[arg0].unkInt2 * (int32_t)Renderer::g_frameDelta) >> 10,
-						(a1.z * Platform::g_pathPlatforms[arg0].unkInt2 * (int32_t)Renderer::g_frameDelta) >> 10);
+						Platform::g_pathPlatforms[index].platformIdx,
+						(a1.x * Platform::g_pathPlatforms[index].unkInt2 * (int32_t)Renderer::g_frameDelta) >> 10,
+						(a1.y * Platform::g_pathPlatforms[index].unkInt2 * (int32_t)Renderer::g_frameDelta) >> 10,
+						(a1.z * Platform::g_pathPlatforms[index].unkInt2 * (int32_t)Renderer::g_frameDelta) >> 10);
 				}
 				else
 				{
-					Platform::g_pathPlatforms[arg0].pathPosition = 0;
-					Platform::SamplePoint(Platform::g_pathPlatforms[arg0].pathIdx, 0, &v23);
-					Platform::SetOrigin(Platform::g_pathPlatforms[arg0].platformIdx, 32 * v23.x, 32 * v23.y, 32 * v23.z);
-					Platform::GetOrigin(Platform::g_pathPlatforms[arg0].platformIdx, &p_v2);
+					Platform::g_pathPlatforms[index].pathPosition = 0;
+					Platform::SamplePoint(Platform::g_pathPlatforms[index].pathIdx, 0, &v23);
+					Platform::SetOrigin(Platform::g_pathPlatforms[index].platformIdx, 32 * v23.x, 32 * v23.y, 32 * v23.z);
+					Platform::GetOrigin(Platform::g_pathPlatforms[index].platformIdx, &p_v2);
 				}
-				unkShort4 = Platform::g_pathPlatforms[arg0].linkId2;
+				unkShort4 = Platform::g_pathPlatforms[index].linkId2;
 				if (unkShort4)
 					Nu3D::Link::SetPositionRawAndCommit(unkShort4, p_v2.x >> 5, p_v2.y >> 5, p_v2.z >> 5);
-				Nu3D::Link::SetPositionRawAndCommit(Platform::g_pathPlatforms[arg0].linkId, p_v2.x >> 5, p_v2.y >> 5, p_v2.z >> 5);
-				if (Buzz::g_groundSlamTicker && Platform::g_pathPlatforms[arg0].rotationY != 1024
-					&& (Platform::GetFlags(Platform::g_pathPlatforms[arg0].platformIdx) & 2) == 2)
+				Nu3D::Link::SetPositionRawAndCommit(Platform::g_pathPlatforms[index].linkId, p_v2.x >> 5, p_v2.y >> 5, p_v2.z >> 5);
+				if (Buzz::g_groundSlamTicker && Platform::g_pathPlatforms[index].rotationY != 1024
+					&& (Platform::GetFlags(Platform::g_pathPlatforms[index].platformIdx) & 2) == 2)
 				{
 					Buzz::g_groundSlamTicker = 0;
 					AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
-					Levels::Method2(-3072, 2);
-					unkShort3 = Platform::g_pathPlatforms[arg0].linkId;
+					Levels::LaunchBuzz(-3072, 2);
+					unkShort3 = Platform::g_pathPlatforms[index].linkId;
 					g_unk52FE38 = -512;
 					g_unk52FE3C = unkShort3;
-					Platform::g_pathPlatforms[arg0].unkShort2 = 0;
+					Platform::g_pathPlatforms[index].unkShort2 = 0;
 				}
-				unkShort1 = Platform::g_pathPlatforms[arg0].rotationY;
-				if (unkShort1 != 1024 && g_tickState[11] && Platform::g_pathPlatforms[arg0].unkShort2)
+				unkShort1 = Platform::g_pathPlatforms[index].rotationY;
+				if (unkShort1 != 1024 && g_tickState[11] && Platform::g_pathPlatforms[index].unkShort2)
 				{
 					v19 = (unkShort1 + 1024) & 0xFFF;
 					if (Nu3D::Math::IsWithinDistance(&Camera::g_activeCameraTransform.pos, &p_v2, 600))
@@ -230,7 +231,7 @@ namespace Toy2
 		}
 
 		// FUNCTION: TOY2 0x0042C810 [MATCHED]
-		void Method1(Vector3I* spawnPos, int32_t index)
+		void SpawnFanParticle(Vector3I* spawnPos, int32_t index)
 		{
 			int32_t tickIndex;
 			Nu3D::Particles::ParticleInstance* particle;
@@ -306,8 +307,8 @@ namespace Toy2
 
 			Platform::SetRotationAngles(4, 0, -1024, 0);
 
-			g_unk52FF34 = 0;
-			g_unk52FF38 = 0;
+			g_fanRotationOdd = 0;
+			g_fanRotationEven = 0;
 			g_unk52FF40 = -512;
 			g_unk52FF14 = 512;
 
@@ -321,12 +322,12 @@ namespace Toy2
 			Platform::InitPathPlatform(4, 1, 5, 11, 10, 125, 0, -1592);
 
 			g_unk52FE40 = 1;
-			g_unk52FF1C = 0;
-			g_unk52FF44 = 0;
-			g_unk52FF2C = 0;
+			g_bossState = 0;
+			g_hitFlashTimer = 0;
+			g_tintBlink = 0;
 			g_unk52FEE8 = 0;
 
-			g_unk52FF3C = g_levelActors[32].actorPhase;
+			g_lastBossPhase = g_levelActors[32].actorPhase;
 			g_levelActors[32].creatureRam->boundHalfX = 90;
 		}
 
@@ -377,34 +378,34 @@ namespace Toy2
 
 			v0 = 0;
 
-			if (Levels::g_datContents[4].unkByte1)
+			if (Levels::g_datContents[4].visibility)
 			{
-				v1 = g_unk52FF18;
-				v2 = (g_unk52FF28 + 6 * (int32_t)Renderer::g_frameDelta) & 0xFFF;
-				g_unk52FF28 = v2;
+				v1 = g_fanSpeed;
+				v2 = (g_fanPhase + 6 * (int32_t)Renderer::g_frameDelta) & 0xFFF;
+				g_fanPhase = v2;
 
 				if (v2 <= 2048)
 				{
-					if (g_unk52FF18 < 128)
+					if (g_fanSpeed < 128)
 					{
-						v1 = g_unk52FF18 + 2;
+						v1 = g_fanSpeed + 2;
 						goto LABEL_11;
 					}
 				}
-				else if (g_unk52FF18 > 0)
+				else if (g_fanSpeed > 0)
 				{
-					v1 = g_unk52FF18 - 2;
+					v1 = g_fanSpeed - 2;
 				LABEL_11:
-					g_unk52FF18 = v1;
+					g_fanSpeed = v1;
 				}
 
-				g_unk52FF38 += -3 * (int32_t)Renderer::g_frameDelta * v1;
-				g_unk52FF34 += -3 * (int32_t)Renderer::g_frameDelta * (128 - v1);
+				g_fanRotationEven += -3 * (int32_t)Renderer::g_frameDelta * v1;
+				g_fanRotationOdd += -3 * (int32_t)Renderer::g_frameDelta * (128 - v1);
 
-				Nu3D::Link::SetRotationRelative8bit(0, 0, 0, g_unk52FF38);
-				Nu3D::Link::SetRotationRelative8bit(1, 0, 0, g_unk52FF34);
-				Nu3D::Link::SetRotationRelative8bit(2, 0, 0, g_unk52FF38);
-				Nu3D::Link::SetRotationRelative8bit(3, 0, 0, g_unk52FF34);
+				Nu3D::Link::SetRotationRelative8bit(0, 0, 0, g_fanRotationEven);
+				Nu3D::Link::SetRotationRelative8bit(1, 0, 0, g_fanRotationOdd);
+				Nu3D::Link::SetRotationRelative8bit(2, 0, 0, g_fanRotationEven);
+				Nu3D::Link::SetRotationRelative8bit(3, 0, 0, g_fanRotationOdd);
 
 				if (g_curSectorCopy2 == 4)
 				{
@@ -415,17 +416,17 @@ namespace Toy2
 					{
 						do
 						{
-							g_unk52FF18 = 128 - g_unk52FF18;
+							g_fanSpeed = 128 - g_fanSpeed;
 
-							if (g_unk52FF18 > 32)
+							if (g_fanSpeed > 32)
 							{
 								a1.x = 32 * v3->data[v0].x;
 								a1.y = 32 * v3->data[v0].y;
 								a1.z = 32 * v3->data[v0].z;
 
-								if (g_unk52FF18 > 64 || g_unk52FF28 < 2560)
+								if (g_fanSpeed > 64 || g_fanPhase < 2560)
 								{
-									Method1(&a1, 3);
+									SpawnFanParticle(&a1, 3);
 
 									v3 = Levels::g_recordData[1];
 								}
@@ -438,7 +439,7 @@ namespace Toy2
 
 								if (v5 * v5 + v6 * v6 < 0x10000 && v31 > 0 && v31 < v7)
 								{
-									Levels::Method1(0, 32 * v31 * g_unk52FF18 / v7 - 32 * g_unk52FF18, 0, 0);
+									Levels::PushBuzz(0, 32 * v31 * g_fanSpeed / v7 - 32 * g_fanSpeed, 0, 0);
 									v3 = Levels::g_recordData[1];
 								}
 							}
@@ -455,8 +456,8 @@ namespace Toy2
 			if (Buzz::g_groundSlamTicker && (Flags & 2) == 2)
 			{
 				Buzz::g_groundSlamTicker = 0;
-				Levels::Method2(-3072, 2);
-				Levels::Method3(0, 1);
+				Levels::LaunchBuzz(-3072, 2);
+				Levels::HideIcon(0, 1);
 				AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
 				g_unk52FE38 = -512;
 				g_unk52FE3C = 9;
@@ -467,9 +468,9 @@ namespace Toy2
 			if (Buzz::g_groundSlamTicker && (v9 & 2) == 2)
 			{
 				Buzz::g_groundSlamTicker = 0;
-				Levels::Method2(-3072, 2);
+				Levels::LaunchBuzz(-3072, 2);
 				AudioManager::PlaySoundEffect(28, &g_buzzActor.transform.pos);
-				Levels::Method3(1, 1);
+				Levels::HideIcon(1, 1);
 				g_unk52FE38 = -512;
 				g_unk52FE3C = 28;
 			}
@@ -487,11 +488,11 @@ namespace Toy2
 				Nu3D::Link::SetRotationAbsolute8bit(g_unk52FE3C, 0, a1.y, g_unk52FE38);
 			}
 
-			Method2(0, 125);
-			Method2(1, 125);
-			Method2(2, 125);
-			Method2(3, 125);
-			Method2(4, 125);
+			UpdatePathPlatform(0, 125);
+			UpdatePathPlatform(1, 125);
+			UpdatePathPlatform(2, 125);
+			UpdatePathPlatform(3, 125);
+			UpdatePathPlatform(4, 125);
 
 			if (g_curSectorCopy2 == 3)
 				goto LABEL_39;
@@ -515,20 +516,20 @@ namespace Toy2
 				}
 			}
 
-			if (Buzz::g_unk52B81C == 32)
-				Levels::Method1(0, 0, 0, 1024);
+			if (Buzz::g_surfaceQuality == 32)
+				Levels::PushBuzz(0, 0, 0, 1024);
 
-			if (Buzz::g_unk52B81C == 33)
-				Levels::Method1(0, 1024, 0, 0);
+			if (Buzz::g_surfaceQuality == 33)
+				Levels::PushBuzz(0, 1024, 0, 0);
 
-			if (Buzz::g_unk52B81C == 34)
-				Levels::Method1(0, -512, 0, 886);
+			if (Buzz::g_surfaceQuality == 34)
+				Levels::PushBuzz(0, -512, 0, 886);
 
-			if (Buzz::g_unk52B81C == 35)
-				Levels::Method1(0, -658, 0, -784);
+			if (Buzz::g_surfaceQuality == 35)
+				Levels::PushBuzz(0, -658, 0, -784);
 
-			if (Buzz::g_unk52B81C == 36)
-				Levels::Method1(0, -1024, 0, 0);
+			if (Buzz::g_surfaceQuality == 36)
+				Levels::PushBuzz(0, -1024, 0, 0);
 
 			Actor::ItemReturnReward(
 				8,
@@ -571,15 +572,15 @@ namespace Toy2
 			{
 				g_levelActors[5].actorFlags &= ~0x200u;
 
-				if (g_unk52F2F8)
+				if (g_challengeState)
 				{
-					if (g_unk830D4C >= 5)
+					if (g_challengeCollectionCount >= 5)
 					{
-						if (g_unk52F2F8 != 3)
+						if (g_challengeState != 3)
 						{
 							AudioManager::PlaySoundEffect(183, &g_levelActors[5].transform.pos);
 							Dialogue::Begin(5, 30, "well done! you have found all of my weights! here is your pizza planet ^token^!", -1, 0, 2);
-							g_unk52F2F8 = 3;
+							g_challengeState = 3;
 							goto LABEL_75;
 						}
 					}
@@ -593,8 +594,8 @@ namespace Toy2
 					AudioManager::PlaySoundEffect(182, &g_levelActors[5].transform.pos);
 					Dialogue::Begin(
 						5, 30, "hi buzz! if you can bring me ^five^ weights before you run out of time, i will give you a pizza planet ^token^.", -1, 0, -1);
-					g_unk830D4C = 0;
-					g_unk52F2F8 = 1;
+					g_challengeCollectionCount = 0;
+					g_challengeState = 1;
 
 					for (v12 = 0; v12 < 5; ++v12)
 					{
@@ -604,26 +605,26 @@ namespace Toy2
 				}
 			}
 
-			if (g_unk52F2F8 == 1)
+			if (g_challengeState == 1)
 			{
 				if (Renderer::g_enableCinematicBars)
 					goto LABEL_75;
 
-				g_unk52F2F8 = 2;
-				g_unk52AD64 = 160;
+				g_challengeState = 2;
+				g_challengeCounter = 160;
 			}
-			else if (g_unk52F2F8 != 2)
+			else if (g_challengeState != 2)
 			{
 				goto LABEL_75;
 			}
 
 			if (g_tickState[11])
-				--g_unk52AD64;
+				--g_challengeCounter;
 
-			if (g_unk52AD64 < 100)
+			if (g_challengeCounter < 100)
 			{
-				g_unk52AD64 = 100;
-				g_unk52F2F8 = 0;
+				g_challengeCounter = 100;
+				g_challengeState = 0;
 
 				for (v14 = 0; v14 < 5; ++v14)
 				{
@@ -633,17 +634,17 @@ namespace Toy2
 			}
 		LABEL_75:
 
-			v16 = g_unk52FF1C;
-			if (! g_unk52FF1C)
+			v16 = g_bossState;
+			if (! g_bossState)
 			{
 				if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &g_levelActors[32].transform.pos, 300) && g_buzzActor.transform.pos.y < -222734
 					&& g_buzzActor.collisionFlags)
 				{
-					g_unk52FF1C = 1;
+					g_bossState = 1;
 					Dialogue::Begin(32, 32, "ha ha ha ha ... defeat the ^prospector^ boss to get a pizza planet ^token^!", -1, 0, -1);
 				}
 
-				v16 = g_unk52FF1C;
+				v16 = g_bossState;
 			}
 
 			if (v16 == 1)
@@ -652,12 +653,12 @@ namespace Toy2
 					goto LABEL_89;
 
 				g_unk830D44 = 180;
-				g_unk52FF1C = 2;
+				g_bossState = 2;
 				g_levelActors[32].movementData = Actor::g_movementData[41] + 14;
-				g_levelActors[32].unkShort1 = 0;
+				g_levelActors[32].scriptWaitTimer = 0;
 				g_levelActors[32].creatureRam->initialFacingAngle = 0;
 
-				v16 = g_unk52FF1C;
+				v16 = g_bossState;
 			}
 
 			if (v16 >= 3)
@@ -667,12 +668,12 @@ namespace Toy2
 					if (v16 != 200)
 					{
 						Collectables::Activate(4, 0);
-						g_unk52FF1C = 200;
+						g_bossState = 200;
 					}
 				}
 				else
 				{
-					g_unk52FF1C = (int32_t)Renderer::g_frameDelta + v16;
+					g_bossState = (int32_t)Renderer::g_frameDelta + v16;
 				}
 			}
 		LABEL_89:

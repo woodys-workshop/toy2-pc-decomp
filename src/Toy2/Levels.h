@@ -168,7 +168,7 @@ namespace Toy2
 
 		struct DatContents
 		{
-			uint8_t unkByte1;
+			uint8_t visibility;
 			uint8_t unkByte2;
 			uint8_t unkByte3;
 			uint8_t unkByte4;
@@ -209,9 +209,9 @@ namespace Toy2
 		int32_t InitLevelDefaults();
 		void InitLevelPlay(int32_t levelId);
 		int32_t GetSectorAtPosition(Vector3I* position);
-		int32_t Method2(int32_t a1, int16_t a2);
-		void Method1(int32_t a1, int32_t a2, int32_t a3, int32_t a4);
-		void Method3(int32_t a1, int32_t a2);
+		int32_t LaunchBuzz(int32_t gravityVel, int16_t jumpState);
+		void PushBuzz(int32_t index, int32_t x, int32_t y, int32_t z);
+		void HideIcon(int32_t iconIndex, int32_t isStomp);
 
 		STATIC_ASSERT(sizeof(RecordData) == 0x4);
 		STATIC_ASSERT(sizeof(Type63Properties) == 0x4);
@@ -242,7 +242,7 @@ namespace Toy2
 			uint8_t pad20[6];
 			int16_t platformSlot;
 			uint8_t pad28[12];
-			int16_t unk40;
+			int16_t flags;
 			uint8_t pad42[26];
 			int16_t copySlot;
 			int16_t isCopy;

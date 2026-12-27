@@ -20,10 +20,10 @@ namespace Toy2
 	namespace EvilEmperorZurg
 	{
 		// GLOBAL: TOY2 0x0052FE00
-		int32_t g_unk52FE00;
+		int32_t g_lastBossPhase;
 
 		// GLOBAL: TOY2 0x0052FE04
-		int32_t g_unk52FE04;
+		int32_t g_hitFlashTimer;
 
 		// GLOBAL: TOY2 0x0052FE08
 		int32_t g_unk52FE08;
@@ -32,10 +32,10 @@ namespace Toy2
 		int32_t g_unk52FE20;
 
 		// GLOBAL: TOY2 0x0052FE24
-		int32_t g_unk52FE24;
+		int32_t g_bossState;
 
 		// GLOBAL: TOY2 0x0052FE28
-		int32_t g_unk52FE28;
+		int32_t g_tintBlink;
 
 		// GLOBAL: TOY2 0x0052FE2C
 		int32_t g_unk52FE2C;
@@ -48,15 +48,15 @@ namespace Toy2
 		{
 			MoveableObject::InitTable(0);
 			Collectables::Init(0, 0);
-			g_unk52FE00 = g_levelActors[0].actorPhase;
+			g_lastBossPhase = g_levelActors[0].actorPhase;
 			g_levelActors[0].actorFlags |= Actor::ACTOR_NO_DESPAWN;
 			g_levelActors[0].transform.pos.y -= 163840;
 			g_levelActors[0].motionTargetPos.y = g_levelActors[0].transform.pos.y;
 			g_unk52FE08 = 300;
 			g_unk52FE20 = 120;
-			g_unk52FE24 = 0;
-			g_unk52FE28 = 0;
-			g_unk52FE04 = 0;
+			g_bossState = 0;
+			g_tintBlink = 0;
+			g_hitFlashTimer = 0;
 			g_unk52FE30 = 260;
 			Actor::g_unk52FE34 = 0;
 			g_levelActors[0].transform.angles.yaw = 3072;
@@ -170,16 +170,16 @@ namespace Toy2
 			Lighting::g_dynamicLights[1].lifetime = 0;
 		LABEL_12:
 
-			v8 = (g_unk52FE28 - 1) & 1;
+			v8 = (g_tintBlink - 1) & 1;
 			v9 = (int32_t)Renderer::g_frameDelta;
 
-			g_unk52FE28 = v8;
+			g_tintBlink = v8;
 
-			if (g_unk52FE24 >= 2)
+			if (g_bossState >= 2)
 			{
-				g_unk52FE04 -= (int32_t)Renderer::g_frameDelta;
+				g_hitFlashTimer -= (int32_t)Renderer::g_frameDelta;
 
-				if (g_unk52FE04 >= 0)
+				if (g_hitFlashTimer >= 0)
 				{
 					if (v8)
 					{
@@ -195,7 +195,7 @@ namespace Toy2
 				}
 				else
 				{
-					g_unk52FE04 = 0;
+					g_hitFlashTimer = 0;
 					*(uint8_t*)&g_levelActors[0].creatureRam->defenseMode = 6;
 
 					v9 = (int32_t)Renderer::g_frameDelta;
@@ -203,13 +203,13 @@ namespace Toy2
 				}
 			}
 
-			if (! g_unk52FE24)
+			if (! g_bossState)
 			{
 				if (g_buzzActor.transform.pos.x <= -101163)
 					goto LABEL_90;
 
 				AudioManager::PlayMusicLooping(g_levelIndex);
-				g_unk52FE24 = 1;
+				g_bossState = 1;
 				Camera::BeginScriptedCutsceneAtPoint(&g_levelActors[0].transform.pos, 300, 16);
 
 				Camera::g_cutsceneEyePos.y = g_levelActors[0].transform.pos.y - 20480;
@@ -221,7 +221,7 @@ namespace Toy2
 				v9 = (int32_t)Renderer::g_frameDelta;
 			}
 
-			if (g_unk52FE24 == 1)
+			if (g_bossState == 1)
 			{
 				if (g_unk52FE20 > 0)
 				{
@@ -257,14 +257,14 @@ namespace Toy2
 				else
 				{
 					*(uint8_t*)&g_levelActors[0].actorFlags |= 0xCu;
-					g_unk52FE24 = 2;
+					g_bossState = 2;
 					g_levelActors[0].creatureRam->rotSpeed = 10;
 					*(uint8_t*)&g_levelActors[0].creatureRam->defenseMode = 6;
 					v9 = (int32_t)Renderer::g_frameDelta;
 				}
 			}
 
-			if (g_unk52FE24 == 2)
+			if (g_bossState == 2)
 			{
 				g_unk52FE08 -= v9;
 
@@ -278,21 +278,21 @@ namespace Toy2
 					v9 = (int32_t)Renderer::g_frameDelta;
 				}
 
-				Camera::g_unk50A118 = g_levelActors[0].transform.pos;
+				Camera::g_cameraFocusPos = g_levelActors[0].transform.pos;
 				g_hudWidgetTimers[7] = 90;
 
-				if (g_levelActors[0].actorPhase != g_unk52FE00)
+				if (g_levelActors[0].actorPhase != g_lastBossPhase)
 				{
 					if (! (*g_randDatBufferPtr++ & 3))
 						AudioManager::Preset::PlayOneShotSound(217, (CreatureActor*)&g_buzzActor);
 
-					g_unk52FE00 = g_levelActors[0].actorPhase;
-					g_unk52FE04 = 60;
+					g_lastBossPhase = g_levelActors[0].actorPhase;
+					g_hitFlashTimer = 60;
 					*(uint8_t*)&g_levelActors[0].creatureRam->defenseMode = 4;
 
-					if (g_levelActors[0].actorPhase < 10 && g_unk52FE24 == 2)
+					if (g_levelActors[0].actorPhase < 10 && g_bossState == 2)
 					{
-						g_unk52FE24 = 3;
+						g_bossState = 3;
 						Camera::BeginScriptedCutsceneAtPoint(&g_levelActors[0].transform.pos, 300, 16);
 
 						Camera::g_cutsceneFocusPos.y = g_levelActors[0].transform.pos.y - 0x4000;
@@ -405,7 +405,7 @@ namespace Toy2
 			}
 		LABEL_69:
 
-			if (g_unk52FE24 != 3)
+			if (g_bossState != 3)
 				goto LABEL_90;
 
 			if (g_buzzActor.transform.pos.y > -70000)
@@ -485,12 +485,12 @@ namespace Toy2
 
 			if (! Camera::g_cutsceneTimer)
 			{
-				g_unk830CC4 = 1;
-				g_unk52FE24 = 4;
+				g_tokenCollectState = 1;
+				g_bossState = 4;
 			}
 		LABEL_90:
 
-			g_unk52B7E0 = 54 * (g_levelActors[0].actorPhase - 9) / 20;
+			g_bossHealthBar = 54 * (g_levelActors[0].actorPhase - 9) / 20;
 			v21 = (-48508 - g_levelActors[0].transform.pos.x) >> 5;
 
 			if (v21 * v21 + ((153 - g_levelActors[0].transform.pos.z) >> 5) * ((153 - g_levelActors[0].transform.pos.z) >> 5) < 1638400)

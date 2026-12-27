@@ -228,7 +228,7 @@ namespace Toy2
 									int32_t surfaceY;
 									int32_t height;
 
-									if (triangle->unk28 == 0x7FFF)
+									if (triangle->n2y == 0x7FFF)
 									{
 										// a triangle
 										if ((localX - v0x) * triangle->e1z + (localZ - v0z) * -triangle->e1x < 0)
@@ -242,7 +242,7 @@ namespace Toy2
 											< 0)
 											continue;
 
-										surfaceY = 8 * (triangle->unk24 * (localZ - v0z) + triangle->unk20 * (localX - v0x)) / triangle->unk22;
+										surfaceY = 8 * (triangle->n1z * (localZ - v0z) + triangle->n1x * (localX - v0x)) / triangle->n1y;
 										height = triangle->v0y;
 									}
 									else
@@ -266,15 +266,15 @@ namespace Toy2
 											continue;
 
 										if ((localX - (v0x + triangle->e1x)) * (corner2Z - corner1Z) + (localZ - corner1Z) * (triangle->e1x - triangle->e2x) < 0
-											&& triangle->unk28 != 0)
+											&& triangle->n2y != 0)
 										{
-											surfaceY = 8 * (triangle->unk2A * (localZ - triangle->e3z - v0z) + triangle->unk26 * (localX - triangle->e3x - v0x))
-												/ triangle->unk28;
+											surfaceY = 8 * (triangle->n2z * (localZ - triangle->e3z - v0z) + triangle->n2x * (localX - triangle->e3x - v0x))
+												/ triangle->n2y;
 											height = triangle->v0y + triangle->e3y;
 										}
 										else
 										{
-											surfaceY = 8 * (triangle->unk24 * (localZ - v0z) + triangle->unk20 * (localX - v0x)) / triangle->unk22;
+											surfaceY = 8 * (triangle->n1z * (localZ - v0z) + triangle->n1x * (localX - v0x)) / triangle->n1y;
 											height = triangle->v0y;
 										}
 									}
@@ -301,7 +301,7 @@ namespace Toy2
 			if (lowestY == 0x7FFFFFFF)
 				return -1;
 
-			return (uint8_t)Collision::g_collisionMeshInstances[Collision::g_groundContactMeshIdx].unk;
+			return (uint8_t)Collision::g_collisionMeshInstances[Collision::g_groundContactMeshIdx].flags;
 		}
 
 		// FUNCTION: TOY2 0x004CE8B0
@@ -1311,56 +1311,56 @@ namespace Toy2
 		}
 
 		// FUNCTION: TOY2 0x00434090
-		int32_t Method2(int32_t a1, int16_t a2)
+		int32_t LaunchBuzz(int32_t gravityVel, int16_t jumpState)
 		{
-			g_buzzActor.jumpState = a2;
+			g_buzzActor.jumpState = jumpState;
 			g_buzzActor.collisionFlags = 0;
 			g_buzzActor.supportGraceTimer = 0;
 			g_buzzActor.animState = 2;
-			g_buzzActor.gravityVel = a1;
+			g_buzzActor.gravityVel = gravityVel;
 			Buzz::g_curMoveableObject = 0;
 			Buzz::g_buzzSlipTimer = 0;
-			Buzz::g_unk53C61C = 0;
+			Buzz::g_isJumpStartValid = 0;
 
 			return 0;
 		}
 
 		// FUNCTION: TOY2 0x0048B660
-		void Method1(int32_t a1, int32_t a2, int32_t a3, int32_t a4)
+		void PushBuzz(int32_t index, int32_t x, int32_t y, int32_t z)
 		{
-			if (! Buzz::g_unk53C660 && ! Buzz::g_unk53C668 && ! Buzz::g_unk53C618)
+			if (! Buzz::g_ledgeClimbTimer && ! Buzz::g_poleState && ! Buzz::g_ziplineState)
 			{
-				if (Collision::g_buzzCollisionStates[a1].wasGroundedLastFrame
-					&& a4 * Collision::g_buzzCollisionStates[a1].surfaceNormal.z + a3 * Collision::g_buzzCollisionStates[a1].surfaceNormal.y
-							+ a2 * Collision::g_buzzCollisionStates[a1].surfaceNormal.x
+				if (Collision::g_buzzCollisionStates[index].wasGroundedLastFrame
+					&& z * Collision::g_buzzCollisionStates[index].surfaceNormal.z + y * Collision::g_buzzCollisionStates[index].surfaceNormal.y
+							+ x * Collision::g_buzzCollisionStates[index].surfaceNormal.x
 						< 0)
 				{
-					Collision::g_unk7295A0 = 0;
+					Collision::g_pushStrength = 0;
 				}
 				else
 				{
-					int32_t strength = Collision::g_unk7295A0;
+					int32_t strength = Collision::g_pushStrength;
 
-					if (Collision::g_unk7295A0 < 4096)
+					if (Collision::g_pushStrength < 4096)
 					{
-						strength = Collision::g_unk7295A0 + 256;
-						Collision::g_unk7295A0 += 256;
+						strength = Collision::g_pushStrength + 256;
+						Collision::g_pushStrength += 256;
 					}
 
-					Collision::g_buzzCollisionStates[a1].responseVel.x += a2 * strength / 4096;
-					Collision::g_buzzCollisionStates[a1].responseVel.y += a3 * strength / 4096;
-					Collision::g_buzzCollisionStates[a1].responseVel.z += a4 * strength / 4096;
+					Collision::g_buzzCollisionStates[index].responseVel.x += x * strength / 4096;
+					Collision::g_buzzCollisionStates[index].responseVel.y += y * strength / 4096;
+					Collision::g_buzzCollisionStates[index].responseVel.z += z * strength / 4096;
 				}
 			}
 		}
 
 		// FUNCTION: TOY2 0x0049FAB0
-		void Method3(int32_t a1, int32_t a2)
+		void HideIcon(int32_t iconIndex, int32_t isStomp)
 		{
-			int32_t index = a1;
+			int32_t index = iconIndex;
 
-			if (a2)
-				index = Level::g_unk830E28 + a1;
+			if (isStomp)
+				index = Level::g_unk830E28 + iconIndex;
 
 			Vector3I* entry = &g_recordData[58]->data[index];
 
@@ -1372,7 +1372,7 @@ namespace Toy2
 
 				// look for the particle that was spawned at the position of this record
 				while (particle->pos.y != entry->y || particle->lifetime <= 0 || particle->pos.x != entry->x || particle->pos.z != entry->z
-					   || particle->typeId != 2 * a2 + 113)
+					   || particle->typeId != 2 * isStomp + 113)
 				{
 					++particle;
 					++particleIdx;
@@ -1418,7 +1418,7 @@ namespace Toy2
 			*buffer = (uint8_t*)*buffer + 4;
 
 			memset(copyTable, 0xFF, sizeof(copyTable));
-			memset(Collision::g_unk7290F0, 0, sizeof(Collision::g_unk7290F0));
+			memset(Collision::g_terrainListHeads, 0, sizeof(Collision::g_terrainListHeads));
 
 			if (*table > 0)
 			{
@@ -1433,8 +1433,8 @@ namespace Toy2
 						// types above 255 are markers, the slot in the tree data is added to a list for that type
 						if (**(int32_t**)buffer == 0x12345678)
 						{
-							**(int32_t**)buffer = Collision::g_unk7290F0[instance->type - 256];
-							Collision::g_unk7290F0[instance->type - 256] = (int32_t)((uint8_t*)*buffer + 4);
+							**(int32_t**)buffer = Collision::g_terrainListHeads[instance->type - 256];
+							Collision::g_terrainListHeads[instance->type - 256] = (int32_t)((uint8_t*)*buffer + 4);
 						}
 					}
 					else
@@ -1470,7 +1470,7 @@ namespace Toy2
 						else
 						{
 							mesh->typeFlags = (int16_t)instance->type;
-							mesh->unk = instance->unk40;
+							mesh->flags = instance->flags;
 							mesh->origin.x = 32 * instance->x;
 							mesh->origin.y = 32 * instance->y;
 							mesh->origin.z = 32 * instance->z;
@@ -1503,14 +1503,14 @@ namespace Toy2
 				} while (entryIdx < *table);
 			}
 
-			Collision::g_unk72871C = (uint8_t*)*buffer;
+			Collision::g_collisionCache = (uint8_t*)*buffer;
 
 			*buffer = (uint8_t*)*buffer + 0x33C0;
 
 			for (int32_t i = 0; i < 0x33C0; i += 0x5C0)
 			{
-				*(int16_t*)(Collision::g_unk72871C + i + 0x18) = 0;
-				*(int32_t*)(Collision::g_unk72871C + i + 0x1C) = 0;
+				*(int16_t*)(Collision::g_collisionCache + i + 0x18) = 0;
+				*(int32_t*)(Collision::g_collisionCache + i + 0x1C) = 0;
 			}
 
 			return meshCount;

@@ -6,10 +6,10 @@ namespace Toy2
 {
 	namespace AlsPenthouse
 	{
-		extern int32_t g_unk52FD10;
-		extern int32_t g_unk52FD2C;
-		extern int32_t g_unk52FD40;
-		extern int32_t g_unk52FD70;
+		extern int32_t g_hitFlashTimer;
+		extern int32_t g_lastBossPhase;
+		extern int32_t g_bossState;
+		extern int32_t g_tintBlink;
 
 		void Initialize();
 		void Interactions();

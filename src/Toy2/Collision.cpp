@@ -45,17 +45,17 @@ namespace Toy2
 		int16_t g_groundQueryResult;
 
 		// GLOBAL: TOY2 0x007290E4
-		int32_t g_unk7290E4;
+		int32_t g_nearbyPlatformCount;
 
 		// GLOBAL: TOY2 0x007290A0
-		int16_t g_unk7290A0[32];
+		int16_t g_nearbyPlatformIdx[32];
 
 		// GLOBAL: TOY2 0x0072D2A8
 		int32_t g_unk72D2A8;
 
-		// NOTE: the number of points in g_unk728DA0
+		// NOTE: the number of points in g_wallSegmentPoints
 		// GLOBAL: TOY2 0x0072D2AC
-		int32_t g_unk72D2AC;
+		int32_t g_wallSegmentPointCount;
 
 		// GLOBAL: TOY2 0x007291D8
 		int16_t g_unk7291D8;
@@ -71,7 +71,7 @@ namespace Toy2
 
 		// NOTE: IDA sizes this as 12 bytes, up to 32 points of 3 ints are written
 		// GLOBAL: TOY2 0x00728DA0
-		int32_t g_unk728DA0[96];
+		int32_t g_wallSegmentPoints[96];
 
 		// GLOBAL: TOY2 0x0072959C
 		int32_t g_unk72959C;
@@ -89,13 +89,13 @@ namespace Toy2
 		int16_t g_unk7284A2;
 
 		// GLOBAL: TOY2 0x007295A0
-		int32_t g_unk7295A0;
+		int32_t g_pushStrength;
 
 		// GLOBAL: TOY2 0x00729110
-		int32_t g_unk729110;
+		int32_t g_standingPlatformIdx;
 
 		// GLOBAL: TOY2 0x00728718
-		int32_t g_unk728718;
+		int32_t g_carryingPlatformIdx;
 
 		// NOTE: IDA only names the x (+0) and z (+4) members, the y (+2) member is read as the high word of g_floorSlopeX
 		// GLOBAL: TOY2 0x00728698
@@ -105,28 +105,28 @@ namespace Toy2
 		Vector3I16 g_floorSlopePrev;
 
 		// GLOBAL: TOY2 0x0072871C
-		uint8_t* g_unk72871C;
+		uint8_t* g_collisionCache;
 
 		// GLOBAL: TOY2 0x0072D2A4
-		int16_t g_unk72D2A4;
+		int16_t g_motionScriptFlags;
 
 		// GLOBAL: TOY2 0x007290E0
 		int32_t g_unk7290E0;
 
 		// GLOBAL: TOY2 0x0072912C
-		int32_t g_unk72912C;
+		int32_t g_floorPlatformIdx;
 
 		// GLOBAL: TOY2 0x007290EC
 		int32_t g_unk7290EC;
 
 		// GLOBAL: TOY2 0x00729124
-		int32_t g_unk729124;
+		int32_t g_worldMaxY;
 
 		// GLOBAL: TOY2 0x00729120
 		int32_t g_unk729120;
 
 		// GLOBAL: TOY2 0x007290F0
-		int32_t g_unk7290F0[8];
+		int32_t g_terrainListHeads[8];
 
 		// FUNCTION: TOY2 0x00489C30
 		void BuildCollisionWorld(int32_t level, uint8_t** buffer, int32_t terrainNum)
@@ -146,12 +146,12 @@ namespace Toy2
 			int32_t j;
 			int32_t value;
 
-			g_unk7295A0 = 4096;
-			g_unk729110 = -1;
-			g_unk728718 = -1;
-			g_unk72D2A4 = 0;
+			g_pushStrength = 4096;
+			g_standingPlatformIdx = -1;
+			g_carryingPlatformIdx = -1;
+			g_motionScriptFlags = 0;
 			g_unk7290E0 = 0;
-			g_unk72912C = -1;
+			g_floorPlatformIdx = -1;
 
 			// the counts of all the grid cells are cleared, the last two are the lists of the flagged meshes and of the type 8 meshes
 			for (i = 0; i < 256; i++)
@@ -203,7 +203,7 @@ namespace Toy2
 			}
 
 			g_unk7290EC = Terrain::LoadAll(terrainFileName, 0, (void**)buffer);
-			g_unk729124 = 0x80000000;
+			g_worldMaxY = 0x80000000;
 
 			// the bounds and the radius of every mesh, walking the triangles of its collision tree
 			for (i = 0; i < 300; i++)
@@ -264,23 +264,23 @@ namespace Toy2
 
 								value = (triangle->v0y << 5) + mesh->origin.y;
 
-								if (value > g_unk729124)
-									g_unk729124 = value;
+								if (value > g_worldMaxY)
+									g_worldMaxY = value;
 
 								value = ((triangle->e1y + triangle->v0y) << 5) + mesh->origin.y;
 
-								if (value > g_unk729124)
-									g_unk729124 = value;
+								if (value > g_worldMaxY)
+									g_worldMaxY = value;
 
 								value = ((triangle->e2y + triangle->v0y) << 5) + mesh->origin.y;
 
-								if (value > g_unk729124)
-									g_unk729124 = value;
+								if (value > g_worldMaxY)
+									g_worldMaxY = value;
 
 								value = ((triangle->e3y + triangle->v0y) << 5) + mesh->origin.y;
 
-								if (value > g_unk729124)
-									g_unk729124 = value;
+								if (value > g_worldMaxY)
+									g_worldMaxY = value;
 
 								value = triangle->v0z * triangle->v0z + triangle->v0y * triangle->v0y + triangle->v0x * triangle->v0x;
 
@@ -339,7 +339,7 @@ namespace Toy2
 			{
 				mesh = &g_collisionMeshInstances[i];
 
-				if ((mesh->typeFlags == 6 || mesh->typeFlags == 7) && (mesh->unk & 0x400) == 0)
+				if ((mesh->typeFlags == 6 || mesh->typeFlags == 7) && (mesh->flags & 0x400) == 0)
 				{
 					node = (CollisionTreeNode*)mesh->collisionTree;
 
@@ -380,7 +380,7 @@ namespace Toy2
 			{
 				mesh = &g_collisionMeshInstances[i];
 
-				if ((mesh->typeFlags == 6 || mesh->typeFlags == 7) && (mesh->unk & 0x400) == 0)
+				if ((mesh->typeFlags == 6 || mesh->typeFlags == 7) && (mesh->flags & 0x400) == 0)
 				{
 					node = (CollisionTreeNode*)mesh->collisionTree;
 
@@ -435,7 +435,7 @@ namespace Toy2
 						meshCell[i] = cellX + cellZ * 4 + cellZ;
 					}
 				}
-				else if (mesh->typeFlags == 8 && (mesh->unk & 0x400) == 0)
+				else if (mesh->typeFlags == 8 && (mesh->flags & 0x400) == 0)
 				{
 					*list = i;
 					++g_unk7284A2;
@@ -452,7 +452,7 @@ namespace Toy2
 
 			for (i = 0; i < 300; i++)
 			{
-				if (g_collisionMeshInstances[i].unk & 0x400)
+				if (g_collisionMeshInstances[i].flags & 0x400)
 				{
 					*list = i;
 					++listCount;
@@ -480,7 +480,7 @@ namespace Toy2
 				{
 					mesh = &g_collisionMeshInstances[j];
 
-					if (meshCell[j] == cellIdx && (mesh->typeFlags == 6 || mesh->typeFlags == 7) && (mesh->unk & 0x400) == 0)
+					if (meshCell[j] == cellIdx && (mesh->typeFlags == 6 || mesh->typeFlags == 7) && (mesh->flags & 0x400) == 0)
 					{
 						if (meshMinX[j] < cellMinX)
 							cellMinX = meshMinX[j];
@@ -551,15 +551,15 @@ namespace Toy2
 
 			normal.y = 0;
 
-			if (! g_unk72D2AC)
+			if (! g_wallSegmentPointCount)
 				return 0;
 
 			hit = 0;
 			count = 0;
 
-			if (g_unk72D2AC > 0)
+			if (g_wallSegmentPointCount > 0)
 			{
-				segment = g_unk728DA0;
+				segment = g_wallSegmentPoints;
 
 				do
 				{
@@ -672,7 +672,7 @@ namespace Toy2
 
 					segment += 6;
 					count += 2;
-				} while (count < g_unk72D2AC);
+				} while (count < g_wallSegmentPointCount);
 			}
 
 			return hit;
@@ -1081,7 +1081,7 @@ namespace Toy2
 		}
 
 		// FUNCTION: TOY2 0x00481FB0
-		int32_t SweepTriangle(int32_t a1, Toy2::Collision::RaycastQuery* rayQuery, int32_t a3, int32_t a4)
+		int32_t SweepTriangle(int32_t a1, Toy2::Collision::RaycastQuery* rayQuery, int32_t radius, int32_t meshIdx)
 		{
 			CollisionTriangle* triangle = (CollisionTriangle*)a1;
 			// the normals of the two triangles of the face, the y of a normal is 0x7FFF when there is none
@@ -1105,27 +1105,28 @@ namespace Toy2
 			int32_t planeX;
 			int32_t margin;
 
-			planeX = triangle->unk22;
+			planeX = triangle->n1y;
 			planeY = 32 * triangle->v0z;
-			planeZ = triangle->unk20;
+			planeZ = triangle->n1x;
 
 			distance =
-				((triangle->unk24 * (rayQuery->origin.z - planeY) + planeX * (rayQuery->origin.y - 32 * triangle->v0y)
+				((triangle->n1z * (rayQuery->origin.z - planeY) + planeX * (rayQuery->origin.y - 32 * triangle->v0y)
 				  + planeZ * (rayQuery->origin.x - 32 * triangle->v0x))
 				 >> 14)
-				- a3;
+				- radius;
 
 			endDistance =
-				((triangle->unk24 * (rayQuery->endpoint.z - planeY) + planeX * (rayQuery->endpoint.y - 32 * triangle->v0y)
+				((triangle->n1z * (rayQuery->endpoint.z - planeY) + planeX * (rayQuery->endpoint.y - 32 * triangle->v0y)
 				  + planeZ * (rayQuery->endpoint.x - 32 * triangle->v0x))
 				 >> 14)
-				- a3;
+				- radius;
 
 			if (endDistance < 0 && distance >= 0)
 			{
-				hitX = rayQuery->origin.x + distance * (rayQuery->endpoint.x - rayQuery->origin.x) / (distance - endDistance) - ((a3 * planeZ) >> 14);
-				hitY = rayQuery->origin.y + distance * (rayQuery->endpoint.y - rayQuery->origin.y) / (distance - endDistance) - ((a3 * planeX) >> 14);
-				hitZ = rayQuery->origin.z + distance * (rayQuery->endpoint.z - rayQuery->origin.z) / (distance - endDistance) - ((a3 * triangle->unk24) >> 14);
+				hitX = rayQuery->origin.x + distance * (rayQuery->endpoint.x - rayQuery->origin.x) / (distance - endDistance) - ((radius * planeZ) >> 14);
+				hitY = rayQuery->origin.y + distance * (rayQuery->endpoint.y - rayQuery->origin.y) / (distance - endDistance) - ((radius * planeX) >> 14);
+				hitZ =
+					rayQuery->origin.z + distance * (rayQuery->endpoint.z - rayQuery->origin.z) / (distance - endDistance) - ((radius * triangle->n1z) >> 14);
 
 				if (Nu3D::Collision::IsPointInTriangle(
 						(hitX >> 5) - triangle->v0x,
@@ -1137,7 +1138,7 @@ namespace Toy2
 						triangle->e2x,
 						triangle->e2y,
 						triangle->e2z,
-						(Vector3I16*)&triangle->unk20))
+						(Vector3I16*)&triangle->n1x))
 				{
 					bestDist = (distance << 14) / (distance - endDistance);
 
@@ -1147,15 +1148,15 @@ namespace Toy2
 						rayQuery->hitT1 = endDistance;
 						rayQuery->bestDist = bestDist;
 						hit = 1;
-						memcpy(&rayQuery->hitNormal.x, &triangle->unk20, 4);
-						memcpy(&rayQuery->hitNormal.z, &triangle->unk24, 4);
+						memcpy(&rayQuery->hitNormal.x, &triangle->n1x, 4);
+						memcpy(&rayQuery->hitNormal.z, &triangle->n1z, 4);
 						rayQuery->hitFace = triangle;
-						rayQuery->hitFlags = a4;
+						rayQuery->hitFlags = meshIdx;
 					}
 				}
 			}
 
-			if (triangle->unk28 == 0x7FFF)
+			if (triangle->n2y == 0x7FFF)
 				goto LABEL_20;
 
 			planeY = 32 * triangle->e3z;
@@ -1165,24 +1166,24 @@ namespace Toy2
 			hitY = 32 * triangle->e3y;
 
 			startDistance2 =
-				((triangle->unk2A * (rayQuery->origin.z - planeY - planeZ) + triangle->unk28 * (rayQuery->origin.y - hitY - 32 * triangle->v0y)
-				  + triangle->unk26 * (rayQuery->origin.x - margin - planeX))
+				((triangle->n2z * (rayQuery->origin.z - planeY - planeZ) + triangle->n2y * (rayQuery->origin.y - hitY - 32 * triangle->v0y)
+				  + triangle->n2x * (rayQuery->origin.x - margin - planeX))
 				 >> 14)
-				- a3;
+				- radius;
 			endDistance2 =
-				((triangle->unk2A * (rayQuery->endpoint.z - planeY - planeZ) + triangle->unk28 * (rayQuery->endpoint.y - hitY - 32 * triangle->v0y)
-				  + triangle->unk26 * (rayQuery->endpoint.x - margin - planeX))
+				((triangle->n2z * (rayQuery->endpoint.z - planeY - planeZ) + triangle->n2y * (rayQuery->endpoint.y - hitY - 32 * triangle->v0y)
+				  + triangle->n2x * (rayQuery->endpoint.x - margin - planeX))
 				 >> 14)
-				- a3;
+				- radius;
 
 			if (endDistance2 < 0 && startDistance2 >= 0)
 			{
 				hitX = rayQuery->origin.x + startDistance2 * (rayQuery->endpoint.x - rayQuery->origin.x) / (startDistance2 - endDistance2)
-					- ((a3 * triangle->unk26) >> 14);
+					- ((radius * triangle->n2x) >> 14);
 				hitY = rayQuery->origin.y + startDistance2 * (rayQuery->endpoint.y - rayQuery->origin.y) / (startDistance2 - endDistance2)
-					- ((a3 * triangle->unk28) >> 14);
+					- ((radius * triangle->n2y) >> 14);
 				hitZ = rayQuery->origin.z + startDistance2 * (rayQuery->endpoint.z - rayQuery->origin.z) / (startDistance2 - endDistance2)
-					- ((a3 * triangle->unk2A) >> 14);
+					- ((radius * triangle->n2z) >> 14);
 
 				if (Nu3D::Collision::IsPointInTriangle(
 						(hitX >> 5) - triangle->e3x - triangle->v0x,
@@ -1194,7 +1195,7 @@ namespace Toy2
 						triangle->e1x - triangle->e3x,
 						triangle->e1y - triangle->e3y,
 						triangle->e1z - triangle->e3z,
-						(Vector3I16*)&triangle->unk26))
+						(Vector3I16*)&triangle->n2x))
 				{
 					bestDist = (startDistance2 << 14) / (startDistance2 - endDistance2);
 
@@ -1203,10 +1204,10 @@ namespace Toy2
 						rayQuery->hitT0 = startDistance2;
 						rayQuery->hitT1 = endDistance2;
 						rayQuery->bestDist = bestDist;
-						memcpy(&rayQuery->hitNormal.x, &triangle->unk26, 4);
-						memcpy(&rayQuery->hitNormal.z, &triangle->unk2A, 4);
+						memcpy(&rayQuery->hitNormal.x, &triangle->n2x, 4);
+						memcpy(&rayQuery->hitNormal.z, &triangle->n2z, 4);
 						rayQuery->hitFace = triangle;
-						rayQuery->hitFlags = a4 | 0x4000;
+						rayQuery->hitFlags = meshIdx | 0x4000;
 						hit = 1;
 					}
 				}
@@ -1215,7 +1216,7 @@ namespace Toy2
 			if (startDistance2 > 256 && endDistance2 > 256)
 				goto LABEL_20;
 
-			planeY = -256 - (a3 >> 1);
+			planeY = -256 - (radius >> 1);
 
 			if (startDistance2 < planeY && endDistance2 < planeY)
 			{
@@ -1231,7 +1232,7 @@ namespace Toy2
 
 			if (distance <= 256 || endDistance <= 256)
 			{
-				planeX = -256 - (a3 >> 1);
+				planeX = -256 - (radius >> 1);
 
 				if (distance >= planeX || endDistance >= planeX)
 					useFirst = 1;
@@ -1243,8 +1244,8 @@ namespace Toy2
 			{
 				if (useFirst)
 				{
-					memcpy(&faceAdjacency[0], &triangle->unk20, 4);
-					memcpy(&faceAdjacency[2], &triangle->unk24, 4);
+					memcpy(&faceAdjacency[0], &triangle->n1x, 4);
+					memcpy(&faceAdjacency[2], &triangle->n1z, 4);
 				}
 				else
 				{
@@ -1253,15 +1254,15 @@ namespace Toy2
 
 				if (useSecond)
 				{
-					memcpy(&faceAdjacency[3], &triangle->unk26, 4);
-					memcpy(&faceAdjacency[5], &triangle->unk2A, 4);
+					memcpy(&faceAdjacency[3], &triangle->n2x, 4);
+					memcpy(&faceAdjacency[5], &triangle->n2z, 4);
 				}
 				else
 				{
 					faceAdjacency[4] = 0x7FFF;
 				}
 
-				if (triangle->unk28 != 0x7FFF)
+				if (triangle->n2y != 0x7FFF)
 				{
 					if (useSecond)
 					{
@@ -1273,11 +1274,11 @@ namespace Toy2
 						segEnd[1] = rayQuery->endpoint.y - 32 * triangle->e3y - 32 * triangle->v0y;
 						segEnd[2] = rayQuery->endpoint.z - 32 * triangle->e3z - 32 * triangle->v0z;
 
-						if (SweepVertex(segStart, segEnd, rayQuery, a3 + 64, faceAdjacency))
+						if (SweepVertex(segStart, segEnd, rayQuery, radius + 64, faceAdjacency))
 						{
 							rayQuery->hitFace = triangle;
 							hit = 1;
-							rayQuery->hitFlags = a4 | 0x2000;
+							rayQuery->hitFlags = meshIdx | 0x2000;
 						}
 					}
 				}
@@ -1289,10 +1290,10 @@ namespace Toy2
 				segEnd[1] = rayQuery->endpoint.y - 32 * triangle->e2y - 32 * triangle->v0y;
 				segEnd[2] = rayQuery->endpoint.z - 32 * triangle->e2z - 32 * triangle->v0z;
 
-				if (SweepVertex(segStart, segEnd, rayQuery, a3 + 64, faceAdjacency))
+				if (SweepVertex(segStart, segEnd, rayQuery, radius + 64, faceAdjacency))
 				{
 					rayQuery->hitFace = triangle;
-					rayQuery->hitFlags = a4 | 0x2000;
+					rayQuery->hitFlags = meshIdx | 0x2000;
 					hit = 1;
 				}
 
@@ -1303,11 +1304,11 @@ namespace Toy2
 				segEnd[1] = rayQuery->endpoint.y - 32 * triangle->e1y - 32 * triangle->v0y;
 				segEnd[2] = rayQuery->endpoint.z - 32 * triangle->e1z - 32 * triangle->v0z;
 
-				if (SweepVertex(segStart, segEnd, rayQuery, a3 + 64, faceAdjacency))
+				if (SweepVertex(segStart, segEnd, rayQuery, radius + 64, faceAdjacency))
 				{
 					rayQuery->hitFace = triangle;
 					hit = 1;
-					rayQuery->hitFlags = a4 | 0x2000;
+					rayQuery->hitFlags = meshIdx | 0x2000;
 				}
 
 				if (sweepEdges)
@@ -1319,10 +1320,10 @@ namespace Toy2
 					segEnd[1] = rayQuery->endpoint.y - 32 * triangle->v0y;
 					segEnd[2] = rayQuery->endpoint.z - 32 * triangle->v0z;
 
-					if (SweepVertex(segStart, segEnd, rayQuery, a3 + 64, faceAdjacency))
+					if (SweepVertex(segStart, segEnd, rayQuery, radius + 64, faceAdjacency))
 					{
 						rayQuery->hitFace = triangle;
-						rayQuery->hitFlags = a4 | 0x2000;
+						rayQuery->hitFlags = meshIdx | 0x2000;
 						hit = 1;
 					}
 
@@ -1333,18 +1334,18 @@ namespace Toy2
 					segEnd[1] = rayQuery->endpoint.y - 32 * triangle->v0y;
 					segEnd[2] = rayQuery->endpoint.z - 32 * triangle->v0z;
 
-					if (SweepEdge(segStart, segEnd, triangle->e1x, triangle->e1y, triangle->e1z, rayQuery, a3 + 32, faceAdjacency))
+					if (SweepEdge(segStart, segEnd, triangle->e1x, triangle->e1y, triangle->e1z, rayQuery, radius + 32, faceAdjacency))
 					{
 						rayQuery->hitFace = triangle;
 						hit = 1;
-						rayQuery->hitFlags = a4 | 0x2000;
+						rayQuery->hitFlags = meshIdx | 0x2000;
 					}
 
-					if (SweepEdge(segStart, segEnd, triangle->e2x, triangle->e2y, triangle->e2z, rayQuery, a3 + 32, faceAdjacency))
+					if (SweepEdge(segStart, segEnd, triangle->e2x, triangle->e2y, triangle->e2z, rayQuery, radius + 32, faceAdjacency))
 					{
 						rayQuery->hitFace = triangle;
 						hit = 1;
-						rayQuery->hitFlags = a4 | 0x2000;
+						rayQuery->hitFlags = meshIdx | 0x2000;
 					}
 				}
 
@@ -1362,15 +1363,15 @@ namespace Toy2
 						triangle->e2y - triangle->e1y,
 						triangle->e2z - triangle->e1z,
 						rayQuery,
-						a3 + 32,
+						radius + 32,
 						faceAdjacency))
 				{
 					rayQuery->hitFace = triangle;
 					hit = 1;
-					rayQuery->hitFlags = a4 | 0x2000;
+					rayQuery->hitFlags = meshIdx | 0x2000;
 				}
 
-				if (triangle->unk28 != 0x7FFF && useSecond)
+				if (triangle->n2y != 0x7FFF && useSecond)
 				{
 					segStart[0] = rayQuery->origin.x - 32 * (triangle->e3x + triangle->v0x);
 					segStart[1] = rayQuery->origin.y - 32 * (triangle->e3y + triangle->v0y);
@@ -1386,12 +1387,12 @@ namespace Toy2
 							triangle->e2y - triangle->e3y,
 							triangle->e2z - triangle->e3z,
 							rayQuery,
-							a3 + 32,
+							radius + 32,
 							faceAdjacency))
 					{
 						rayQuery->hitFace = triangle;
 						hit = 1;
-						rayQuery->hitFlags = a4 | 0x2000;
+						rayQuery->hitFlags = meshIdx | 0x2000;
 					}
 
 					if (SweepEdge(
@@ -1401,11 +1402,11 @@ namespace Toy2
 							triangle->e1y - triangle->e3y,
 							triangle->e1z - triangle->e3z,
 							rayQuery,
-							a3 + 32,
+							radius + 32,
 							faceAdjacency))
 					{
 						rayQuery->hitFace = triangle;
-						rayQuery->hitFlags = a4 | 0x2000;
+						rayQuery->hitFlags = meshIdx | 0x2000;
 						return 1;
 					}
 				}
@@ -1416,14 +1417,14 @@ namespace Toy2
 
 		// FUNCTION: TOY2 0x00482A00
 		int32_t ResolveSubstep(
-			Toy2::Collision::ResolvedVelocity* a1,
-			Transform* a2,
+			Toy2::Collision::ResolvedVelocity* resolvedVelocity,
+			Transform* transform,
 			Vector3I* a3,
-			Toy2::Collision::BuzzCollisionState* a4,
-			uint16_t* a5,
-			int32_t* a6,
-			int32_t a7,
-			int32_t a8)
+			Toy2::Collision::BuzzCollisionState* collisionState,
+			uint16_t* meshList,
+			int32_t* triangleList,
+			int32_t triangleCount,
+			int32_t advancePlatforms)
 		{
 			RaycastQuery rayQuery;
 			Vector3I velocity;
@@ -1462,26 +1463,26 @@ namespace Toy2
 			int32_t dot;
 			int32_t rotatedZ;
 			int32_t platformVelY;
-			int32_t* triangles = a6;
-			uint16_t* meshes = a5;
+			int32_t* triangles = triangleList;
+			uint16_t* meshes = meshList;
 
-			velocity.x = a1->vel.x + a1->platformVel.x;
+			velocity.x = resolvedVelocity->vel.x + resolvedVelocity->platformVel.x;
 			rayQuery.hitFlags = -1;
-			velocity.y = a1->vel.y + a1->platformVel.y;
+			velocity.y = resolvedVelocity->vel.y + resolvedVelocity->platformVel.y;
 			rayQuery.bestDist = 0x7FFFFFFF;
-			velocity.z = a1->vel.z + a1->platformVel.z;
+			velocity.z = resolvedVelocity->vel.z + resolvedVelocity->platformVel.z;
 
 			// the triangles in the collision grid are swept in the space of their mesh, a platform moves and rotates
-			for (count = a7; count > 0; count--, triangles++, meshes++)
+			for (count = triangleCount; count > 0; count--, triangles++, meshes++)
 			{
 				triangle = *triangles;
 				meshIdx = (int16_t)*meshes;
 
 				if ((int16_t)*meshes != prevMesh)
 				{
-					x = a2->pos.x;
-					y = a2->pos.y;
-					z = a2->pos.z;
+					x = transform->pos.x;
+					y = transform->pos.y;
+					z = transform->pos.z;
 					prevMesh = (int16_t)meshIdx;
 					mesh = &g_collisionMeshInstances[meshIdx];
 
@@ -1511,7 +1512,7 @@ namespace Toy2
 
 							Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
 
-							if (a8)
+							if (advancePlatforms)
 							{
 								localZ = z - platform->prevLinVel.z - mesh->origin.z + velocity.z;
 								localY = velocity.y + y - platform->prevLinVel.y - mesh->origin.y;
@@ -1534,7 +1535,7 @@ namespace Toy2
 							rayQuery.origin.y = y - mesh->origin.y;
 							rayQuery.origin.z = z - mesh->origin.z;
 
-							if (a8)
+							if (advancePlatforms)
 							{
 								rayQuery.endpoint.x = velocity.x + x - platform->prevLinVel.x - mesh->origin.x;
 								rayQuery.endpoint.y = velocity.y + y - platform->prevLinVel.y - mesh->origin.y;
@@ -1580,11 +1581,11 @@ namespace Toy2
 						+ 256;
 				}
 
-				if (SweepTriangle(triangle, &rayQuery, a4->floorOffset, meshIdx))
+				if (SweepTriangle(triangle, &rayQuery, collisionState->floorOffset, meshIdx))
 					hitAny = 1;
 			}
 
-			if (SweepWallSegments(&rayQuery, &a2->pos.x, (uint32_t*)&velocity, a4->floorOffset) == 1)
+			if (SweepWallSegments(&rayQuery, &transform->pos.x, (uint32_t*)&velocity, collisionState->floorOffset) == 1)
 			{
 				hitFlags = -1;
 				rayQuery.hitFlags = -1;
@@ -1610,17 +1611,17 @@ namespace Toy2
 				scaledT1 = hitT1 >> 3;
 				g_unk72959C = (rayQuery.hitT0 - 32) >> 3;
 				g_unk729170 = scaledT1;
-				posX = a2->pos.x;
+				posX = transform->pos.x;
 				rayQuery.hitT0 = (rayQuery.hitT0 - 32) >> 3;
 				hitT0 = rayQuery.hitT0;
 				rayQuery.hitT1 = scaledT1;
 				posY = velocity.y * hitT0;
-				a2->pos.x = velocity.x * rayQuery.hitT0 / (rayQuery.hitT0 - scaledT1) + posX;
-				posZ = posY / (hitT0 - scaledT1) + a2->pos.y;
-				a2->pos.y = posZ;
-				a2->pos.z += velocity.z * hitT0 / (hitT0 - scaledT1);
+				transform->pos.x = velocity.x * rayQuery.hitT0 / (rayQuery.hitT0 - scaledT1) + posX;
+				posZ = posY / (hitT0 - scaledT1) + transform->pos.y;
+				transform->pos.y = posZ;
+				transform->pos.z += velocity.z * hitT0 / (hitT0 - scaledT1);
 
-				if (a8)
+				if (advancePlatforms)
 				{
 					Platform::AdvancePartialMotion(hitT0, scaledT1, 0);
 					hitT0 = rayQuery.hitT0;
@@ -1628,7 +1629,7 @@ namespace Toy2
 
 				if (rayQuery.hitFlags != -1 && g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].typeFlags == 8
 					&& (platformIdx = g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].platformIdx,
-						a4->platformIdx = platformIdx,
+						collisionState->platformIdx = platformIdx,
 						(Platform::g_platformDescriptors[platformIdx].flags & 8) != 0))
 				{
 					// the normal of a rotated platform
@@ -1658,20 +1659,20 @@ namespace Toy2
 				}
 
 				denominator = hitT0 - rayQuery.hitT1;
-				velX = a1->vel.x - hitT0 * a1->vel.x / denominator;
-				a1->vel.x = velX;
-				velY = a1->vel.y - hitT0 * a1->vel.y / denominator;
-				a1->vel.y = velY;
-				velZ = a1->vel.z - hitT0 * a1->vel.z / denominator;
-				a1->vel.z = velZ;
+				velX = resolvedVelocity->vel.x - hitT0 * resolvedVelocity->vel.x / denominator;
+				resolvedVelocity->vel.x = velX;
+				velY = resolvedVelocity->vel.y - hitT0 * resolvedVelocity->vel.y / denominator;
+				resolvedVelocity->vel.y = velY;
+				velZ = resolvedVelocity->vel.z - hitT0 * resolvedVelocity->vel.z / denominator;
+				resolvedVelocity->vel.z = velZ;
 
 				if (rayQuery.hitFlags >= 0)
 				{
 					if (g_collisionMeshInstances[(int16_t)rayQuery.hitFlags & 0x7FF].typeFlags != 8)
 					{
-						a1->platformVel.x -= hitT0 * a1->platformVel.x / denominator;
-						a1->platformVel.y -= hitT0 * a1->platformVel.y / denominator;
-						a1->platformVel.z -= hitT0 * a1->platformVel.z / denominator;
+						resolvedVelocity->platformVel.x -= hitT0 * resolvedVelocity->platformVel.x / denominator;
+						resolvedVelocity->platformVel.y -= hitT0 * resolvedVelocity->platformVel.y / denominator;
+						resolvedVelocity->platformVel.z -= hitT0 * resolvedVelocity->platformVel.z / denominator;
 					}
 
 					normalZ = rayQuery.hitNormal.z;
@@ -1683,18 +1684,18 @@ namespace Toy2
 					// a floor
 					dot = (normalZ * velZ + normalY * velY + rayQuery.hitNormal.x * velX) / -2048;
 
-					a1->vel.x = velX + dot * rayQuery.hitNormal.x / 0x20000;
-					a1->vel.y = velY + dot * normalY / 0x20000;
-					a1->vel.z = velZ + dot * normalZ / 0x20000;
+					resolvedVelocity->vel.x = velX + dot * rayQuery.hitNormal.x / 0x20000;
+					resolvedVelocity->vel.y = velY + dot * normalY / 0x20000;
+					resolvedVelocity->vel.z = velZ + dot * normalZ / 0x20000;
 
 					if (rayQuery.hitFlags >= 0 && g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].typeFlags == 8)
 					{
 						platformIdx = g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].platformIdx;
 						platform = &Platform::g_platformDescriptors[platformIdx];
 
-						a1->platformVel.x = (rayQuery.hitNormal.x >> 8) + platform->prevLinVel.x;
-						a1->platformVel.y = (normalY >> 8) + platform->prevLinVel.y;
-						a1->platformVel.z = (rayQuery.hitNormal.z >> 8) + platform->prevLinVel.z;
+						resolvedVelocity->platformVel.x = (rayQuery.hitNormal.x >> 8) + platform->prevLinVel.x;
+						resolvedVelocity->platformVel.y = (normalY >> 8) + platform->prevLinVel.y;
+						resolvedVelocity->platformVel.z = (rayQuery.hitNormal.z >> 8) + platform->prevLinVel.z;
 
 						if ((platform->flags & 8) != 0)
 						{
@@ -1712,29 +1713,29 @@ namespace Toy2
 
 							mesh = &g_collisionMeshInstances[platform->meshInstanceId];
 
-							localZ = a2->pos.z - mesh->origin.z;
-							localY = a2->pos.y - mesh->origin.y;
-							localX = a2->pos.x - mesh->origin.x;
+							localZ = transform->pos.z - mesh->origin.z;
+							localY = transform->pos.y - mesh->origin.y;
+							localX = transform->pos.x - mesh->origin.x;
 
 							posX = localZ * rotation->m20 + localY * rotation->m10 + localX * rotation->m00;
 							velocity.x = posX / 4096;
 							velocity.y = (localZ * rotation->m21 + localY * rotation->m11 + localX * rotation->m01) / 4096;
 							posZ = localZ * rotation->m22 + localY * rotation->m12 + localX * rotation->m02;
 
-							platformVelY = a1->platformVel.y;
+							platformVelY = resolvedVelocity->platformVel.y;
 
-							a1->platformVel.x += (uint16_t)mesh->origin.x
+							resolvedVelocity->platformVel.x += (uint16_t)mesh->origin.x
 								+ (velocity.x * nextRotation->m00 + velocity.y * nextRotation->m01 + posZ / 4096 * nextRotation->m02) / 4096
-								- (uint16_t)a2->pos.x;
-							a1->platformVel.y += (uint16_t)g_collisionMeshInstances[platform->meshInstanceId].origin.y
+								- (uint16_t)transform->pos.x;
+							resolvedVelocity->platformVel.y += (uint16_t)g_collisionMeshInstances[platform->meshInstanceId].origin.y
 								+ (velocity.x * nextRotation->m10 + velocity.y * nextRotation->m11 + posZ / 4096 * nextRotation->m12) / 4096
-								- (uint16_t)a2->pos.y;
-							a1->platformVel.z += (uint16_t)g_collisionMeshInstances[platform->meshInstanceId].origin.z
+								- (uint16_t)transform->pos.y;
+							resolvedVelocity->platformVel.z += (uint16_t)g_collisionMeshInstances[platform->meshInstanceId].origin.z
 								+ (velocity.x * nextRotation->m20 + velocity.y * nextRotation->m21 + posZ / 4096 * nextRotation->m22) / 4096
-								- (uint16_t)a2->pos.z;
+								- (uint16_t)transform->pos.z;
 
-							if (platformVelY > a1->platformVel.y)
-								a1->platformVel.y = (a1->platformVel.y - platformVelY) / 8 + a1->platformVel.y + 32;
+							if (platformVelY > resolvedVelocity->platformVel.y)
+								resolvedVelocity->platformVel.y = (resolvedVelocity->platformVel.y - platformVelY) / 8 + resolvedVelocity->platformVel.y + 32;
 
 							normalY = rayQuery.hitNormal.y;
 						}
@@ -1744,11 +1745,13 @@ namespace Toy2
 					}
 					else
 					{
-						dot = (normalY * a1->platformVel.y + rayQuery.hitNormal.x * a1->platformVel.x + normalZ * a1->platformVel.z) / -2048;
+						dot = (normalY * resolvedVelocity->platformVel.y + rayQuery.hitNormal.x * resolvedVelocity->platformVel.x
+							   + normalZ * resolvedVelocity->platformVel.z)
+							/ -2048;
 
-						a1->platformVel.x += dot * rayQuery.hitNormal.x / 0x20000;
-						a1->platformVel.y += dot * normalY / 0x20000;
-						a1->platformVel.z += dot * normalZ / 0x20000;
+						resolvedVelocity->platformVel.x += dot * rayQuery.hitNormal.x / 0x20000;
+						resolvedVelocity->platformVel.y += dot * normalY / 0x20000;
+						resolvedVelocity->platformVel.z += dot * normalZ / 0x20000;
 					}
 
 					dot = (a3->y * normalY + a3->x * rayQuery.hitNormal.x + a3->z * rayQuery.hitNormal.z) / -2048;
@@ -1768,9 +1771,9 @@ namespace Toy2
 						a3->z >>= 1;
 						a3->x = posX;
 						posY = (normalX >> 6);
-						a1->vel.x += posY;
+						resolvedVelocity->vel.x += posY;
 						posZ = (normalZ >> 6);
-						a1->vel.z += posZ;
+						resolvedVelocity->vel.z += posZ;
 						a3->x += posY;
 						a3->z += posZ;
 					}
@@ -1781,8 +1784,8 @@ namespace Toy2
 					{
 						a3->z >>= 1;
 						a3->x = posX >> 1;
-						a1->vel.x += normalX >> 7;
-						a1->vel.z += normalZ >> 7;
+						resolvedVelocity->vel.x += normalX >> 7;
+						resolvedVelocity->vel.z += normalZ >> 7;
 						posY = a3->z;
 						a3->x += normalX >> 7;
 						a3->z = (normalZ >> 7) + posY;
@@ -1792,73 +1795,73 @@ namespace Toy2
 						a3->x = 15 * posX / 16;
 						a3->z = 15 * a3->z / 16;
 						posY = (3 * normalX) >> 9;
-						a1->vel.x += posY;
+						resolvedVelocity->vel.x += posY;
 						posZ = (3 * normalZ) >> 9;
-						a1->vel.z += posZ;
+						resolvedVelocity->vel.z += posZ;
 						a3->x += posY;
 						a3->z += posZ;
 					}
 
-					if (normalY <= 0 || a1->vel.y <= 0)
+					if (normalY <= 0 || resolvedVelocity->vel.y <= 0)
 					{
-						velZ = a1->vel.z;
-						velY = a1->vel.y;
-						velX = a1->vel.x;
+						velZ = resolvedVelocity->vel.z;
+						velY = resolvedVelocity->vel.y;
+						velX = resolvedVelocity->vel.x;
 
 						if (g_unk72D298)
-							dot = (normalX * a1->vel.x + normalY * velY + normalZ * velZ) / -1024;
+							dot = (normalX * resolvedVelocity->vel.x + normalY * velY + normalZ * velZ) / -1024;
 						else
-							dot = (normalX * a1->vel.x + normalY * velY + normalZ * velZ) / -2048;
+							dot = (normalX * resolvedVelocity->vel.x + normalY * velY + normalZ * velZ) / -2048;
 
-						a1->vel.x = velX + dot * normalX / 0x20000;
-						a1->vel.y += dot * normalY / 0x20000;
+						resolvedVelocity->vel.x = velX + dot * normalX / 0x20000;
+						resolvedVelocity->vel.y += dot * normalY / 0x20000;
 						normalY = rayQuery.hitNormal.y;
-						a1->vel.z += dot * normalZ / 0x20000;
+						resolvedVelocity->vel.z += dot * normalZ / 0x20000;
 					}
 
 					if (rayQuery.hitFlags >= 0 && g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].typeFlags == 8)
 					{
 						a3->y += normalY >> 6;
-						a1->vel.y += normalY >> 6;
+						resolvedVelocity->vel.y += normalY >> 6;
 						platform = &Platform::g_platformDescriptors[g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].platformIdx];
-						a1->platformVel.x = (rayQuery.hitNormal.x >> 8) + platform->prevLinVel.x;
-						a1->platformVel.z = (rayQuery.hitNormal.z >> 8) + platform->prevLinVel.z;
+						resolvedVelocity->platformVel.x = (rayQuery.hitNormal.x >> 8) + platform->prevLinVel.x;
+						resolvedVelocity->platformVel.z = (rayQuery.hitNormal.z >> 8) + platform->prevLinVel.z;
 
 						if ((platform->flags & 8) != 0)
 						{
 							posX = rayQuery.hitNormal.x >> 7;
-							a1->vel.x += rayQuery.hitNormal.x >> 7;
-							a1->platformVel.x += posX;
+							resolvedVelocity->vel.x += rayQuery.hitNormal.x >> 7;
+							resolvedVelocity->platformVel.x += posX;
 							posZ = rayQuery.hitNormal.z >> 7;
-							a1->vel.z += posZ;
-							a1->platformVel.z += posZ;
+							resolvedVelocity->vel.z += posZ;
+							resolvedVelocity->platformVel.z += posZ;
 						}
 
 						platform->flags |= 1;
 						platform->contactFace = rayQuery.hitFace;
 					}
-					else if (normalY <= 0 || a1->platformVel.y <= 0)
+					else if (normalY <= 0 || resolvedVelocity->platformVel.y <= 0)
 					{
-						platformVelY = a1->platformVel.y;
+						platformVelY = resolvedVelocity->platformVel.y;
 
 						if (g_unk72D298)
-							dot = (normalX * a1->platformVel.x + normalZ * a1->platformVel.z + normalY * platformVelY) / -1024;
+							dot = (normalX * resolvedVelocity->platformVel.x + normalZ * resolvedVelocity->platformVel.z + normalY * platformVelY) / -1024;
 						else
-							dot = (normalX * a1->platformVel.x + normalZ * a1->platformVel.z + normalY * platformVelY) / -2048;
+							dot = (normalX * resolvedVelocity->platformVel.x + normalZ * resolvedVelocity->platformVel.z + normalY * platformVelY) / -2048;
 
-						a1->platformVel.x += dot * normalX / 0x20000;
-						a1->platformVel.y += dot * normalY / 0x20000;
-						a1->platformVel.z += dot * normalZ / 0x20000;
+						resolvedVelocity->platformVel.x += dot * normalX / 0x20000;
+						resolvedVelocity->platformVel.y += dot * normalY / 0x20000;
+						resolvedVelocity->platformVel.z += dot * normalZ / 0x20000;
 					}
 
-					a4->surfaceNormal.x = rayQuery.hitNormal.x;
-					a4->surfaceNormal.y = rayQuery.hitNormal.y;
-					a4->surfaceNormal.z = rayQuery.hitNormal.z;
+					collisionState->surfaceNormal.x = rayQuery.hitNormal.x;
+					collisionState->surfaceNormal.y = rayQuery.hitNormal.y;
+					collisionState->surfaceNormal.z = rayQuery.hitNormal.z;
 
 					if (rayQuery.hitFlags >= 0 && g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].typeFlags == 8)
-						a4->wasGroundedLastFrame = 2;
+						collisionState->wasGroundedLastFrame = 2;
 					else
-						a4->wasGroundedLastFrame = 1;
+						collisionState->wasGroundedLastFrame = 1;
 
 					if (normalY <= 0 || a3->y <= 0)
 					{
@@ -1877,9 +1880,9 @@ namespace Toy2
 					}
 
 					posX = normalX / 96;
-					a1->vel.x += posX;
-					a1->vel.y += normalY / 96;
-					a1->vel.z += normalZ / 96;
+					resolvedVelocity->vel.x += posX;
+					resolvedVelocity->vel.y += normalY / 96;
+					resolvedVelocity->vel.z += normalZ / 96;
 					posZ = a3->z;
 					a3->x += posX;
 					a3->z = normalZ / 96 + posZ;
@@ -1888,32 +1891,33 @@ namespace Toy2
 
 				hitFlags = rayQuery.hitFlags;
 
-				if (rayQuery.hitFlags != -1 && (uint8_t)g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].unk != 0xFF)
-					a4->collisionQuality = (a4->collisionQuality & 0xFF00) | (uint8_t)g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].unk;
+				if (rayQuery.hitFlags != -1 && (uint8_t)g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].flags != 0xFF)
+					collisionState->collisionQuality =
+						(collisionState->collisionQuality & 0xFF00) | (uint8_t)g_collisionMeshInstances[rayQuery.hitFlags & 0x7FF].flags;
 
 				if (normalY >= -8192)
 					return 2;
 
-				a4->contactSurfaceData = (int32_t)rayQuery.hitFace;
-				a4->contactSurfaceIndex = hitFlags;
-				a4->unkVec = rayQuery.hitNormal;
-				a4->unkWord12 = rayQuery.pad;
+				collisionState->contactSurfaceData = (int32_t)rayQuery.hitFace;
+				collisionState->contactSurfaceIndex = hitFlags;
+				collisionState->unkVec = rayQuery.hitNormal;
+				collisionState->unkWord12 = rayQuery.pad;
 
 				return 1;
 			}
 
-			if (a8)
+			if (advancePlatforms)
 				Platform::AdvancePartialMotion(100, 0, 0);
 
-			a2->pos.x = velocity.x + a2->pos.x;
-			a2->pos.y += velocity.y;
-			a2->pos.z = velocity.z + a2->pos.z;
-			a1->vel.x = 0;
-			a1->vel.y = 0;
-			a1->vel.z = 0;
-			a1->platformVel.x = 0;
-			a1->platformVel.y = 0;
-			a1->platformVel.z = 0;
+			transform->pos.x = velocity.x + transform->pos.x;
+			transform->pos.y += velocity.y;
+			transform->pos.z = velocity.z + transform->pos.z;
+			resolvedVelocity->vel.x = 0;
+			resolvedVelocity->vel.y = 0;
+			resolvedVelocity->vel.z = 0;
+			resolvedVelocity->platformVel.x = 0;
+			resolvedVelocity->platformVel.y = 0;
+			resolvedVelocity->platformVel.z = 0;
 
 			return 0;
 		}
@@ -1927,7 +1931,7 @@ namespace Toy2
 		{
 			int16_t* surfaceData = (int16_t*)collisionState->contactSurfaceData;
 			int32_t meshIdx = collisionState->contactSurfaceIndex & 0x7FF;
-			int16_t unk = g_collisionMeshInstances[meshIdx].unk;
+			int16_t unk = g_collisionMeshInstances[meshIdx].flags;
 			Matrix3x3I16* rotation = (Matrix3x3I16*)&g_mathScratch[948];
 			Vector3I16 angles;
 			ResolvedVelocity substepVelocity;

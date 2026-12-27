@@ -595,7 +595,7 @@ namespace Nu3D
 
 			UnprojectPointsFromCamera(points, points, 4);
 
-			if (Viewport::g_fustrumInfo.unkInt6)
+			if (Viewport::g_fustrumInfo.drawPortalOutlines)
 			{
 				VectorState vecState;
 				vecState.vectorBuffer = points;
@@ -615,7 +615,7 @@ namespace Nu3D
 			Viewport::g_viewClipRect.left = minY;
 			Viewport::g_viewClipRect.bottom = maxX;
 
-			if (Viewport::g_fustrumInfo.unkInt7)
+			if (Viewport::g_fustrumInfo.clipViewport)
 			{
 				Viewport::SetClipRect(minX, minY, maxX, maxY);
 				RebuildTransformPipeline();

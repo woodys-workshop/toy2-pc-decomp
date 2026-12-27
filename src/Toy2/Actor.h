@@ -61,15 +61,15 @@ namespace Toy2
 		uint8_t groundAnimSpeed;
 		uint8_t airAnimSpeed;
 
-		int16_t unkVar29;
+		int16_t killTimer;
 		int16_t unkVar29_;
-		int32_t unkVar30;
-		int16_t unkShort1;
-		int16_t unkShort2;
+		int32_t animSequence;
+		int16_t scriptWaitTimer;
+		int16_t respawnDelay;
 		int16_t damageCooldownTimer;
 		int16_t actorPhase;
 		uint16_t* movementData;
-		int32_t unkVar34;
+		int32_t attachBone;
 		int16_t unkShort3;
 		int16_t unkShort4;
 		int16_t unkWord15;
@@ -188,8 +188,8 @@ namespace Toy2
 		extern CreatureActor* g_activeActors[65];
 		extern CreatureActor* g_activeActorArray[64];
 		extern uint16_t* g_movementData[44];
-		extern CreatureAnimationSequences g_unk4E0588;
-		extern int32_t g_unk50A54C;
+		extern CreatureAnimationSequences g_animSequences;
+		extern int32_t g_lastRemovedActor;
 		extern int32_t g_unk52FE34;
 
 		void GetCreatureList(uint8_t* creatureIdList);

@@ -33,8 +33,8 @@ namespace Nu3D
 			int32_t unkInt3; // 0x8
 			int32_t fustrumCount; // 0xC
 			int32_t unkInt5; // 0x10
-			int32_t unkInt6; // 0x14
-			int32_t unkInt7; // 0x18
+			int32_t drawPortalOutlines; // 0x14
+			int32_t clipViewport; // 0x18
 		};
 
 		struct FrustumData

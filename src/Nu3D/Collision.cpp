@@ -131,7 +131,7 @@ namespace Nu3D
 			int32_t y = transform->pos.y;
 			int32_t z = transform->pos.z;
 
-			Toy2::Collision::CollisionCacheEntry* cache = (Toy2::Collision::CollisionCacheEntry*)Toy2::Collision::g_unk72871C;
+			Toy2::Collision::CollisionCacheEntry* cache = (Toy2::Collision::CollisionCacheEntry*)Toy2::Collision::g_collisionCache;
 			Toy2::Collision::CollisionCacheEntry* entry;
 			Toy2::Collision::CollisionMeshInstance* mesh;
 			Toy2::Collision::CollisionTreeNode* node;
@@ -198,7 +198,7 @@ namespace Nu3D
 						mesh = &Toy2::Collision::g_collisionMeshInstances[meshIdx];
 
 						if (x + 4096 - mesh->boundsMin.x < mesh->boundsExt.x + 0x2000 && z + 4096 - mesh->boundsMin.z < mesh->boundsExt.z + 0x2000
-							&& mesh->typeFlags && (mesh->unk & 0x100) == 0)
+							&& mesh->typeFlags && (mesh->flags & 0x100) == 0)
 						{
 							valid = 1;
 							cellX = (x + 4096 - mesh->origin.x) / 32;
@@ -250,7 +250,7 @@ namespace Nu3D
 					mesh = &Toy2::Collision::g_collisionMeshInstances[meshList[i]];
 
 					if (x + 20480 - mesh->boundsMin.x < mesh->boundsExt.x + 40960 && z + 20480 - mesh->boundsMin.z < mesh->boundsExt.z + 40960
-						&& mesh->typeFlags && (mesh->unk & 0x100) == 0)
+						&& mesh->typeFlags && (mesh->flags & 0x100) == 0)
 					{
 						cellX = (x + 20480 - mesh->origin.x) / 32;
 						cellZ = (z + 20480 - mesh->origin.z) / 32;
@@ -310,7 +310,7 @@ namespace Nu3D
 						mesh = &Toy2::Collision::g_collisionMeshInstances[meshIdx];
 
 						if (x + 4096 - mesh->boundsMin.x < mesh->boundsExt.x + 0x2000 && z + 4096 - mesh->boundsMin.z < mesh->boundsExt.z + 0x2000
-							&& mesh->typeFlags && (mesh->unk & 0x100) == 0)
+							&& mesh->typeFlags && (mesh->flags & 0x100) == 0)
 						{
 							valid = 1;
 							cellX = (x + 4096 - mesh->origin.x) / 32;
@@ -844,12 +844,12 @@ namespace Nu3D
 
 			normal.y = 0;
 
-			if (! Toy2::Collision::g_unk72D2AC)
+			if (! Toy2::Collision::g_wallSegmentPointCount)
 				return 0;
 
-			if (Toy2::Collision::g_unk72D2AC > 0)
+			if (Toy2::Collision::g_wallSegmentPointCount > 0)
 			{
-				segment = Toy2::Collision::g_unk728DA0;
+				segment = Toy2::Collision::g_wallSegmentPoints;
 
 				do
 				{
@@ -977,7 +977,7 @@ namespace Nu3D
 
 					segment += 6;
 					count += 2;
-				} while (count < Toy2::Collision::g_unk72D2AC);
+				} while (count < Toy2::Collision::g_wallSegmentPointCount);
 			}
 
 			return hit;
@@ -1007,12 +1007,12 @@ namespace Nu3D
 
 			normal.y = 0;
 
-			if (! Toy2::Collision::g_unk72D2AC)
+			if (! Toy2::Collision::g_wallSegmentPointCount)
 				return 0;
 
-			if (Toy2::Collision::g_unk72D2AC > 0)
+			if (Toy2::Collision::g_wallSegmentPointCount > 0)
 			{
-				segment = Toy2::Collision::g_unk728DA0;
+				segment = Toy2::Collision::g_wallSegmentPoints;
 
 				do
 				{
@@ -1063,7 +1063,7 @@ namespace Nu3D
 
 					segment += 6;
 					count += 2;
-				} while (count < Toy2::Collision::g_unk72D2AC);
+				} while (count < Toy2::Collision::g_wallSegmentPointCount);
 			}
 
 			return hit;
@@ -1161,15 +1161,15 @@ namespace Nu3D
 					cellX = endX >> 5;
 
 					distance =
-						((triangle->unk24 * ((endZ >> 5) - triangle->v0z) + triangle->unk22 * ((endY >> 5) - triangle->v0y)
-						  + triangle->unk20 * ((endX >> 5) - triangle->v0x))
+						((triangle->n1z * ((endZ >> 5) - triangle->v0z) + triangle->n1y * ((endY >> 5) - triangle->v0y)
+						  + triangle->n1x * ((endX >> 5) - triangle->v0x))
 						 >> 14)
 						- scaledRadius;
 
 					if (distance >= 0
 						|| (endDistance =
-								((triangle->unk24 * ((startZ >> 5) - triangle->v0z) + triangle->unk22 * ((startY >> 5) - triangle->v0y)
-								  + triangle->unk20 * ((startX >> 5) - triangle->v0x))
+								((triangle->n1z * ((startZ >> 5) - triangle->v0z) + triangle->n1y * ((startY >> 5) - triangle->v0y)
+								  + triangle->n1x * ((startX >> 5) - triangle->v0x))
 								 >> 14)
 								- scaledRadius,
 							endDistance < 0))
@@ -1179,28 +1179,28 @@ namespace Nu3D
 					else
 					{
 						distanceDiff = endDistance - distance;
-						hitX = startX + endDistance * (endX - startX) / (endDistance - distance) - ((radius * triangle->unk20) >> 14);
-						hitY = startY + endDistance * (endY - startY) / (endDistance - distance) - ((radius * triangle->unk22) >> 14);
+						hitX = startX + endDistance * (endX - startX) / (endDistance - distance) - ((radius * triangle->n1x) >> 14);
+						hitY = startY + endDistance * (endY - startY) / (endDistance - distance) - ((radius * triangle->n1y) >> 14);
 
 						if (Math::PointIntersectsTriangle(
 								(hitX >> 5) - triangle->v0x,
 								(hitY >> 5) - triangle->v0y,
-								((startZ + endDistance * (endZ - startZ) / (endDistance - distance) - ((radius * triangle->unk24) >> 14)) >> 5) - triangle->v0z,
+								((startZ + endDistance * (endZ - startZ) / (endDistance - distance) - ((radius * triangle->n1z) >> 14)) >> 5) - triangle->v0z,
 								triangle->e1x,
 								triangle->e1y,
 								triangle->e1z,
 								triangle->e2x,
 								triangle->e2y,
 								triangle->e2z,
-								(Vector3I16*)&triangle->unk20,
+								(Vector3I16*)&triangle->n1x,
 								radius)
 							&& (endDistance << 14) / distanceDiff < bestDist)
 						{
 							hitT0 = endDistance;
 							hitT1 = distance;
 							bestDist = (endDistance << 14) / distanceDiff;
-							memcpy(&normalData[0], &triangle->unk20, 4);
-							memcpy(&normalData[1], &triangle->unk24, 4);
+							memcpy(&normalData[0], &triangle->n1x, 4);
+							memcpy(&normalData[1], &triangle->n1z, 4);
 							++hitCount;
 						}
 
@@ -1208,33 +1208,33 @@ namespace Nu3D
 						cellX = endX >> 5;
 					}
 
-					if (triangle->unk28 != 0x7FFF)
+					if (triangle->n2y != 0x7FFF)
 					{
 						distance =
-							((triangle->unk2A * ((endZ >> 5) - triangle->e1z - triangle->v0z) + triangle->unk28 * (cellY - triangle->e1y - triangle->v0y)
-							  + triangle->unk26 * (cellX - triangle->e1x - triangle->v0x))
+							((triangle->n2z * ((endZ >> 5) - triangle->e1z - triangle->v0z) + triangle->n2y * (cellY - triangle->e1y - triangle->v0y)
+							  + triangle->n2x * (cellX - triangle->e1x - triangle->v0x))
 							 >> 14)
 							- scaledRadius;
 
 						if (distance < 0)
 						{
 							endDistance =
-								((triangle->unk2A * ((startZ >> 5) - triangle->e1z - triangle->v0z)
-								  + triangle->unk28 * ((startY >> 5) - triangle->e1y - triangle->v0y)
-								  + triangle->unk26 * ((startX >> 5) - triangle->e1x - triangle->v0x))
+								((triangle->n2z * ((startZ >> 5) - triangle->e1z - triangle->v0z)
+								  + triangle->n2y * ((startY >> 5) - triangle->e1y - triangle->v0y)
+								  + triangle->n2x * ((startX >> 5) - triangle->e1x - triangle->v0x))
 								 >> 14)
 								- scaledRadius;
 
 							if (endDistance >= 0)
 							{
 								distanceDiff = endDistance - distance;
-								hitX = startX + endDistance * (endX - startX) / (endDistance - distance) - ((radius * triangle->unk26) >> 14);
-								hitY = startY + endDistance * (endY - startY) / (endDistance - distance) - ((radius * triangle->unk28) >> 14);
+								hitX = startX + endDistance * (endX - startX) / (endDistance - distance) - ((radius * triangle->n2x) >> 14);
+								hitY = startY + endDistance * (endY - startY) / (endDistance - distance) - ((radius * triangle->n2y) >> 14);
 
 								if (Math::PointIntersectsTriangle(
 										(hitX >> 5) - triangle->e1x - triangle->v0x,
 										(hitY >> 5) - triangle->e1y - triangle->v0y,
-										((startZ + endDistance * (endZ - startZ) / (endDistance - distance) - ((radius * triangle->unk2A) >> 14)) >> 5)
+										((startZ + endDistance * (endZ - startZ) / (endDistance - distance) - ((radius * triangle->n2z) >> 14)) >> 5)
 											- triangle->e1z - triangle->v0z,
 										triangle->e3x - triangle->e1x,
 										triangle->e3y - triangle->e1y,
@@ -1242,7 +1242,7 @@ namespace Nu3D
 										triangle->e2x - triangle->e1x,
 										triangle->e2y - triangle->e1y,
 										triangle->e2z - triangle->e1z,
-										(Vector3I16*)&triangle->unk26,
+										(Vector3I16*)&triangle->n2x,
 										radius))
 								{
 									if ((endDistance << 14) / distanceDiff < bestDist)
@@ -1250,8 +1250,8 @@ namespace Nu3D
 										hitT0 = endDistance;
 										bestDist = (endDistance << 14) / distanceDiff;
 										hitT1 = distance;
-										memcpy(&normalData[0], &triangle->unk26, 4);
-										memcpy(&normalData[1], &triangle->unk2A, 4);
+										memcpy(&normalData[0], &triangle->n2x, 4);
+										memcpy(&normalData[1], &triangle->n2z, 4);
 										++hitCount;
 									}
 								}
@@ -1371,12 +1371,12 @@ namespace Nu3D
 					isFlipped = 0;
 
 					endDistance =
-						((triangle->unk24 * ((endZ >> 5) - triangle->v0z - triangle->e1z) + triangle->unk22 * ((endY >> 5) - triangle->v0y - triangle->e1y)
-						  + triangle->unk20 * ((endX >> 5) - triangle->v0x - triangle->e1x))
+						((triangle->n1z * ((endZ >> 5) - triangle->v0z - triangle->e1z) + triangle->n1y * ((endY >> 5) - triangle->v0y - triangle->e1y)
+						  + triangle->n1x * ((endX >> 5) - triangle->v0x - triangle->e1x))
 						 >> 14);
 					startDistance =
-						((triangle->unk24 * ((startZ >> 5) - triangle->v0z - triangle->e1z) + triangle->unk22 * ((startY >> 5) - triangle->v0y - triangle->e1y)
-						  + triangle->unk20 * ((startX >> 5) - triangle->v0x - triangle->e1x))
+						((triangle->n1z * ((startZ >> 5) - triangle->v0z - triangle->e1z) + triangle->n1y * ((startY >> 5) - triangle->v0y - triangle->e1y)
+						  + triangle->n1x * ((startX >> 5) - triangle->v0x - triangle->e1x))
 						 >> 14);
 
 					// NOTE: the names are swapped, the first of them is the distance of the end of the ray
@@ -1403,34 +1403,34 @@ namespace Nu3D
 								triangle->e2x,
 								triangle->e2y,
 								triangle->e2z,
-								(Vector3I16*)&triangle->unk20))
+								(Vector3I16*)&triangle->n1x))
 						{
 							if ((startDistance << 14) / distanceDiff < bestDist)
 							{
 								hitT0 = startDistance;
 								hitT1 = endDistance;
 								bestDist = (startDistance << 14) / distanceDiff;
-								memcpy(&normalData[0], &triangle->unk20, 4);
-								memcpy(&normalData[1], &triangle->unk24, 4);
+								memcpy(&normalData[0], &triangle->n1x, 4);
+								memcpy(&normalData[1], &triangle->n1z, 4);
 								flipped = isFlipped;
 								++hitCount;
 							}
 						}
 					}
 
-					if (triangle->unk28 != 0x7FFF)
+					if (triangle->n2y != 0x7FFF)
 					{
 						isFlipped = 0;
 
 						endDistance =
-							(triangle->unk2A * (endZ - 32 * triangle->v0z - 32 * triangle->e3z)
-							 + triangle->unk28 * (endY - 32 * triangle->v0y - 32 * triangle->e3y)
-							 + triangle->unk26 * (endX - 32 * triangle->v0x - 32 * triangle->e3x))
+							(triangle->n2z * (endZ - 32 * triangle->v0z - 32 * triangle->e3z)
+							 + triangle->n2y * (endY - 32 * triangle->v0y - 32 * triangle->e3y)
+							 + triangle->n2x * (endX - 32 * triangle->v0x - 32 * triangle->e3x))
 							>> 14;
 						startDistance =
-							(triangle->unk2A * (startZ - 32 * triangle->v0z - 32 * triangle->e3z)
-							 + triangle->unk28 * (startY - 32 * triangle->v0y - 32 * triangle->e3y)
-							 + triangle->unk26 * (startX - 32 * triangle->e3x - 32 * triangle->v0x))
+							(triangle->n2z * (startZ - 32 * triangle->v0z - 32 * triangle->e3z)
+							 + triangle->n2y * (startY - 32 * triangle->v0y - 32 * triangle->e3y)
+							 + triangle->n2x * (startX - 32 * triangle->e3x - 32 * triangle->v0x))
 							>> 14;
 
 						if (startDistance < endDistance)
@@ -1456,15 +1456,15 @@ namespace Nu3D
 									triangle->e1x - triangle->e3x,
 									triangle->e1y - triangle->e3y,
 									triangle->e1z - triangle->e3z,
-									(Vector3I16*)&triangle->unk26))
+									(Vector3I16*)&triangle->n2x))
 							{
 								if ((startDistance << 14) / distanceDiff < bestDist)
 								{
 									bestDist = (startDistance << 14) / distanceDiff;
 									hitT0 = startDistance;
 									hitT1 = endDistance;
-									memcpy(&normalData[0], &triangle->unk26, 4);
-									memcpy(&normalData[1], &triangle->unk2A, 4);
+									memcpy(&normalData[0], &triangle->n2x, 4);
+									memcpy(&normalData[1], &triangle->n2z, 4);
 									flipped = isFlipped;
 									++hitCount;
 								}
@@ -1497,7 +1497,7 @@ namespace Nu3D
 		// FUNCTION: TOY2 0x0048C860
 		int32_t SweepAndSlide(Transform* startPos, Transform* displacement, int32_t collisionMask, int32_t useTopSector, int32_t radius)
 		{
-			Toy2::Collision::CollisionCacheEntry* cameraEntry = (Toy2::Collision::CollisionCacheEntry*)Toy2::Collision::g_unk72871C + 8;
+			Toy2::Collision::CollisionCacheEntry* cameraEntry = (Toy2::Collision::CollisionCacheEntry*)Toy2::Collision::g_collisionCache + 8;
 			Toy2::Collision::CollisionMeshInstance* mesh;
 			Toy2::Collision::CollisionTreeNode* node;
 			Toy2::Collision::CollisionTriangle* triangle;
@@ -1563,7 +1563,7 @@ namespace Nu3D
 			uint16_t* platformMeshes;
 			int32_t hit;
 
-			Toy2::Collision::g_unk72D2AC = 0;
+			Toy2::Collision::g_wallSegmentPointCount = 0;
 			Toy2::Collision::g_unk7291D8 = 0;
 
 			movement[0] = displacement->pos.x;
@@ -1642,7 +1642,7 @@ namespace Nu3D
 						if ((uint32_t)(minX - mesh->boundsMin.x) < (uint32_t)(extXWide + mesh->boundsExt.x)
 							&& (uint32_t)(minY - mesh->boundsMin.y) < (uint32_t)(extYWide + mesh->boundsExt.y)
 							&& (uint32_t)(minZ - mesh->boundsMin.z) < (uint32_t)(extZWide + mesh->boundsExt.z) && mesh->typeFlags
-							&& (mesh->unk & meshMask) == 0)
+							&& (mesh->flags & meshMask) == 0)
 						{
 							valid = 1;
 							cellX = (minX - mesh->origin.x) / 32;
@@ -1696,7 +1696,7 @@ namespace Nu3D
 					{
 						if (mesh->typeFlags)
 						{
-							if ((mesh->unk & meshMask) == 0)
+							if ((mesh->flags & meshMask) == 0)
 							{
 								cellY = (minY - mesh->origin.y) / 32;
 								node = (Toy2::Collision::CollisionTreeNode*)mesh->collisionTree;
@@ -1722,7 +1722,7 @@ namespace Nu3D
 													< (uint32_t)(cellExtZ + (triangle->extZByte << 6))
 												&& (uint32_t)(cellY - (triangle->minYByte << 6) - triangle->v0y)
 													< (uint32_t)(cellExtY + (triangle->extYByte << 6))
-												&& triangle->unk22 < collisionMask && Toy2::Collision::g_candidateTriangleCount < 240)
+												&& triangle->n1y < collisionMask && Toy2::Collision::g_candidateTriangleCount < 240)
 											{
 												Toy2::Collision::g_candidateTris[Toy2::Collision::g_candidateTriangleCount] = triangle;
 												Toy2::Collision::g_candidateTriangleCount++;
@@ -1799,7 +1799,7 @@ namespace Nu3D
 					{
 						if (mesh->typeFlags)
 						{
-							if ((mesh->unk & meshMask) == 0)
+							if ((mesh->flags & meshMask) == 0)
 							{
 								node = (Toy2::Collision::CollisionTreeNode*)mesh->collisionTree;
 								cellX = (platformX - originX) / 32;
@@ -1848,8 +1848,8 @@ namespace Nu3D
 			wallMinZ = (minZ - extZWide) / 32;
 			wallMaxX = minX / 32;
 			wallMaxZ = minZ / 32;
-			edgeCount = Toy2::Collision::g_unk72D2AC;
-			edgeNode = (uint8_t*)Toy2::Collision::g_unk7290F0[1];
+			edgeCount = Toy2::Collision::g_wallSegmentPointCount;
+			edgeNode = (uint8_t*)Toy2::Collision::g_terrainListHeads[1];
 
 			if (edgeNode)
 			{
@@ -1889,17 +1889,17 @@ namespace Nu3D
 										&& ((edgePoint[0] >= wallMinZ && edgePoint[3] <= wallMaxZ) || (edgePoint[3] >= wallMinZ && edgePoint[0] <= wallMaxZ))
 										&& edgeCount < 32)
 									{
-										Toy2::Collision::g_unk728DA0[3 * edgeCount] = edgePoint[-2];
-										Toy2::Collision::g_unk728DA0[3 * edgeCount + 1] = edgePoint[-1];
-										Toy2::Collision::g_unk728DA0[3 * edgeCount + 2] = edgePoint[0];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount] = edgePoint[-2];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount + 1] = edgePoint[-1];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount + 2] = edgePoint[0];
 										edgeCount++;
-										Toy2::Collision::g_unk72D2AC = edgeCount;
+										Toy2::Collision::g_wallSegmentPointCount = edgeCount;
 
-										Toy2::Collision::g_unk728DA0[3 * edgeCount] = edgePoint[1];
-										Toy2::Collision::g_unk728DA0[3 * edgeCount + 1] = edgePoint[2];
-										Toy2::Collision::g_unk728DA0[3 * edgeCount + 2] = edgePoint[3];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount] = edgePoint[1];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount + 1] = edgePoint[2];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount + 2] = edgePoint[3];
 										edgeCount++;
-										Toy2::Collision::g_unk72D2AC = edgeCount;
+										Toy2::Collision::g_wallSegmentPointCount = edgeCount;
 									}
 
 									edgePoint += 3;
@@ -1935,7 +1935,7 @@ namespace Nu3D
 		// FUNCTION: TOY2 0x0048D530
 		int32_t SweepQuery(int32_t* a1, int32_t* a2, int32_t a3, int32_t a4)
 		{
-			Toy2::Collision::CollisionCacheEntry* cameraEntry = (Toy2::Collision::CollisionCacheEntry*)Toy2::Collision::g_unk72871C + 8;
+			Toy2::Collision::CollisionCacheEntry* cameraEntry = (Toy2::Collision::CollisionCacheEntry*)Toy2::Collision::g_collisionCache + 8;
 			Toy2::Collision::CollisionMeshInstance* mesh;
 			Toy2::Collision::CollisionTreeNode* node;
 			Toy2::Collision::CollisionTriangle* triangle;
@@ -1995,7 +1995,7 @@ namespace Nu3D
 			uint16_t* platformMeshes;
 			int16_t* platformList;
 
-			Toy2::Collision::g_unk72D2AC = 0;
+			Toy2::Collision::g_wallSegmentPointCount = 0;
 			Toy2::Collision::g_candidateTriangleCount = 0;
 			Toy2::Collision::g_unk7291D8 = 0;
 
@@ -2062,7 +2062,7 @@ namespace Nu3D
 
 						if ((uint32_t)(minX - mesh->boundsMin.x) < (uint32_t)(extX + mesh->boundsExt.x)
 							&& (uint32_t)(minY - mesh->boundsMin.y) < (uint32_t)(extY + mesh->boundsExt.y)
-							&& (uint32_t)(minZ - mesh->boundsMin.z) < (uint32_t)(extZ + mesh->boundsExt.z) && mesh->typeFlags && (mesh->unk & meshMask) == 0)
+							&& (uint32_t)(minZ - mesh->boundsMin.z) < (uint32_t)(extZ + mesh->boundsExt.z) && mesh->typeFlags && (mesh->flags & meshMask) == 0)
 						{
 							valid = 1;
 							cellX = (minX - mesh->origin.x) / 32;
@@ -2124,7 +2124,7 @@ namespace Nu3D
 					{
 						if (mesh->typeFlags)
 						{
-							if ((mesh->unk & meshMask) == 0)
+							if ((mesh->flags & meshMask) == 0)
 							{
 								cellY = (minY - mesh->origin.y) / 32;
 								node = (Toy2::Collision::CollisionTreeNode*)mesh->collisionTree;
@@ -2225,7 +2225,7 @@ namespace Nu3D
 					{
 						if (mesh->typeFlags)
 						{
-							if ((mesh->unk & meshMask) == 0)
+							if ((mesh->flags & meshMask) == 0)
 							{
 								node = (Toy2::Collision::CollisionTreeNode*)mesh->collisionTree;
 								cellY = (platformY - originY) / 32;
@@ -2275,8 +2275,8 @@ namespace Nu3D
 			wallMinZ = (minZ - extZ) / 32;
 			wallMaxX = minX / 32;
 			wallMaxZ = minZ / 32;
-			edgeCount = Toy2::Collision::g_unk72D2AC;
-			edgeNode = (uint8_t*)Toy2::Collision::g_unk7290F0[1];
+			edgeCount = Toy2::Collision::g_wallSegmentPointCount;
+			edgeNode = (uint8_t*)Toy2::Collision::g_terrainListHeads[1];
 
 			if (edgeNode)
 			{
@@ -2316,17 +2316,17 @@ namespace Nu3D
 										&& ((edgePoint[0] >= wallMinZ && edgePoint[3] <= wallMaxZ) || (edgePoint[3] >= wallMinZ && edgePoint[0] <= wallMaxZ))
 										&& edgeCount < 32)
 									{
-										Toy2::Collision::g_unk728DA0[3 * edgeCount] = edgePoint[-2];
-										Toy2::Collision::g_unk728DA0[3 * edgeCount + 1] = edgePoint[-1];
-										Toy2::Collision::g_unk728DA0[3 * edgeCount + 2] = edgePoint[0];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount] = edgePoint[-2];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount + 1] = edgePoint[-1];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount + 2] = edgePoint[0];
 										edgeCount++;
-										Toy2::Collision::g_unk72D2AC = edgeCount;
+										Toy2::Collision::g_wallSegmentPointCount = edgeCount;
 
-										Toy2::Collision::g_unk728DA0[3 * edgeCount] = edgePoint[1];
-										Toy2::Collision::g_unk728DA0[3 * edgeCount + 1] = edgePoint[2];
-										Toy2::Collision::g_unk728DA0[3 * edgeCount + 2] = edgePoint[3];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount] = edgePoint[1];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount + 1] = edgePoint[2];
+										Toy2::Collision::g_wallSegmentPoints[3 * edgeCount + 2] = edgePoint[3];
 										edgeCount++;
-										Toy2::Collision::g_unk72D2AC = edgeCount;
+										Toy2::Collision::g_wallSegmentPointCount = edgeCount;
 									}
 
 									edgePoint += 3;

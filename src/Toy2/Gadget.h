@@ -27,13 +27,13 @@ namespace Toy2
 		extern uint8_t g_discUnlockTable[20];
 		extern uint8_t g_hoverUnlockTable[16];
 		extern uint8_t g_grappleUnlockTable[12];
-		extern int32_t g_unk830D1C;
-		extern int32_t g_unk830C98;
+		extern int32_t g_questRewardGiven;
+		extern int32_t g_questRewardSoundTimer;
 		extern int32_t g_periodicHintSoundTimer;
-		extern int32_t g_unk830D34;
-		extern int32_t g_unk830D24;
-		extern int32_t g_unk830CA4;
-		extern int32_t g_unk830D48;
+		extern int32_t g_itemReturnSoundTimer;
+		extern int32_t g_nextHintIdx;
+		extern int32_t g_rotatingHintSoundTimer;
+		extern int32_t g_missingPartNode;
 
 		void InitLevelUnlockGeometry();
 		void ApplyUnlockToGeometry(uint8_t* table, int32_t showScale);

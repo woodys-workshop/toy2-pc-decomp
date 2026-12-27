@@ -2482,22 +2482,22 @@ namespace AudioManager
 			int16_t* scriptCursor = sequence->scriptCursor;
 			sequence->scriptCursor = scriptCursor + 3;
 
-			int16_t feedbackA = *scriptCursor;
+			int16_t vibrationTimeA = *scriptCursor;
 
 			if (*scriptCursor || scriptCursor[1])
 			{
-				if (Toy2::g_feedbackTimerA < 2 * feedbackA)
-					Toy2::g_feedbackTimerA = 2 * feedbackA;
+				if (Toy2::g_vibrationTimerA < 2 * vibrationTimeA)
+					Toy2::g_vibrationTimerA = 2 * vibrationTimeA;
 
-				int16_t feedbackB = scriptCursor[1];
+				int16_t vibrationTimeB = scriptCursor[1];
 
-				if (Toy2::g_feedbackTimerB < 2 * feedbackB)
-					Toy2::g_feedbackTimerB = 2 * feedbackB;
+				if (Toy2::g_vibrationTimerB < 2 * vibrationTimeB)
+					Toy2::g_vibrationTimerB = 2 * vibrationTimeB;
 
-				int16_t feedbackC = scriptCursor[2];
+				int16_t vibrationStrength = scriptCursor[2];
 
-				if (Toy2::g_feedbackTimerA_sub < 2 * feedbackC)
-					Toy2::g_feedbackTimerA_sub = 2 * feedbackC;
+				if (Toy2::g_vibrationStrength < 2 * vibrationStrength)
+					Toy2::g_vibrationStrength = 2 * vibrationStrength;
 			}
 
 			Toy2::g_curSequencePlayer = player + 1;
@@ -2509,7 +2509,7 @@ namespace AudioManager
 		{
 			SoundEffectPreset* soundPreset = &g_soundEffectPresets[effectId];
 
-			int32_t feedbackVolume = 150;
+			int32_t vibrationVolume = 150;
 			int16_t soundBufferIndex = soundPreset->soundBufferIndex;
 
 			// the sound depends on the level
@@ -2557,7 +2557,7 @@ namespace AudioManager
 					else
 						result = PlayOneShotSound3D(soundBufferIndex - 1, pitch, soundPreset->volume, worldPos);
 
-					feedbackVolume = result;
+					vibrationVolume = result;
 				}
 				else
 				{
@@ -2571,23 +2571,23 @@ namespace AudioManager
 				}
 			}
 
-			int16_t unkWord6 = soundPreset->unkWord6;
+			int16_t vibrationTimeA = soundPreset->vibrationTimeA;
 
-			if (Toy2::g_feedbackTimerA < 2 * unkWord6)
-				Toy2::g_feedbackTimerA = 2 * unkWord6;
+			if (Toy2::g_vibrationTimerA < 2 * vibrationTimeA)
+				Toy2::g_vibrationTimerA = 2 * vibrationTimeA;
 
-			int16_t unkWord7 = soundPreset->unkWord7;
+			int16_t vibrationTimeB = soundPreset->vibrationTimeB;
 
-			if (Toy2::g_feedbackTimerB < 2 * unkWord7)
-				Toy2::g_feedbackTimerB = 2 * unkWord7;
+			if (Toy2::g_vibrationTimerB < 2 * vibrationTimeB)
+				Toy2::g_vibrationTimerB = 2 * vibrationTimeB;
 
-			int32_t feedback = feedbackVolume * soundPreset->unkWord8 / 64;
+			int32_t strength = vibrationVolume * soundPreset->vibrationStrength / 64;
 
-			if (feedback > 255)
-				feedback = 255;
+			if (strength > 255)
+				strength = 255;
 
-			if (Toy2::g_feedbackTimerA_sub < feedback)
-				Toy2::g_feedbackTimerA_sub = feedback;
+			if (Toy2::g_vibrationStrength < strength)
+				Toy2::g_vibrationStrength = strength;
 		}
 	}
 
@@ -2603,22 +2603,22 @@ namespace AudioManager
 		int16_t* scriptCursor = Toy2::g_soundSequencePlayers[7].scriptCursor;
 		Toy2::g_soundSequencePlayers[7].scriptCursor += 3;
 
-		int16_t feedbackA = *scriptCursor;
+		int16_t vibrationTimeA = *scriptCursor;
 
 		if (*scriptCursor || scriptCursor[1])
 		{
-			if (Toy2::g_feedbackTimerA < 2 * feedbackA)
-				Toy2::g_feedbackTimerA = 2 * feedbackA;
+			if (Toy2::g_vibrationTimerA < 2 * vibrationTimeA)
+				Toy2::g_vibrationTimerA = 2 * vibrationTimeA;
 
-			int16_t feedbackB = scriptCursor[1];
+			int16_t vibrationTimeB = scriptCursor[1];
 
-			if (Toy2::g_feedbackTimerB < 2 * feedbackB)
-				Toy2::g_feedbackTimerB = 2 * feedbackB;
+			if (Toy2::g_vibrationTimerB < 2 * vibrationTimeB)
+				Toy2::g_vibrationTimerB = 2 * vibrationTimeB;
 
-			int16_t feedbackC = scriptCursor[2];
+			int16_t vibrationStrength = scriptCursor[2];
 
-			if (Toy2::g_feedbackTimerA_sub < 2 * feedbackC)
-				Toy2::g_feedbackTimerA_sub = 2 * feedbackC;
+			if (Toy2::g_vibrationStrength < 2 * vibrationStrength)
+				Toy2::g_vibrationStrength = 2 * vibrationStrength;
 		}
 	}
 

@@ -652,12 +652,12 @@ namespace Toy2
 					{
 						case 0x81:
 							if (g_buzzActor.supportGraceTimer)
-								Buzz::g_unk53C634 |= 1;
+								Buzz::g_contactEffectFlags |= 1;
 							break;
 
 						case 0x82:
 							if (g_buzzActor.supportGraceTimer)
-								Buzz::g_unk53C634 |= 2;
+								Buzz::g_contactEffectFlags |= 2;
 							break;
 
 						case 0x83:
@@ -680,7 +680,7 @@ namespace Toy2
 							result = (uint32_t)-1;
 							g_buzzActor.animState = 0;
 							g_buzzActor.prevAnimState = -1;
-							Buzz::g_unk50A098 = 0;
+							Buzz::g_idleAnimState = 0;
 							return result;
 
 						case 0xFF:

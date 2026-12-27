@@ -363,7 +363,7 @@ namespace Toy2
 
 		// the y position of the four entries: configure controller, music volume, sfx volume and configure gfx
 		// GLOBAL: TOY2 0x004F6BD4
-		int32_t g_unk4F6BD4[4] = { 65, 85, 105, 125 };
+		int32_t g_settingsEntryY[4] = { 65, 85, 105, 125 };
 
 		// GLOBAL: TOY2 0x0055A0E8
 		int32_t g_unk55A0E8;
@@ -376,7 +376,7 @@ namespace Toy2
 		{
 			int32_t arrowOffset = 0;
 			int32_t childResult = 0;
-			int32_t scrollPos = g_unk4F6BD4[0] << 8;
+			int32_t scrollPos = g_settingsEntryY[0] << 8;
 			int32_t selected = 0;
 			int32_t arrowNext = 0;
 			int32_t editing = 0;
@@ -458,7 +458,7 @@ namespace Toy2
 
 				if (! editing)
 				{
-					entryY = g_unk4F6BD4[selected];
+					entryY = g_settingsEntryY[selected];
 
 					if (scrollPos == entryY << 8)
 					{
@@ -504,7 +504,7 @@ namespace Toy2
 
 						if (scrollPos < entryY << 8)
 						{
-							scrollPos += 8 * Renderer::g_frameDelta * (entryY - g_unk4F6BD4[selected - 1]);
+							scrollPos += 8 * Renderer::g_frameDelta * (entryY - g_settingsEntryY[selected - 1]);
 
 							if (scrollPos > entryY << 8)
 								scrollPos = entryY << 8;
@@ -512,7 +512,7 @@ namespace Toy2
 
 						if (scrollPos > entryY << 8)
 						{
-							scrollPos -= 8 * Renderer::g_frameDelta * (g_unk4F6BD4[selected + 1] - entryY);
+							scrollPos -= 8 * Renderer::g_frameDelta * (g_settingsEntryY[selected + 1] - entryY);
 
 							if (scrollPos < entryY << 8)
 								scrollPos = entryY << 8;
@@ -577,22 +577,22 @@ namespace Toy2
 					}
 
 					Renderer::DrawMenuText(50, "options", 0);
-					Renderer::DrawMenuText(g_unk4F6BD4[0] + 14, "configure controller", 0);
-					Renderer::DrawMenuText(g_unk4F6BD4[1] + 14, "music volume", 0);
-					Renderer::DrawMenuText(g_unk4F6BD4[2] + 14, "sfx volume", 0);
-					Renderer::DrawMenuText(g_unk4F6BD4[3] + 14, "configure gfx", 0);
+					Renderer::DrawMenuText(g_settingsEntryY[0] + 14, "configure controller", 0);
+					Renderer::DrawMenuText(g_settingsEntryY[1] + 14, "music volume", 0);
+					Renderer::DrawMenuText(g_settingsEntryY[2] + 14, "sfx volume", 0);
+					Renderer::DrawMenuText(g_settingsEntryY[3] + 14, "configure gfx", 0);
 
 					Renderer::DrawMenuTextScaled(160, 190, "jump:select  cancel:go back", 0, 1, 1536);
 				}
 				else if (editing == 1)
 				{
-					if (scrollPos != g_unk4F6BD4[0] << 8 && scrollPos != g_unk4F6BD4[3] << 8)
+					if (scrollPos != g_settingsEntryY[0] << 8 && scrollPos != g_settingsEntryY[3] << 8)
 						Renderer::DrawMenuTextScaled(160, 190, "jump:accept  cancel:go back", 0, 1, 1536);
 
-					if (scrollPos == g_unk4F6BD4[0] << 8)
+					if (scrollPos == g_settingsEntryY[0] << 8)
 						childResult = ShowControlConfig();
 
-					if (scrollPos == g_unk4F6BD4[1] << 8)
+					if (scrollPos == g_settingsEntryY[1] << 8)
 					{
 						Renderer::DrawMenuText(50, "music volume", 0);
 
@@ -640,7 +640,7 @@ namespace Toy2
 						}
 					}
 
-					if (scrollPos == g_unk4F6BD4[2] << 8)
+					if (scrollPos == g_settingsEntryY[2] << 8)
 					{
 						Renderer::DrawMenuText(50, "sfx volume", 0);
 
@@ -690,7 +690,7 @@ namespace Toy2
 						}
 					}
 
-					if (scrollPos == g_unk4F6BD4[3] << 8)
+					if (scrollPos == g_settingsEntryY[3] << 8)
 						ShowGraphicsConfig();
 				}
 

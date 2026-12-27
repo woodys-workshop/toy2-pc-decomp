@@ -51,46 +51,46 @@ namespace Toy2
 		Vector3I g_unk530038;
 
 		// GLOBAL: TOY2 0x0052FFF4
-		int32_t g_unk52FFF4;
+		int32_t g_lastDefeatedBoss;
 
 		// GLOBAL: TOY2 0x0052FFFC
 		int32_t g_unk52FFFC;
 
 		// GLOBAL: TOY2 0x00530004
-		int32_t g_unk530004;
+		int32_t g_gunslingerState;
 
 		// GLOBAL: TOY2 0x00530008
-		int32_t g_unk530008;
+		int32_t g_blacksmithState;
 
 		// GLOBAL: TOY2 0x0053000C
-		int32_t g_unk53000C;
+		int32_t g_prospectorState;
 
 		// GLOBAL: TOY2 0x00530018
-		int32_t g_unk530018;
+		int32_t g_blacksmithFlashTimer;
 
 		// GLOBAL: TOY2 0x0053001C
-		int32_t g_unk53001C;
+		int32_t g_prospectorFlashTimer;
 
 		// GLOBAL: TOY2 0x00530020
-		int32_t g_unk530020;
+		int32_t g_gunslingerFlashTimer;
 
 		// GLOBAL: TOY2 0x00530028
-		int32_t g_unk530028;
+		int32_t g_blacksmithLastPhase;
 
 		// GLOBAL: TOY2 0x0053002C
-		int32_t g_unk53002C;
+		int32_t g_prospectorLastPhase;
 
 		// GLOBAL: TOY2 0x00530030
-		int32_t g_unk530030;
+		int32_t g_gunslingerLastPhase;
 
 		// GLOBAL: TOY2 0x0053004C
-		int32_t g_unk53004C;
+		int32_t g_prospectorFlash;
 
 		// GLOBAL: TOY2 0x00530050
-		int32_t g_unk530050;
+		int32_t g_gunslingerFlash;
 
 		// GLOBAL: TOY2 0x00530054
-		int32_t g_unk530054;
+		int32_t g_blacksmithFlash;
 
 		// GLOBAL: TOY2 0x0053005C
 		int32_t g_unk53005C;
@@ -99,7 +99,7 @@ namespace Toy2
 		int32_t g_unk530060;
 
 		// GLOBAL: TOY2 0x00530064
-		int32_t g_unk530064;
+		int32_t g_fightProgress;
 
 		// FUNCTION: TOY2 0x0042FAA0
 		void Initialize()
@@ -108,23 +108,23 @@ namespace Toy2
 			Collectables::Init(0, 0);
 			Nullsub2(18, 17);
 			g_unk52FFFC = 200;
-			g_unk530008 = 0;
-			g_unk530018 = 0;
-			g_unk530054 = 0;
+			g_blacksmithState = 0;
+			g_blacksmithFlashTimer = 0;
+			g_blacksmithFlash = 0;
 			g_unk530060 = 0;
-			g_unk530028 = g_levelActors[0].actorPhase;
-			g_unk53000C = 0;
-			g_unk53001C = 0;
-			g_unk53004C = 0;
+			g_blacksmithLastPhase = g_levelActors[0].actorPhase;
+			g_prospectorState = 0;
+			g_prospectorFlashTimer = 0;
+			g_prospectorFlash = 0;
 			g_unk53005C = 0;
-			g_unk53002C = g_levelActors[2].actorPhase;
-			g_unk530004 = 0;
-			g_unk530020 = 0;
-			g_unk530050 = 0;
-			g_unk530030 = g_levelActors[1].actorPhase;
+			g_prospectorLastPhase = g_levelActors[2].actorPhase;
+			g_gunslingerState = 0;
+			g_gunslingerFlashTimer = 0;
+			g_gunslingerFlash = 0;
+			g_gunslingerLastPhase = g_levelActors[1].actorPhase;
 			g_unk530010 = 0;
-			g_unk530064 = 0;
-			g_unk52FFF4 = 0;
+			g_fightProgress = 0;
+			g_lastDefeatedBoss = 0;
 			g_unk530068 = 1024;
 			g_unk530000 = 240;
 			g_unk52FFF8 = 0;
@@ -152,11 +152,11 @@ namespace Toy2
 			g_levelActors[2].transform.pos.x = -207807;
 			g_levelActors[2].transform.pos.y = -37595;
 			g_levelActors[2].transform.pos.z = -33361;
-			g_levelActors[0].unkShort2 = 10000;
-			g_levelActors[1].unkShort2 = 10000;
-			g_levelActors[2].unkShort2 = 10000;
-			g_levelActors[3].unkShort2 = 10000;
-			g_levelActors[4].unkShort2 = 10000;
+			g_levelActors[0].respawnDelay = 10000;
+			g_levelActors[1].respawnDelay = 10000;
+			g_levelActors[2].respawnDelay = 10000;
+			g_levelActors[3].respawnDelay = 10000;
+			g_levelActors[4].respawnDelay = 10000;
 		}
 
 		// FUNCTION: TOY2 0x0042FC50
@@ -344,28 +344,28 @@ namespace Toy2
 				Camera::InitCutsceneCamera(&Camera::g_cutsceneFocusPos, &Camera::g_cutsceneEyePos);
 			}
 
-			if (Camera::g_cutsceneTimer > 240 && Camera::g_cutsceneTimer < 360 && g_unk530064 < 3)
+			if (Camera::g_cutsceneTimer > 240 && Camera::g_cutsceneTimer < 360 && g_fightProgress < 3)
 				Camera::g_cutsceneEyePos.x += 384 * (int32_t)Renderer::g_frameDelta;
 
 			if (! g_unk52FFF8 || Camera::g_cutsceneTimer >= 30)
 				goto LABEL_42;
 
-			v4 = g_unk530008 <= 0;
+			v4 = g_blacksmithState <= 0;
 
-			if (! g_unk530008)
+			if (! g_blacksmithState)
 			{
 				AudioManager::PlayMusicLooping(g_levelIndex);
-				g_unk530008 = 2;
-				g_unk53000C = 2;
-				g_unk530004 = 2;
+				g_blacksmithState = 2;
+				g_prospectorState = 2;
+				g_gunslingerState = 2;
 
-				g_levelActors[0].unkShort1 = 0;
+				g_levelActors[0].scriptWaitTimer = 0;
 				g_levelActors[0].movementData = Actor::g_movementData[39] + 14;
 				g_levelActors[0].creatureRam->initialFacingAngle = 0;
-				g_levelActors[1].unkShort1 = 0;
+				g_levelActors[1].scriptWaitTimer = 0;
 				g_levelActors[1].movementData = Actor::g_movementData[33] + 14;
 				g_levelActors[1].creatureRam->initialFacingAngle = 0;
-				g_levelActors[2].unkShort1 = 0;
+				g_levelActors[2].scriptWaitTimer = 0;
 				g_levelActors[2].movementData = Actor::g_movementData[41] + 14;
 				g_levelActors[2].creatureRam->initialFacingAngle = 0;
 				g_levelActors[0].gravityVel = -1536;
@@ -378,7 +378,7 @@ namespace Toy2
 				AudioManager::PlaySoundEffect(14, 0);
 				AudioManager::Preset::PlayOneShotSound(199, &g_levelActors[2]);
 			LABEL_42:
-				v4 = g_unk530008 <= 0;
+				v4 = g_blacksmithState <= 0;
 			}
 
 			if (! v4)
@@ -455,7 +455,7 @@ namespace Toy2
 
 			v21 = 1024;
 
-			if (g_unk530008 > 0)
+			if (g_blacksmithState > 0)
 			{
 				g_unk530000 -= (int32_t)Renderer::g_frameDelta;
 
@@ -505,21 +505,21 @@ namespace Toy2
 
 			Camera::g_gameplayCameraState.roll = v24;
 
-			if (g_unk530008)
+			if (g_blacksmithState)
 			{
 				g_hudWidgetTimers[7] = 90;
-				g_unk52B7E0 = 54 * (g_levelActors[1].actorPhase + g_levelActors[2].actorPhase + g_levelActors[0].actorPhase - 27) / 60;
+				g_bossHealthBar = 54 * (g_levelActors[1].actorPhase + g_levelActors[2].actorPhase + g_levelActors[0].actorPhase - 27) / 60;
 			}
 
-			if (g_unk530064 == 3)
+			if (g_fightProgress == 3)
 			{
-				g_unk530064 = 4;
-				Camera::BeginScriptedCutsceneAtPoint(&g_levelActors[g_unk52FFF4].transform.pos, 120, 32);
+				g_fightProgress = 4;
+				Camera::BeginScriptedCutsceneAtPoint(&g_levelActors[g_lastDefeatedBoss].transform.pos, 120, 32);
 				Camera::g_cutsceneFocusPos.y -= 0x2000;
 				Camera::g_cutsceneEyePos.y -= 0x8000;
 			}
 
-			if (g_unk530064 == 4)
+			if (g_fightProgress == 4)
 			{
 				if (Camera::g_cutsceneTimer)
 					goto LABEL_74;
@@ -530,7 +530,7 @@ namespace Toy2
 				SaveManager::g_save0Data.tokens[g_levelFileIndex] = 0x80;
 				g_levelActors[4].targetYaw = 1024;
 
-				g_unk530064 = 5;
+				g_fightProgress = 5;
 				g_levelActors[3].transform.pos.x = -320736;
 				g_levelActors[3].transform.pos.y = -48256;
 				g_levelActors[3].transform.pos.z = 5344;
@@ -554,7 +554,7 @@ namespace Toy2
 				g_levelTransitionTimer = 240;
 			}
 
-			if (g_unk530064 == 5)
+			if (g_fightProgress == 5)
 				Camera::g_cutsceneEyePos.z += 32 * (int32_t)Renderer::g_frameDelta;
 		LABEL_74:
 

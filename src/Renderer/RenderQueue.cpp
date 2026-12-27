@@ -113,7 +113,7 @@ namespace Renderer
 		instance->lodFactor = g_lodFactor;
 		instance->horzOffset = g_instanceHorzOffset;
 		instance->vertOffset = g_instanceVertOffset;
-		instance->renderModeFlags = g_unk9F5FF8 != 0;
+		instance->renderModeFlags = g_useLighting != 0;
 
 		if (g_useVertexColorMod)
 		{
@@ -424,7 +424,7 @@ namespace Renderer
 			g_instanceData[index].lodFactor = g_lodFactor;
 			g_instanceData[index].horzOffset = g_instanceHorzOffset;
 			g_instanceData[index].vertOffset = g_instanceVertOffset;
-			g_instanceData[index].renderModeFlags = g_unk9F5FF8 != 0;
+			g_instanceData[index].renderModeFlags = g_useLighting != 0;
 			Nu3D::Viewport::GetViewClipRect(&g_instanceData[index].clipRect);
 
 			g_instanceData[index].unkInt6 = g_unk508718;

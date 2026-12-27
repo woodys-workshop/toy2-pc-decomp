@@ -68,7 +68,7 @@ namespace Toy2
 		int32_t g_unk52F760;
 
 		// GLOBAL: TOY2 0x0052F764
-		int32_t g_unk52F764;
+		int32_t g_paintColor2;
 
 		// GLOBAL: TOY2 0x0052F768
 		int32_t g_unk52F768;
@@ -77,7 +77,7 @@ namespace Toy2
 		int32_t g_unk52F76C;
 
 		// GLOBAL: TOY2 0x0052F770
-		int32_t g_unk52F770;
+		int32_t g_mixedColorFlags;
 
 		// GLOBAL: TOY2 0x0052F774
 		int32_t g_unk52F774;
@@ -92,7 +92,7 @@ namespace Toy2
 		int32_t g_unk52F780;
 
 		// GLOBAL: TOY2 0x0052F784
-		int32_t g_unk52F784;
+		int32_t g_liftFlags;
 
 		// GLOBAL: TOY2 0x0052F788
 		int32_t g_unk52F788;
@@ -101,10 +101,10 @@ namespace Toy2
 		int32_t g_unk52F78C;
 
 		// GLOBAL: TOY2 0x0052F790
-		int32_t g_unk52F790;
+		int32_t g_crane2AccelRamp;
 
 		// GLOBAL: TOY2 0x0052F794
-		int32_t g_unk52F794;
+		int32_t g_crane3AccelRamp;
 
 		// GLOBAL: TOY2 0x0052F79C
 		int32_t g_unk52F79C;
@@ -137,7 +137,7 @@ namespace Toy2
 		int32_t g_unk52F7C0;
 
 		// GLOBAL: TOY2 0x0052F7C4
-		int32_t g_unk52F7C4;
+		int32_t g_paintStation;
 
 		// GLOBAL: TOY2 0x0052F7C8
 		int32_t g_unk52F7C8;
@@ -152,7 +152,7 @@ namespace Toy2
 		int32_t g_unk52F7D8;
 
 		// GLOBAL: TOY2 0x0052F7DC
-		int32_t g_unk52F7DC;
+		int32_t g_liftSpeed;
 
 		// GLOBAL: TOY2 0x0052F7E0
 		int32_t g_unk52F7E0;
@@ -185,7 +185,7 @@ namespace Toy2
 		int32_t g_unk52F808;
 
 		// GLOBAL: TOY2 0x0052F80C
-		int32_t g_unk52F80C;
+		int32_t g_paintColor1;
 
 		// GLOBAL: TOY2 0x0052F810
 		int32_t g_unk52F810;
@@ -212,10 +212,10 @@ namespace Toy2
 		int32_t g_unk52F858;
 
 		// GLOBAL: TOY2 0x0052F85C
-		int32_t g_unk52F85C;
+		int32_t g_crane3WaitTimer;
 
 		// GLOBAL: TOY2 0x0052F860
-		int32_t g_unk52F860;
+		int32_t g_crane2WaitTimer;
 
 		// GLOBAL: TOY2 0x0052F868
 		int32_t g_unk52F868;
@@ -224,7 +224,7 @@ namespace Toy2
 		int32_t g_unk52F86C;
 
 		// GLOBAL: TOY2 0x0052F870
-		int32_t* g_unk52F870;
+		int32_t* g_crane2ScriptPtr;
 
 		// GLOBAL: TOY2 0x0052F874
 		int32_t* g_unk52F874;
@@ -233,7 +233,7 @@ namespace Toy2
 		int32_t* g_unk52F878;
 
 		// GLOBAL: TOY2 0x0052F87C
-		int32_t* g_unk52F87C;
+		int32_t* g_crane3ScriptPtr;
 
 		// GLOBAL: TOY2 0x0052F880
 		int32_t g_unk52F880;
@@ -278,19 +278,19 @@ namespace Toy2
 		int32_t g_unk4F1CFC[4] = { -496094, -317789, -289694, -111261 };
 
 		// GLOBAL: TOY2 0x0052F798
-		int32_t g_unk52F798;
+		int32_t g_tintBlink;
 
 		// GLOBAL: TOY2 0x0052F7CC
-		int32_t g_unk52F7CC;
+		int32_t g_bossCell;
 
 		// GLOBAL: TOY2 0x0052F804
-		int32_t g_unk52F804;
+		int32_t g_bossState;
 
 		// GLOBAL: TOY2 0x0052F864
-		int32_t g_unk52F864;
+		int32_t g_hitFlashTimer;
 
 		// GLOBAL: TOY2 0x0052F884
-		int32_t g_unk52F884;
+		int32_t g_lastBossPhase;
 
 		// FUNCTION: TOY2 0x0041BC20
 		void MoveDrills(int32_t* a1, int32_t* a2, int32_t* a3, int32_t linkid, int32_t a5, int32_t a6)
@@ -350,7 +350,7 @@ namespace Toy2
 							} while (v10);
 							IsWithinDistance = Nu3D::Math::IsWithinDistance(&p_v1, &g_buzzActor.transform.pos, 500);
 							if (IsWithinDistance)
-								Camera::g_unk50A510 = 40 - ((int32_t)sqrt((double)IsWithinDistance) >> 4);
+								Camera::g_cameraShakeTimer = 40 - ((int32_t)sqrt((double)IsWithinDistance) >> 4);
 						}
 						*a2 /= -4;
 					}
@@ -486,10 +486,10 @@ namespace Toy2
 			Collectables::LoadTokenTable((int32_t*)g_unk4F1CA4);
 			v0 = 0;
 			v1 = 0;
-			g_unk52F2F8 = 0;
-			g_unk52AD64 = 0;
-			g_unk52F7DC = 0;
-			for (g_unk52F784 = 0; Levels::g_portalEntries[1].entries[v0].recordIdx != 0xFF; ++v0)
+			g_challengeState = 0;
+			g_challengeCounter = 0;
+			g_liftSpeed = 0;
+			for (g_liftFlags = 0; Levels::g_portalEntries[1].entries[v0].recordIdx != 0xFF; ++v0)
 			{
 				if (Levels::g_portalEntries[1].entries[v0].categoryIdx == 2)
 					v1 = v0 * 2;
@@ -512,27 +512,27 @@ namespace Toy2
 			g_unk52F810 = 128;
 			g_unk52F7F4 = 60;
 			g_unk52F76C = 0;
-			g_unk52F7CC = 0;
+			g_bossCell = 0;
 			Buzz::g_underwaterYLevel = 0;
-			Buzz::g_unk830D30 = 0;
+			Buzz::g_prevBuzzY = 0;
 			Buzz::g_currentFluidType = 0;
 			g_unk52F7D4 = 0;
-			g_unk52F804 = 0;
-			g_unk52F864 = 0;
-			g_unk52F884 = g_levelActors[24].actorPhase;
-			g_unk52F798 = 0;
+			g_bossState = 0;
+			g_hitFlashTimer = 0;
+			g_lastBossPhase = g_levelActors[24].actorPhase;
+			g_tintBlink = 0;
 			g_unk52F7F8 = 0;
 			g_unk52F874 = g_unk4F1BA4;
 			g_unk52F854 = 0;
 			g_unk52F78C = 0;
 			g_unk52F7FC = 0;
-			g_unk52F870 = g_unk4F1BC8;
-			g_unk52F860 = 0;
-			g_unk52F790 = 0;
+			g_crane2ScriptPtr = g_unk4F1BC8;
+			g_crane2WaitTimer = 0;
+			g_crane2AccelRamp = 0;
 			g_unk52F800 = 0;
-			g_unk52F87C = g_unk4F1BF4;
-			g_unk52F85C = 0;
-			g_unk52F794 = 0;
+			g_crane3ScriptPtr = g_unk4F1BF4;
+			g_crane3WaitTimer = 0;
+			g_crane3AccelRamp = 0;
 			g_unk52F808 = 0;
 			g_unk52F878 = g_unk4F1C1C;
 			g_unk52F858 = 0;
@@ -562,11 +562,11 @@ namespace Toy2
 			g_unk52F7C0 = 0;
 			g_unk52F898 = g_unk4F1C64;
 			g_unk52F894 = g_unk4F1C64;
-			g_unk52F7C4 = 0;
-			g_unk52F770 = 0;
+			g_paintStation = 0;
+			g_mixedColorFlags = 0;
 			g_unk52F86C = 0;
-			g_unk52F764 = 0;
-			g_unk52F80C = 0;
+			g_paintColor2 = 0;
+			g_paintColor1 = 0;
 			g_unk52F7D8 = 0;
 			g_unk52F760 = 0;
 			g_unk52F868 = 0;
@@ -719,7 +719,7 @@ namespace Toy2
 
 			g_unk52F7F8 = Platform::StepTiltPhysics(1, 0, g_unk52F7F8, 2, -224, 224, 16);
 
-			if (Platform::g_unk559E80 == 1 || Platform::g_unk559E80 == 7)
+			if (Platform::g_ledgeClimbPlatformIdx == 1 || Platform::g_ledgeClimbPlatformIdx == 7)
 			{
 				Platform::SetVelocity(1, 0, 0, 0);
 				Platform::SetVelocity(7, 0, 0, 0);
@@ -733,33 +733,33 @@ namespace Toy2
 
 			g_unk52F7FC = Platform::StepTiltPhysics(2, 1, g_unk52F7FC, 2, -224, 224, 16);
 
-			if (Platform::g_unk559E80 == 2 || Platform::g_unk559E80 == 8)
+			if (Platform::g_ledgeClimbPlatformIdx == 2 || Platform::g_ledgeClimbPlatformIdx == 8)
 			{
 				Platform::SetVelocity(2, 0, 0, 0);
 				Platform::SetVelocity(8, 0, 0, 0);
 			}
 			else
 			{
-				Platform::StepMotionScript(2, 1, (int16_t**)&g_unk52F870, &g_unk52F860, &g_unk52F790);
+				Platform::StepMotionScript(2, 1, (int16_t**)&g_crane2ScriptPtr, &g_crane2WaitTimer, &g_crane2AccelRamp);
 			}
 
 			Method1(1, 8, 1, 48000);
 			g_unk52F800 = Platform::StepTiltPhysics(3, 2, g_unk52F800, 2, -224, 224, 16);
 
-			if (Platform::g_unk559E80 == 3 || Platform::g_unk559E80 == 9)
+			if (Platform::g_ledgeClimbPlatformIdx == 3 || Platform::g_ledgeClimbPlatformIdx == 9)
 			{
 				Platform::SetVelocity(3, 0, 0, 0);
 				Platform::SetVelocity(9, 0, 0, 0);
 			}
 			else
 			{
-				Platform::StepMotionScript(3, 2, (int16_t**)&g_unk52F87C, &g_unk52F85C, &g_unk52F794);
+				Platform::StepMotionScript(3, 2, (int16_t**)&g_crane3ScriptPtr, &g_crane3WaitTimer, &g_crane3AccelRamp);
 			}
 
 			Method1(2, 9, 0, 72000);
 			g_unk52F808 = Platform::StepTiltPhysics(4, 3, g_unk52F808, 2, -224, 224, 16);
 
-			if (Platform::g_unk559E80 == 4 || Platform::g_unk559E80 == 6)
+			if (Platform::g_ledgeClimbPlatformIdx == 4 || Platform::g_ledgeClimbPlatformIdx == 6)
 			{
 				Platform::SetVelocity(4, 0, 0, 0);
 				Platform::SetVelocity(6, 0, 0, 0);
@@ -848,10 +848,10 @@ namespace Toy2
 				goto LABEL_37;
 			}
 
-			if (g_buzzActor.collisionFlags && Buzz::g_groundSlamTicker && Buzz::g_unk52B81C == 36)
+			if (g_buzzActor.collisionFlags && Buzz::g_groundSlamTicker && Buzz::g_surfaceQuality == 36)
 			{
 				g_unk52F7E0 = 1;
-				Levels::Method3(3, 1);
+				Levels::HideIcon(3, 1);
 				AudioManager::PlaySoundEffect(109, &a2);
 			}
 		LABEL_42:
@@ -948,20 +948,20 @@ namespace Toy2
 
 			if (g_unk52F7D8 <= 0)
 			{
-				v21 = g_unk52F80C + 2 * g_unk52F764 + g_unk52F764;
+				v21 = g_paintColor1 + 2 * g_paintColor2 + g_paintColor2;
 
 				if (v21 == 4 || v21 == 8 || v21 == 12)
 				{
 					g_unk52F760 = 32;
-					g_unk52F80C = 0;
-					g_unk52F764 = 0;
+					g_paintColor1 = 0;
+					g_paintColor2 = 0;
 
 					AudioManager::StartSoundSequenceOnActor(-6, (CreatureActor*)&g_buzzActor);
 					v20 = g_unk52F7D8;
 				}
 			}
 
-			g_unk52F7C4 = 0;
+			g_paintStation = 0;
 
 			if (g_unk52F760 > 0)
 			{
@@ -972,14 +972,14 @@ namespace Toy2
 			}
 			else
 			{
-				if (g_buzzActor.collisionFlags && Buzz::g_groundSlamTicker && Buzz::g_unk52B81C >= 32 && Buzz::g_unk52B81C <= 35 && v20 <= 0)
+				if (g_buzzActor.collisionFlags && Buzz::g_groundSlamTicker && Buzz::g_surfaceQuality >= 32 && Buzz::g_surfaceQuality <= 35 && v20 <= 0)
 				{
-					g_unk52F7C0 = Buzz::g_unk52B81C - 31;
+					g_unk52F7C0 = Buzz::g_surfaceQuality - 31;
 					g_unk52F7D8 = 60;
 
-					Levels::Method3(0, 1);
-					Levels::Method3(1, 1);
-					Levels::Method3(2, 1);
+					Levels::HideIcon(0, 1);
+					Levels::HideIcon(1, 1);
+					Levels::HideIcon(2, 1);
 
 					v20 = g_unk52F7D8;
 				}
@@ -989,33 +989,33 @@ namespace Toy2
 				do
 				{
 					if (abs((p_v1.x >> 5) - data->x) < 200)
-						g_unk52F7C4 = v22 + 1;
+						g_paintStation = v22 + 1;
 
 					++v22;
 					++data;
 				} while (v22 <= Levels::g_recordData[3]->recordCount);
 
-				v11 = g_unk52F7C4;
+				v11 = g_paintStation;
 
 				if (v20 == 60)
 				{
-					if (g_unk52F7C4 > 4 && g_unk52F7C4 - 3 == g_unk52F7C0)
+					if (g_paintStation > 4 && g_paintStation - 3 == g_unk52F7C0)
 					{
-						if (g_unk52F80C)
+						if (g_paintColor1)
 						{
-							if (g_unk52F764)
+							if (g_paintColor2)
 							{
 								g_unk52F868 = 1;
 							}
 							else
 							{
 								g_unk52F868 = 0;
-								g_unk52F764 = g_unk52F7C4 - 4;
+								g_paintColor2 = g_paintStation - 4;
 							}
 						}
 						else
 						{
-							g_unk52F80C = g_unk52F7C4 - 4;
+							g_paintColor1 = g_paintStation - 4;
 						}
 					}
 
@@ -1055,14 +1055,14 @@ namespace Toy2
 		LABEL_97:
 
 			v20 = g_unk52F7D8;
-			v11 = g_unk52F7C4;
+			v11 = g_paintStation;
 
 			*(uint16_t*)&v24 = g_unk52F86C;
 		LABEL_98:
 
 			if (! g_unk52F868 && v11 - 3 == g_unk52F7C0 && v11 >= 5 && v11 <= 7)
 			{
-				switch (g_unk52F764 + g_unk52F80C + 2 * g_unk52F764)
+				switch (g_paintColor2 + g_paintColor1 + 2 * g_paintColor2)
 				{
 					case 1:
 						g_levelActors[5].actorTint.r = 1664;
@@ -1135,33 +1135,33 @@ namespace Toy2
 
 			if (v11 > 0 && v11 < 4)
 			{
-				v27 = g_unk52F80C + 2 * g_unk52F764;
+				v27 = g_paintColor1 + 2 * g_paintColor2;
 
 				if (v11 == 1)
 				{
-					if (g_unk52F764 + v27 == 5 || g_unk52F764 + v27 == 7)
+					if (g_paintColor2 + v27 == 5 || g_paintColor2 + v27 == 7)
 					{
-						v28 = g_unk52F770 | 1;
+						v28 = g_mixedColorFlags | 1;
 						goto LABEL_130;
 					}
 				}
 				else if (v11 == 2)
 				{
-					if (g_unk52F764 + v27 == 6 || g_unk52F764 + v27 == 10)
+					if (g_paintColor2 + v27 == 6 || g_paintColor2 + v27 == 10)
 					{
-						v28 = g_unk52F770 | 2;
+						v28 = g_mixedColorFlags | 2;
 
 						goto LABEL_130;
 					}
 				}
-				else if (g_unk52F764 + v27 == 9 || g_unk52F764 + v27 == 11)
+				else if (g_paintColor2 + v27 == 9 || g_paintColor2 + v27 == 11)
 				{
-					v28 = g_unk52F770 | 4;
+					v28 = g_mixedColorFlags | 4;
 				LABEL_130:
-					g_unk52F770 = v28;
+					g_mixedColorFlags = v28;
 					g_unk52F760 = 32;
-					g_unk52F80C = 0;
-					g_unk52F764 = 0;
+					g_paintColor1 = 0;
+					g_paintColor2 = 0;
 					AudioManager::StartSoundSequenceOnActor(-5, (CreatureActor*)&g_buzzActor);
 				}
 			}
@@ -1173,7 +1173,7 @@ namespace Toy2
 			{
 				v29 = g_tickAccumulators.tick64Acc >> 3;
 
-				if ((g_unk52F770 & g_unk4F1B64[2 * v29]) != 0)
+				if ((g_mixedColorFlags & g_unk4F1B64[2 * v29]) != 0)
 				{
 					v30 = &g_unk4F1B64[2 * v29 + 1];
 					v31 = *v30;
@@ -1191,7 +1191,7 @@ namespace Toy2
 				}
 			}
 
-			if (g_unk52F770 == 7 && ! Collectables::g_pickupSlots[3].state)
+			if (g_mixedColorFlags == 7 && ! Collectables::g_pickupSlots[3].state)
 				Collectables::Activate(3, 0);
 
 			Actor::PlayPeriodicHintSound(26, 181);
@@ -1200,15 +1200,15 @@ namespace Toy2
 			{
 				g_levelActors[26].actorFlags &= ~0x200u;
 
-				if (g_unk52F2F8)
+				if (g_challengeState)
 				{
-					if (g_unk830D4C >= 5)
+					if (g_challengeCollectionCount >= 5)
 					{
-						if (g_unk52F2F8 != 3)
+						if (g_challengeState != 3)
 						{
 							AudioManager::Preset::PlayOneShotSound2(183, &g_levelActors[26]);
 							Dialogue::Begin(26, 31, "well done buzz! you have found all the ^wrenches^! here is your pizza planet ^token^!", -1, 0, 2);
-							g_unk52F2F8 = 3;
+							g_challengeState = 3;
 							goto LABEL_158;
 						}
 					}
@@ -1227,8 +1227,8 @@ namespace Toy2
 						-1,
 						0,
 						-1);
-					g_unk830D4C = 0;
-					g_unk52F2F8 = 1;
+					g_challengeCollectionCount = 0;
+					g_challengeState = 1;
 
 					v32 = 0;
 
@@ -1241,26 +1241,26 @@ namespace Toy2
 				}
 			}
 
-			if (g_unk52F2F8 == 1)
+			if (g_challengeState == 1)
 			{
 				if (Renderer::g_enableCinematicBars)
 					goto LABEL_158;
 
-				g_unk52F2F8 = 2;
-				g_unk52AD64 = 150;
+				g_challengeState = 2;
+				g_challengeCounter = 150;
 			}
-			else if (g_unk52F2F8 != 2)
+			else if (g_challengeState != 2)
 			{
 				goto LABEL_158;
 			}
 
 			if (g_tickState[11])
-				--g_unk52AD64;
+				--g_challengeCounter;
 
-			if (g_unk52AD64 < 100)
+			if (g_challengeCounter < 100)
 			{
-				g_unk52AD64 = 100;
-				g_unk52F2F8 = 0;
+				g_challengeCounter = 100;
+				g_challengeState = 0;
 
 				v34 = 0;
 
@@ -1320,24 +1320,24 @@ namespace Toy2
 			else
 			{
 				if (g_unk52F7D4)
-					Buzz::g_unk53C60C = 0xB40018;
+					Buzz::g_footprintTimer = 0xB40018;
 
 				g_unk52F7D4 = 0;
 				Buzz::g_underwaterYLevel = 0;
 				Buzz::g_currentFluidType = 0;
 			}
 
-			v38 = g_unk52F804;
+			v38 = g_bossState;
 			g_levelActors[24].visibilityDistance = g_buzzActor.transform.pos.y >= -561543 ? 1800 : 3800;
 
-			if (! g_unk52F804)
+			if (! g_bossState)
 			{
 				if (! g_buzzActor.collisionFlags || g_buzzActor.transform.pos.y >= -638917)
 					goto LABEL_188;
 
 				if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &g_levelActors[24].transform.pos, 300))
 				{
-					g_unk52F804 = 1;
+					g_bossState = 1;
 					Dialogue::Begin(
 						24,
 						34,
@@ -1348,16 +1348,16 @@ namespace Toy2
 				}
 
 				y = g_buzzActor.transform.pos.y;
-				v38 = g_unk52F804;
+				v38 = g_bossState;
 			}
 
 			if (v38 == 1)
 			{
 				if (! Renderer::g_enableCinematicBars)
 				{
-					g_unk52F804 = 2;
+					g_bossState = 2;
 
-					g_levelActors[24].unkShort1 = 0;
+					g_levelActors[24].scriptWaitTimer = 0;
 					g_levelActors[24].movementData = Actor::g_movementData[18] + 12;
 
 					g_unk830D44 = 180;
@@ -1366,8 +1366,8 @@ namespace Toy2
 					if (! g_levelActors[24].creatureId)
 					{
 						v39 = (int32_t)Renderer::g_frameDelta;
-						g_unk52B7E0 = 0;
-						g_unk52F804 = (int32_t)Renderer::g_frameDelta + 3;
+						g_bossHealthBar = 0;
+						g_bossState = (int32_t)Renderer::g_frameDelta + 3;
 						goto LABEL_189;
 					}
 
@@ -1385,7 +1385,7 @@ namespace Toy2
 					if (v38 < 120)
 					{
 						v39 = (int32_t)Renderer::g_frameDelta;
-						g_unk52F804 = (int32_t)Renderer::g_frameDelta + v38;
+						g_bossState = (int32_t)Renderer::g_frameDelta + v38;
 
 						goto LABEL_189;
 					}
@@ -1393,7 +1393,7 @@ namespace Toy2
 					if (v38 != 200)
 					{
 						Collectables::Activate(4, 0);
-						g_unk52F804 = 200;
+						g_bossState = 200;
 					}
 				}
 			}
@@ -1510,43 +1510,43 @@ namespace Toy2
 
 			if (Buzz::g_groundSlamTicker)
 			{
-				if ((g_unk52F784 & 1) == 0 && Platform::HadBuzzContactThisFrame(22))
+				if ((g_liftFlags & 1) == 0 && Platform::HadBuzzContactThisFrame(22))
 				{
 					Platform::SetRotationAngles(22, -384, 0, 0);
 					Nu3D::Link::SetRotationRelative8bit(65, -384, 0, 0);
-					g_unk52F784 |= 1u;
-					Levels::Method3(4, 1);
+					g_liftFlags |= 1u;
+					Levels::HideIcon(4, 1);
 				}
 
 				if (Buzz::g_groundSlamTicker)
 				{
-					if ((g_unk52F784 & 2) == 0 && Platform::HadBuzzContactThisFrame(23))
+					if ((g_liftFlags & 2) == 0 && Platform::HadBuzzContactThisFrame(23))
 					{
 						Platform::SetRotationAngles(23, -384, 0, 0);
 						Nu3D::Link::SetRotationRelative8bit(66, -384, 0, 0);
-						g_unk52F784 |= 2u;
-						Levels::Method3(5, 1);
+						g_liftFlags |= 2u;
+						Levels::HideIcon(5, 1);
 					}
 
-					if (Buzz::g_groundSlamTicker && (g_unk52F784 & 4) == 0 && Platform::HadBuzzContactThisFrame(24))
+					if (Buzz::g_groundSlamTicker && (g_liftFlags & 4) == 0 && Platform::HadBuzzContactThisFrame(24))
 					{
 						Platform::SetRotationAngles(24, -384, 0, 0);
 						Nu3D::Link::SetRotationRelative8bit(67, -384, 0, 0);
-						g_unk52F784 |= 4u;
-						Levels::Method3(6, 1);
+						g_liftFlags |= 4u;
+						Levels::HideIcon(6, 1);
 					}
 				}
 			}
 
 			v50 = 0;
 
-			if ((g_unk52F784 & 1) != 0)
+			if ((g_liftFlags & 1) != 0)
 				v50 = -89600;
 
-			if ((g_unk52F784 & 2) != 0)
+			if ((g_liftFlags & 2) != 0)
 				v50 = -243200;
 
-			if ((g_unk52F784 & 4) != 0)
+			if ((g_liftFlags & 4) != 0)
 			{
 				v50 = -406400;
 			}
@@ -1555,7 +1555,7 @@ namespace Toy2
 				goto LABEL_243;
 			}
 
-			if ((g_unk52F784 & 8) != 0)
+			if ((g_liftFlags & 8) != 0)
 			{
 				Nu3D::Link::GetTargetPosFixed(68, &p_v1);
 				Platform::GetOrigin(21, &a2);
@@ -1563,24 +1563,24 @@ namespace Toy2
 
 				if (a2.y + 57600 >= p_v1.y)
 				{
-					g_unk52F7DC -= 8 * (int32_t)Renderer::g_frameDelta;
-					v51 = g_unk52F7DC;
+					g_liftSpeed -= 8 * (int32_t)Renderer::g_frameDelta;
+					v51 = g_liftSpeed;
 
-					if (g_unk52F7DC < 0)
+					if (g_liftSpeed < 0)
 					{
 						v51 = 0;
-						g_unk52F7DC = 0;
-						g_unk52F784 &= ~8u;
+						g_liftSpeed = 0;
+						g_liftFlags &= ~8u;
 					}
 				}
 				else
 				{
-					g_unk52F7DC += 8 * (int32_t)Renderer::g_frameDelta;
-					v51 = g_unk52F7DC;
+					g_liftSpeed += 8 * (int32_t)Renderer::g_frameDelta;
+					v51 = g_liftSpeed;
 
-					if (g_unk52F7DC > 1024)
+					if (g_liftSpeed > 1024)
 					{
-						g_unk52F7DC = 1024;
+						g_liftSpeed = 1024;
 
 						Platform::SetVelocity(21, 0, (int32_t)Renderer::g_frameDelta << 10, 0);
 						goto LABEL_243;
@@ -1600,25 +1600,25 @@ namespace Toy2
 
 			if (v48)
 			{
-				g_unk52F7DC -= 8 * (int32_t)Renderer::g_frameDelta;
-				v52 = g_unk52F7DC;
+				g_liftSpeed -= 8 * (int32_t)Renderer::g_frameDelta;
+				v52 = g_liftSpeed;
 
-				if (g_unk52F7DC < 0)
+				if (g_liftSpeed < 0)
 				{
 					v52 = 0;
-					g_unk52F7DC = 0;
-					g_unk52F784 |= 8u;
+					g_liftSpeed = 0;
+					g_liftFlags |= 8u;
 				}
 			}
 			else
 			{
-				g_unk52F7DC += 8 * (int32_t)Renderer::g_frameDelta;
-				v52 = g_unk52F7DC;
+				g_liftSpeed += 8 * (int32_t)Renderer::g_frameDelta;
+				v52 = g_liftSpeed;
 
-				if (g_unk52F7DC > 1024)
+				if (g_liftSpeed > 1024)
 				{
 					v52 = 1024;
-					g_unk52F7DC = 1024;
+					g_liftSpeed = 1024;
 				}
 			}
 

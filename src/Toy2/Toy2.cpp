@@ -312,31 +312,31 @@ namespace Toy2
 	int16_t g_pauseMenuType;
 
 	// GLOBAL: TOY2 0x0052EF44
-	int16_t g_feedbackTimerA;
+	int16_t g_vibrationTimerA;
 
 	// GLOBAL: TOY2 0x0052EF46
-	int16_t g_feedbackTimerB;
+	int16_t g_vibrationTimerB;
 
 	// GLOBAL: TOY2 0x0052F2DA
-	int16_t g_feedbackTimerA_sub;
+	int16_t g_vibrationStrength;
 
 	// GLOBAL: TOY2 0x0052B7E0
-	int32_t g_unk52B7E0;
+	int32_t g_bossHealthBar;
 
 	// GLOBAL: TOY2 0x0052B7D8
 	int32_t g_collectionCount;
 
 	// GLOBAL: TOY2 0x00830E38
-	int32_t g_unk830E38;
+	int32_t g_lastCollectionCount;
 
 	// GLOBAL: TOY2 0x00830D4C
-	int32_t g_unk830D4C;
+	int32_t g_challengeCollectionCount;
 
 	// GLOBAL: TOY2 0x0050A0BC
-	int32_t g_unk50A0BC;
+	int32_t g_idleSoundTimer;
 
 	// GLOBAL: TOY2 0x0050A0B0
-	int32_t g_unk50A0B0;
+	int32_t g_idleSoundIndex;
 
 	// GLOBAL: TOY2 0x00830D2D
 	uint8_t g_underwaterTintBlue;
@@ -348,10 +348,10 @@ namespace Toy2
 	uint8_t g_underwaterTintRed;
 
 	// GLOBAL: TOY2 0x0052F2F8
-	int32_t g_unk52F2F8;
+	int32_t g_challengeState;
 
 	// GLOBAL: TOY2 0x0052AD64
-	int32_t g_unk52AD64;
+	int32_t g_challengeCounter;
 
 	// GLOBAL: TOY2 0x0052AD68
 	int16_t g_unused3;
@@ -387,25 +387,25 @@ namespace Toy2
 	int32_t g_unk830D44;
 
 	// GLOBAL: TOY2 0x00830D38
-	int32_t g_unk830D38;
+	int32_t g_vibrationActiveTimer;
 
 	// GLOBAL: TOY2 0x00830C90
-	int32_t g_unk830C90;
+	int32_t g_pendingPickupTimer;
 
 	// GLOBAL: TOY2 0x00830E2C
-	Nu3D::Particles::ParticleInstance* g_unk830E2C;
+	Nu3D::Particles::ParticleInstance* g_fireChargeParticle;
 
 	// GLOBAL: TOY2 0x0052B820
 	int16_t g_demoPathBuffer[2048];
 
 	// GLOBAL: TOY2 0x0052AD84
-	int32_t g_unk52AD84;
+	int32_t g_demoPlayerButtons;
 
 	// GLOBAL: TOY2 0x00830CC4
-	int32_t g_unk830CC4;
+	int32_t g_tokenCollectState;
 
 	// GLOBAL: TOY2 0x00830CB0
-	Nu3D::Camera::ActiveCameraTransform g_unk830CB0;
+	Nu3D::Camera::ActiveCameraTransform g_pauseCameraTransform;
 
 	// GLOBAL: TOY2 0x00830CC8
 	int32_t g_devCamState;
@@ -462,10 +462,10 @@ namespace Toy2
 	Transform g_grappleTargetPos;
 
 	// GLOBAL: TOY2 0x00830C94
-	int32_t g_unk830C94;
+	int32_t g_tokenMenuScrollIdx;
 
 	// GLOBAL: TOY2 0x00830CA0
-	int32_t g_unk830CA0;
+	int32_t g_hudCoinAnimTimer;
 
 	// GLOBAL: TOY2 0x00830E20
 	int32_t g_bgmVolumeUI;
@@ -592,7 +592,7 @@ namespace Toy2
 								g_buzzActor.jumpState = 5;
 
 							scrollIdx = g_gameMenuScrollIdx;
-							Buzz::g_unk53C658 = 10;
+							Buzz::g_jumpOffCooldown = 10;
 
 							closeMenu = 1;
 						}
@@ -642,7 +642,7 @@ namespace Toy2
 						else
 						{
 							if (! cancelPressed)
-								SaveManager::g_save0Data.cameraType &= SaveManager::CAMERA_PASSIVE | SaveManager::CAMERA_MASK;
+								SaveManager::g_save0Data.cameraType &= SaveManager::VIBRATION_ON | SaveManager::CAMERA_MASK;
 
 							g_pauseMenuType = MENU_MAIN;
 						}
@@ -738,7 +738,7 @@ namespace Toy2
 							g_buzzActor.jumpState = 5;
 
 						scrollIdx = g_gameMenuScrollIdx;
-						Buzz::g_unk53C658 = 10;
+						Buzz::g_jumpOffCooldown = 10;
 						closeMenu = 1;
 
 					LABEL_82:
@@ -827,10 +827,10 @@ namespace Toy2
 				if (! g_buzzActor.jumpState)
 					g_buzzActor.jumpState = 5;
 
-				Buzz::g_unk53C658 = 10;
+				Buzz::g_jumpOffCooldown = 10;
 			}
 
-			memcpy(&Camera::g_activeCameraTransform, &g_unk830CB0, sizeof(Camera::g_activeCameraTransform));
+			memcpy(&Camera::g_activeCameraTransform, &g_pauseCameraTransform, sizeof(Camera::g_activeCameraTransform));
 		}
 
 		// FUNCTION: TOY2 0x0049E330
@@ -933,16 +933,16 @@ namespace Toy2
 			}
 
 		LBL_RESTORE_PAUSED_CAMERA:
-			x = g_unk830CB0.pos.x;
-			y = g_unk830CB0.pos.y;
-			z = g_unk830CB0.pos.z;
+			x = g_pauseCameraTransform.pos.x;
+			y = g_pauseCameraTransform.pos.y;
+			z = g_pauseCameraTransform.pos.z;
 
 			Camera::g_activeCameraTransform.angles.yaw &= 0xFFF;
-			angleDiff = (Camera::g_activeCameraTransform.angles.yaw - g_unk830CB0.angles.yaw) & 0xFFF;
+			angleDiff = (Camera::g_activeCameraTransform.angles.yaw - g_pauseCameraTransform.angles.yaw) & 0xFFF;
 
-			startPos.pos.x = g_unk830CB0.pos.x;
-			startPos.pos.y = g_unk830CB0.pos.y;
-			startPos.pos.z = g_unk830CB0.pos.z;
+			startPos.pos.x = g_pauseCameraTransform.pos.x;
+			startPos.pos.y = g_pauseCameraTransform.pos.y;
+			startPos.pos.z = g_pauseCameraTransform.pos.z;
 
 			if (angleDiff > 0x800)
 				angleDiff -= 4096;
@@ -991,11 +991,11 @@ namespace Toy2
 			int32_t actorPosX = actor->transform.pos.x;
 			int32_t actorPosZ = actor->transform.pos.z;
 			actor->actorFlags = initActorFlags;
-			actor->unkShort2 = creatureRam->entCtrl.unkByte;
+			actor->respawnDelay = creatureRam->entCtrl.respawnDelay;
 
 			int32_t actorPosY = actor->transform.pos.y;
 
-			bool flag = actor->unkShort2 == 100;
+			bool flag = actor->respawnDelay == 100;
 
 			actor->boundary.x = actorPosX;
 			actor->motionTargetPos.x = actorPosX;
@@ -1005,7 +1005,7 @@ namespace Toy2
 			actor->motionTargetPos.z = actorPosZ;
 
 			if (flag)
-				actor->unkShort2 = 1800;
+				actor->respawnDelay = 1800;
 
 			actor->transform.angles.pitch = 0;
 
@@ -1020,11 +1020,11 @@ namespace Toy2
 			actor->primaryAnimTime = 0;
 			actor->primaryAnimIdx = 0;
 			actor->secondaryAnimIdx = -1;
-			actor->unkVar30 = (int32_t)Actor::g_unk4E0588[1];
+			actor->animSequence = (int32_t)Actor::g_animSequences[1];
 
 			actor->unkShort4 = 0;
 			actor->unkWord15 = 0;
-			actor->unkShort1 = 0;
+			actor->scriptWaitTimer = 0;
 			actor->damageCooldownTimer = 0;
 			actor->surfaceClampY = 0x80000000;
 			actor->lastValidYPosition = actorPosY;
@@ -1099,7 +1099,7 @@ namespace Toy2
 					case Actor::CREATURE_3_BPLANE:
 						actor->actorPhase = 0;
 						actor->actorBehaviour = CreatureBehaviour::BPlane;
-						actor->unkShort2 = 10000;
+						actor->respawnDelay = 10000;
 						break;
 					case Actor::CREATURE_3_BOX:
 						actor->actorBehaviour = CreatureBehaviour::Box;
@@ -1198,7 +1198,7 @@ namespace Toy2
 			int32_t ellipsoidRadius = 150;
 
 			// spinning
-			if (Buzz::g_unk53C650 > 20 || Buzz::g_unk53C83C <= -120)
+			if (Buzz::g_spinTimer > 20 || Buzz::g_spinCharge <= -120)
 			{
 				sphereRadius = 400;
 				hitType = 1;
@@ -1237,7 +1237,7 @@ namespace Toy2
 							< (sphereRadius + actor->boundingSphereRadius) * (sphereRadius + actor->boundingSphereRadius)
 						&& actor->damageCooldownTimer >= 0)
 					{
-						int16_t* attach = (int16_t*)(actor->unkVar34 + 16 * actor->primaryAnimIdx);
+						int16_t* attach = (int16_t*)(actor->attachBone + 16 * actor->primaryAnimIdx);
 						int32_t sinYaw = Numerics::g_sinCosLUT[(actor->transform.angles.yaw - 2048) & 0xFFF] >> 2;
 						int32_t cosYaw = Numerics::g_sinCosLUT[(actor->transform.angles.yaw - 1024) & 0xFFF] >> 2;
 
@@ -1301,17 +1301,17 @@ namespace Toy2
 				{
 					if (actor->actorPhase <= 0)
 					{
-						int16_t unkShort2 = actor->unkShort2;
+						int16_t unkShort2 = actor->respawnDelay;
 
 						if (unkShort2)
 						{
-							if (unkShort2 < 5000 && Actor::g_unk50A54C != (int32_t)actor)
+							if (unkShort2 < 5000 && Actor::g_lastRemovedActor != (int32_t)actor)
 							{
 								int16_t newValue = unkShort2 - Renderer::g_frameDelta;
-								actor->unkShort2 = newValue;
+								actor->respawnDelay = newValue;
 
 								if (newValue < 0)
-									actor->unkShort2 = 0;
+									actor->respawnDelay = 0;
 							}
 						}
 						else if (
@@ -1415,27 +1415,27 @@ namespace Toy2
 				{
 					Actor::UpdateAIMovement(curActor);
 
-					int16_t unkVar29 = curActor->unkVar29;
+					int16_t unkVar29 = curActor->killTimer;
 
 					if (unkVar29 > 0)
 					{
 						int16_t newValue = unkVar29 - Renderer::g_frameDelta;
-						curActor->unkVar29 = newValue;
+						curActor->killTimer = newValue;
 
 						if (newValue <= 0)
 						{
-							curActor->unkVar29 = 0;
+							curActor->killTimer = 0;
 							Actor::Kill(curActor, 1);
 						}
 					}
 
-					int16_t curUnkVar29 = curActor->unkVar29;
+					int16_t curUnkVar29 = curActor->killTimer;
 
 					if (curUnkVar29 < 0)
 					{
 						if (g_tickState[4] && curUnkVar29 < -1)
 						{
-							int16_t* attachOffset = (int16_t*)curActor->unkVar34;
+							int16_t* attachOffset = (int16_t*)curActor->attachBone;
 							int32_t spawnX = curActor->transform.pos.x + attachOffset[0] + 32 * (*g_randDatBufferPtr++ - 128);
 							int32_t spawnY = curActor->transform.pos.y + attachOffset[1] + 32 * (*g_randDatBufferPtr++ - 128);
 							int32_t spawnZ = curActor->transform.pos.z + attachOffset[2] + 32 * (*g_randDatBufferPtr++ - 128);
@@ -1445,11 +1445,11 @@ namespace Toy2
 							++g_randDatBufferPtr;
 						}
 
-						curActor->unkVar29 += Renderer::g_frameDelta;
+						curActor->killTimer += Renderer::g_frameDelta;
 
-						if (curActor->unkVar29 >= 0)
+						if (curActor->killTimer >= 0)
 						{
-							curActor->unkVar29 = 0;
+							curActor->killTimer = 0;
 							Actor::Kill(curActor, 2);
 							// Revisit the actor swapped into this list slot.
 							--nextActorPtr;
@@ -5354,7 +5354,7 @@ namespace Toy2
 
 		SaveManager::g_save0Data.unkData1 = 1;
 		SaveManager::g_save0Data.unkData2 = 23;
-		SaveManager::g_save0Data.cameraType = SaveManager::CAMERA_PASSIVE | SaveManager::CAMERA_ACTIVE;
+		SaveManager::g_save0Data.cameraType = SaveManager::VIBRATION_ON | SaveManager::CAMERA_ACTIVE;
 		SaveManager::g_save0Data.musicVolume = 8;
 		SaveManager::g_save0Data.soundVolume = 8;
 
@@ -5939,21 +5939,21 @@ namespace Toy2
 	// FUNCTION: TOY2 0x00433ED0
 	void ResetBuzzState()
 	{
-		Buzz::g_unk53C660 = 0;
+		Buzz::g_ledgeClimbTimer = 0;
 
-		Buzz::g_unk53C838 = 0;
-		Buzz::g_unk53C668 = 0;
-		Buzz::g_unk53C5E4 = 0;
-		Buzz::g_unk53C618 = 0;
+		Buzz::g_fallTimer = 0;
+		Buzz::g_poleState = 0;
+		Buzz::g_poleRecordOffset = 0;
+		Buzz::g_ziplineState = 0;
 		Buzz::g_buzzSlipTimer = 0;
-		Buzz::g_unk53C83C = 0;
-		Buzz::g_unk53C650 = 0;
+		Buzz::g_spinCharge = 0;
+		Buzz::g_spinTimer = 0;
 		Buzz::g_groundSlamTicker = 0;
 		Buzz::g_fireChargeTimer = 0;
 		Buzz::g_fireHoldTimer = 0;
 		Buzz::g_curMoveableObject = 0;
-		Buzz::g_unk53C66C = 0;
-		Buzz::g_unk53C608 = 0;
+		Buzz::g_swingTimer = 0;
+		Buzz::g_isInUpdraft = 0;
 
 		Buzz::DeactivateRocketBoots();
 		Buzz::CancelGrapple();
@@ -5970,7 +5970,7 @@ namespace Toy2
 
 		for (i = 0; i < 20; i++)
 		{
-			Levels::g_datContents[i].unkByte1 = 0;
+			Levels::g_datContents[i].visibility = 0;
 			Levels::g_datContents[i].unkByte2 = 0;
 			Levels::g_datContents[i].unkShort8 = 0;
 			Levels::g_datContents[i].unkShort7 = 0;
@@ -6671,7 +6671,7 @@ namespace Toy2
 			if (AudioManager::g_curLoopingTrack != 15)
 				AudioManager::PlayMusicLooping(15);
 		}
-		else if (g_hudWidgetTimers[6] && g_unk52F2F8 > 1)
+		else if (g_hudWidgetTimers[6] && g_challengeState > 1)
 		{
 			if (AudioManager::g_curLoopingTrack != 16)
 				AudioManager::PlayMusicLooping(16);
@@ -6751,7 +6751,7 @@ namespace Toy2
 
 		g_hudWidgetTimers[10] = 5;
 
-		if (Buzz::g_unk53C83C)
+		if (Buzz::g_spinCharge)
 			g_hudWidgetTimers[3] = 120;
 
 		if (Buzz::g_fireChargeTimer || Buzz::g_greenGunCharge || g_grappleTimer || g_discLauncherTimer)
@@ -6760,16 +6760,16 @@ namespace Toy2
 		if (g_collectionCount > 0)
 			g_hudWidgetTimers[5] = 5;
 
-		if (g_unk52F2F8 > 0 && g_unk52F2F8 < 3)
+		if (g_challengeState > 0 && g_challengeState < 3)
 			g_hudWidgetTimers[6] = 5;
 
-		if (Gadget::g_unk830D48 < 0)
+		if (Gadget::g_missingPartNode < 0)
 			g_hudWidgetTimers[8] = 5;
 
-		if (g_buzzActor.coinsCollected >= 50 && ! Gadget::g_unk830D1C)
+		if (g_buzzActor.coinsCollected >= 50 && ! Gadget::g_questRewardGiven)
 			g_hudWidgetTimers[9] = 5;
 
-		if (g_unk830CC4 == 9 && ! g_isPaused)
+		if (g_tokenCollectState == 9 && ! g_isPaused)
 		{
 			// the token that was just collected
 			Renderer::DrawString(94, "you have collected a token!", 0x80, 0x80, 0, 0);
@@ -6781,19 +6781,19 @@ namespace Toy2
 
 			pulse = 2 * tick64Acc + 64;
 
-			if ((InputManager::g_curButtonsPressed & 0x40) != 0 && (InputManager::g_prevButtonsPressed & 0x40) == 0 && ! g_unk830C94)
+			if ((InputManager::g_curButtonsPressed & 0x40) != 0 && (InputManager::g_prevButtonsPressed & 0x40) == 0 && ! g_tokenMenuScrollIdx)
 			{
-				g_unk830C94 = 1;
+				g_tokenMenuScrollIdx = 1;
 				AudioManager::PlaySoundEffect(63, 0);
 			}
 
-			if ((InputManager::g_curButtonsPressed & 0x10) != 0 && (InputManager::g_prevButtonsPressed & 0x10) == 0 && g_unk830C94 == 1)
+			if ((InputManager::g_curButtonsPressed & 0x10) != 0 && (InputManager::g_prevButtonsPressed & 0x10) == 0 && g_tokenMenuScrollIdx == 1)
 			{
-				g_unk830C94 = 0;
+				g_tokenMenuScrollIdx = 0;
 				AudioManager::PlaySoundEffect(63, 0);
 			}
 
-			if (g_unk830C94)
+			if (g_tokenMenuScrollIdx)
 			{
 				Renderer::DrawString(106, "keep on playing", 0x80, 0x80, 0x80, 0);
 				Renderer::DrawString(114, "exit level?", pulse, pulse, pulse, 0);
@@ -6811,9 +6811,9 @@ namespace Toy2
 			{
 				AudioManager::PlaySoundEffect(62, 0);
 
-				if (g_unk830C94 == 1)
+				if (g_tokenMenuScrollIdx == 1)
 				{
-					g_unk830CC4 = 3;
+					g_tokenCollectState = 3;
 					g_levelTransition = 1;
 					g_levelTransitionTimer = 1000;
 					AudioManager::PlaySoundEffect(169, 0);
@@ -6822,7 +6822,7 @@ namespace Toy2
 				{
 					Camera::g_inCutscene &= ~1;
 					g_buzzActor.actorFlags &= ~4;
-					g_unk830CC4 = 0;
+					g_tokenCollectState = 0;
 					Camera::g_cutsceneTimer = 0;
 					Camera::g_cameraBlendTimer = 64;
 					g_buzzActor.jumpState = 5;
@@ -6918,11 +6918,11 @@ namespace Toy2
 			int32_t offsetX = 0;
 			int32_t offsetY = 0;
 
-			if (g_unk52AD64 < 100)
+			if (g_challengeCounter < 100)
 			{
-				Renderer::Sprite::DrawTile(250, slide6 + 24, 3, 3 - g_unk52AD64);
+				Renderer::Sprite::DrawTile(250, slide6 + 24, 3, 3 - g_challengeCounter);
 
-				if (g_unk52AD64 == 2)
+				if (g_challengeCounter == 2)
 				{
 					tick64Acc = g_tickAccumulators.tick64Acc;
 
@@ -6942,12 +6942,12 @@ namespace Toy2
 			if (! g_isPaused)
 				AudioManager::PlaySoundEffect(94, 0);
 
-			if (g_unk830D4C < 0)
+			if (g_challengeCollectionCount < 0)
 			{
 			LBL_DRAW_CHALLENGE_TIMER_DIGITS:
-				digits = g_unk52AD64 - 100;
-				digitsLow = (g_unk52AD64 - 100) / 10;
-				Renderer::Sprite::DrawTile(offsetY + 243, slide6 + 24, 3, (g_unk52AD64 - 100) / 10);
+				digits = g_challengeCounter - 100;
+				digitsLow = (g_challengeCounter - 100) / 10;
+				Renderer::Sprite::DrawTile(offsetY + 243, slide6 + 24, 3, (g_challengeCounter - 100) / 10);
 				Renderer::Sprite::DrawTile(offsetY + 257, slide6 + 24, 3, digits - 10 * digitsLow);
 				tokenColor = 0x80;
 
@@ -6959,7 +6959,7 @@ namespace Toy2
 				offsetX = -20;
 				offsetY = -32;
 
-				if (g_unk830D4C == 5)
+				if (g_challengeCollectionCount == 5)
 				{
 					pulse = g_tickAccumulators.tick32Acc & 0x1F;
 
@@ -6976,7 +6976,7 @@ namespace Toy2
 					tokenColor = 0x80;
 				}
 
-				Renderer::Sprite::DrawTile(302, slide6 + 32, 3, (int16_t)g_unk830D4C);
+				Renderer::Sprite::DrawTile(302, slide6 + 32, 3, (int16_t)g_challengeCollectionCount);
 
 			LBL_DRAW_QUEST_ICON:
 				Renderer::Sprite::DrawColouredFixed(160, slide6 + 16, 51, 0, tokenColor, tokenColor, tokenColor);
@@ -7015,7 +7015,7 @@ namespace Toy2
 
 			if (g_collectionCount == 5)
 			{
-				if (g_unk830E38 != 5)
+				if (g_lastCollectionCount != 5)
 				{
 					AudioManager::StartSoundSequenceOnActor(-5, (CreatureActor*)&g_buzzActor);
 					shown = g_collectionCount;
@@ -7039,7 +7039,7 @@ namespace Toy2
 			Renderer::Sprite::DrawColouredFixed(272 - offset5, slide5 + 16, 50, 0, flicker, flicker, flicker);
 		}
 
-		g_unk830E38 = g_collectionCount;
+		g_lastCollectionCount = g_collectionCount;
 		int32_t slide8 = TickSlide(8);
 
 		if (slide5 == 1)
@@ -7080,13 +7080,13 @@ namespace Toy2
 
 		if (slide2 <= 0)
 		{
-			int32_t coinFrame = Renderer::g_frameDelta + g_unk830CA0;
-			g_unk830CA0 += Renderer::g_frameDelta;
+			int32_t coinFrame = Renderer::g_frameDelta + g_hudCoinAnimTimer;
+			g_hudCoinAnimTimer += Renderer::g_frameDelta;
 
-			if (g_unk830CA0 >= 24)
+			if (g_hudCoinAnimTimer >= 24)
 			{
 				coinFrame = 0;
-				g_unk830CA0 = 0;
+				g_hudCoinAnimTimer = 0;
 			}
 
 			int16_t coinY = 224 - slide2;
@@ -7104,19 +7104,19 @@ namespace Toy2
 
 			int32_t spinCharge = 0;
 
-			if (Buzz::g_unk53C83C > 0)
-				spinCharge = Buzz::g_unk53C83C / 2;
+			if (Buzz::g_spinCharge > 0)
+				spinCharge = Buzz::g_spinCharge / 2;
 
 			int32_t spinFlashing = 0;
 			int32_t spinRed = 128;
 
-			if (Buzz::g_unk53C83C <= -120)
+			if (Buzz::g_spinCharge <= -120)
 			{
-				spinCharge = (Buzz::g_unk53C83C + 120) / -6;
+				spinCharge = (Buzz::g_spinCharge + 120) / -6;
 				spinFlashing = 1;
 			}
 
-			if (Buzz::g_unk53C83C >= 60)
+			if (Buzz::g_spinCharge >= 60)
 				spinFlashing = 1;
 
 			if (g_tickAccumulators.tick8Acc < 4 && spinFlashing)
@@ -7209,25 +7209,25 @@ namespace Toy2
 
 		if (slide7 <= 0)
 		{
-			int32_t bossBar = g_unk52B7E0;
+			int32_t bossBar = g_bossHealthBar;
 
-			if (g_unk52B7E0 >= 0)
+			if (g_bossHealthBar >= 0)
 			{
-				if (g_unk52B7E0 > 54)
+				if (g_bossHealthBar > 54)
 				{
 					bossBar = 54;
-					g_unk52B7E0 = 54;
+					g_bossHealthBar = 54;
 
 					goto LBL_DRAW_BOSS_FILL;
 				}
 
-				if (g_unk52B7E0 > 10)
+				if (g_bossHealthBar > 10)
 					goto LBL_DRAW_BOSS_FILL;
 			}
 			else
 			{
 				bossBar = 0;
-				g_unk52B7E0 = 0;
+				g_bossHealthBar = 0;
 			}
 
 			if (g_tickAccumulators.tick16Acc >= 8)
@@ -7512,36 +7512,36 @@ namespace Toy2
 			g_tickAccumulators.tick64Acc = tickAcc - 64;
 		}
 
-		int32_t feedbackActive = 0;
+		int32_t vibrationActive = 0;
 
-		if (g_feedbackTimerA > 0)
+		if (g_vibrationTimerA > 0)
 		{
-			g_feedbackTimerA -= Renderer::g_frameDelta;
-			feedbackActive = 1;
+			g_vibrationTimerA -= Renderer::g_frameDelta;
+			vibrationActive = 1;
 		}
 
-		if (g_feedbackTimerB <= 0)
+		if (g_vibrationTimerB <= 0)
 		{
-			g_feedbackTimerA_sub = 0;
+			g_vibrationStrength = 0;
 		}
 		else
 		{
-			g_feedbackTimerB -= Renderer::g_frameDelta;
-			feedbackActive |= g_feedbackTimerA_sub & 0xFE;
+			g_vibrationTimerB -= Renderer::g_frameDelta;
+			vibrationActive |= g_vibrationStrength & 0xFE;
 		}
 
-		if (g_demoMode != 1 && (SaveManager::g_save0Data.cameraType & SaveManager::CAMERA_PASSIVE))
+		if (g_demoMode != 1 && (SaveManager::g_save0Data.cameraType & SaveManager::VIBRATION_ON))
 		{
-			if (feedbackActive)
+			if (vibrationActive)
 			{
-				g_unk830D38 += Renderer::g_frameDelta;
+				g_vibrationActiveTimer += Renderer::g_frameDelta;
 
-				if (g_unk830D38 > 360)
-					g_unk830D38 = 300;
+				if (g_vibrationActiveTimer > 360)
+					g_vibrationActiveTimer = 300;
 			}
 			else
 			{
-				g_unk830D38 = 0;
+				g_vibrationActiveTimer = 0;
 			}
 		}
 
@@ -7661,15 +7661,15 @@ namespace Toy2
 		g_pauseMenuBlinkTimer = 0;
 		g_gameMenuScrollIdx = 0;
 		g_pauseMenuType = MENU_MAIN;
-		g_feedbackTimerA = 0;
-		g_feedbackTimerB = 0;
-		g_feedbackTimerA_sub = 0;
+		g_vibrationTimerA = 0;
+		g_vibrationTimerB = 0;
+		g_vibrationStrength = 0;
 		Nu3D::Camera::g_targetTintBlue = 0;
 		Nu3D::Camera::g_targetTintGreen = 0;
 		Nu3D::Camera::g_targetTintRed = 0;
 		Nu3D::Camera::g_targetTintFadeSpeed = 0;
 		g_randDatBufferPtr = g_randDatBuffer;
-		g_unk52B7E0 = 54;
+		g_bossHealthBar = 54;
 		g_hudWidgetPositions[3] = 0;
 		g_hudWidgetPositions[4] = 0;
 		g_hudWidgetPositions[5] = 0;
@@ -7698,15 +7698,15 @@ namespace Toy2
 
 		Actor::g_activeActorArray[0] = 0;
 		g_collectionCount = 0;
-		g_unk830E38 = 0;
-		g_unk830D4C = -1;
-		g_unk50A0BC = 900;
-		g_unk50A0B0 = 206;
+		g_lastCollectionCount = 0;
+		g_challengeCollectionCount = -1;
+		g_idleSoundTimer = 900;
+		g_idleSoundIndex = 206;
 		g_underwaterTintBlue = 128;
 		g_underwaterTintGreen = 128;
 		g_underwaterTintRed = 128;
-		g_unk52F2F8 = 0;
-		g_unk52AD64 = 0;
+		g_challengeState = 0;
+		g_challengeCounter = 0;
 
 		InitializeLevelVariables(levelIndex);
 		Gadget::InitLevelUnlockGeometry();
@@ -7726,9 +7726,9 @@ namespace Toy2
 		SaveManager::g_curLevelTokenData = levelTokenData;
 		SaveManager::g_saveUnlocksCache = (uint8_t)SaveManager::g_save0Data.unlocks;
 		g_unk830D44 = 0;
-		g_unk830D38 = 0;
-		g_unk830C90 = 0;
-		g_unk830E2C = (Nu3D::Particles::ParticleInstance*)-1;
+		g_vibrationActiveTimer = 0;
+		g_pendingPickupTimer = 0;
+		g_fireChargeParticle = (Nu3D::Particles::ParticleInstance*)-1;
 
 		// the level music, every third level is a boss and has its own
 		if (g_levelFileIndex > 0 && g_levelFileIndex < 16 && g_levelIndex < 15 && g_levelFileIndex % 3)
@@ -7788,7 +7788,7 @@ namespace Toy2
 			// demo playback
 			if (demoMode == 1)
 			{
-				g_unk52AD84 = curButtons;
+				g_demoPlayerButtons = curButtons;
 
 				bool runLengthEnded = g_demoInputRunLength - 1 < 0;
 				--g_demoInputRunLength;
@@ -7859,7 +7859,7 @@ namespace Toy2
 					demoMode = g_demoMode;
 				}
 
-				if (demoMode && g_unk52AD84 && ! g_levelTransition)
+				if (demoMode && g_demoPlayerButtons && ! g_levelTransition)
 				{
 					g_levelTransition = 4;
 					g_levelTransitionTimer = 46;
@@ -7879,7 +7879,7 @@ namespace Toy2
 			if (demoMode)
 				goto LABEL_49;
 
-			if (g_unk830CC4 == 9)
+			if (g_tokenCollectState == 9)
 				goto LABEL_45;
 
 			goto LABEL_46;
@@ -7903,7 +7903,7 @@ namespace Toy2
 				g_quitToTitleFlag = 0;
 				AudioManager::PlaySoundEffect(61, 0);
 
-				memcpy(&g_unk830CB0, &Camera::g_activeCameraTransform, sizeof(g_unk830CB0));
+				memcpy(&g_pauseCameraTransform, &Camera::g_activeCameraTransform, sizeof(g_pauseCameraTransform));
 				g_devCamState = 3780;
 			}
 
@@ -7992,7 +7992,7 @@ namespace Toy2
 
 				do
 				{
-					if ((actor->actorFlags & 1) != 0 && (actor->creatureRam->defenseMode & 4) != 0 && actor->unkVar29 >= 0)
+					if ((actor->actorFlags & 1) != 0 && (actor->creatureRam->defenseMode & 4) != 0 && actor->killTimer >= 0)
 					{
 						int32_t deltaZ = (actor->transform.pos.z - origin->pos.z) >> 5;
 						int32_t deltaY = (actor->transform.pos.y - origin->pos.y) >> 5;
@@ -8021,7 +8021,7 @@ namespace Toy2
 				{
 					int16_t targetYaw = autoAimActor->transform.angles.yaw;
 					int32_t sinFacing = Numerics::g_sinCosLUT[(targetYaw - 2048) & 0xFFF] >> 2;
-					int16_t* attachOffset = (int16_t*)(autoAimActor->unkVar34 + 16 * autoAimActor->primaryAnimIdx);
+					int16_t* attachOffset = (int16_t*)(autoAimActor->attachBone + 16 * autoAimActor->primaryAnimIdx);
 					int32_t cosFacing = Numerics::g_sinCosLUT[(targetYaw - 1024) & 0xFFF] >> 2;
 					int32_t attachZ = attachOffset[2];
 

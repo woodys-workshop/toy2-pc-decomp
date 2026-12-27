@@ -59,37 +59,37 @@ namespace Toy2
 		};
 
 		// GLOBAL: TOY2 0x00830D1C
-		int32_t g_unk830D1C;
+		int32_t g_questRewardGiven;
 
 		// GLOBAL: TOY2 0x00830C98
-		int32_t g_unk830C98;
+		int32_t g_questRewardSoundTimer;
 
 		// GLOBAL: TOY2 0x00830D40
 		int32_t g_periodicHintSoundTimer;
 
 		// GLOBAL: TOY2 0x00830D34
-		int32_t g_unk830D34;
+		int32_t g_itemReturnSoundTimer;
 
 		// GLOBAL: TOY2 0x00830D24
-		int32_t g_unk830D24;
+		int32_t g_nextHintIdx;
 
 		// GLOBAL: TOY2 0x00830CA4
-		int32_t g_unk830CA4;
+		int32_t g_rotatingHintSoundTimer;
 
 		// GLOBAL: TOY2 0x00830D48
-		int32_t g_unk830D48;
+		int32_t g_missingPartNode;
 
 		// FUNCTION: TOY2 0x004A2080
 		void InitLevelUnlockGeometry()
 		{
 			uint8_t unlockMask = g_levelGadgets[g_levelFileIndex - 1].unlockMask;
 
-			g_unk830D1C = 0;
-			g_unk830C98 = 200;
+			g_questRewardGiven = 0;
+			g_questRewardSoundTimer = 200;
 			g_periodicHintSoundTimer = 250;
-			g_unk830D34 = 150;
-			g_unk830D24 = -1;
-			g_unk830CA4 = 100;
+			g_itemReturnSoundTimer = 150;
+			g_nextHintIdx = -1;
+			g_rotatingHintSoundTimer = 100;
 
 			Levels::RecordData* recordData;
 			Levels::Type63* object;
@@ -143,7 +143,7 @@ namespace Toy2
 
 						if (objectIdx >= Levels::g_recordData[63]->recordCount)
 						{
-							g_unk830D48 = 0;
+							g_missingPartNode = 0;
 							goto LABEL_6;
 						}
 					}
@@ -152,19 +152,19 @@ namespace Toy2
 					recordData = Levels::g_recordData[63];
 				}
 
-				g_unk830D48 = 0;
+				g_missingPartNode = 0;
 			}
 			else
 			{
 				int32_t nodeIdx = g_levelGadgets[g_levelFileIndex - 1].nodeIdx;
 
-				g_unk830D48 = nodeIdx;
+				g_missingPartNode = nodeIdx;
 
 				if (nodeIdx)
 				{
 					HideModelNode(9, nodeIdx);
 
-					if (g_unk830D48 == 1)
+					if (g_missingPartNode == 1)
 					{
 						HideModelNode(9, 11);
 						HideModelNode(9, 12);

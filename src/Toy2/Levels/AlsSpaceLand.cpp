@@ -125,7 +125,7 @@ namespace Toy2
 		int32_t g_clawState;
 
 		// GLOBAL: TOY2 0x0052FB8C
-		int32_t g_unk52FB8C;
+		int32_t g_cupDropped;
 
 		// GLOBAL: TOY2 0x0052FB90
 		int32_t g_laserTimer[2];
@@ -146,16 +146,16 @@ namespace Toy2
 		int32_t g_laserWaypointIdx[2];
 
 		// GLOBAL: TOY2 0x0052FA58
-		int32_t g_unk52FA58;
+		int32_t g_tintBlink;
 
 		// GLOBAL: TOY2 0x0052FA88
-		int32_t g_unk52FA88;
+		int32_t g_lastBossPhase;
 
 		// GLOBAL: TOY2 0x0052FA8C
-		int32_t g_unk52FA8C;
+		int32_t g_hitFlashTimer;
 
 		// GLOBAL: TOY2 0x0052FAE0
-		int32_t g_unk52FAE0;
+		int32_t g_bossState;
 
 		// GLOBAL: TOY2 0x0052FB7C
 		int32_t g_unk52FB7C;
@@ -169,7 +169,7 @@ namespace Toy2
 			Collectables::Init(g_unk4F2F0C, 65);
 			Collectables::Activate(3, 1);
 			Buzz::g_underwaterYLevel = 0;
-			Buzz::g_unk830D30 = 0;
+			Buzz::g_prevBuzzY = 0;
 			Buzz::g_currentFluidType = 0;
 			g_unk52FA80 = (Levels::Type63*)(Collectables::g_pickupSlots[3].yPosPtr - 1);
 			g_unk52FA80->props.flags &= 0x80u;
@@ -209,16 +209,16 @@ namespace Toy2
 			g_unk52FB6C = 0;
 			g_unk52FB68 = 0;
 			g_unk52FB70 = 0;
-			g_unk52FB8C = 0;
+			g_cupDropped = 0;
 			g_unk52FB80 = 0;
 			g_unk52FB7C = 60;
-			g_unk52FAE0 = 0;
-			g_unk52FA58 = 0;
-			g_unk52FA8C = 0;
-			g_unk52FA88 = g_levelActors[40].actorPhase;
+			g_bossState = 0;
+			g_tintBlink = 0;
+			g_hitFlashTimer = 0;
+			g_lastBossPhase = g_levelActors[40].actorPhase;
 			Nu3D::Link::SetPositionRawAndCommit(25, -10861, -18786, 9697);
-			g_unk52F2F8 = 0;
-			g_unk52AD64 = 3;
+			g_challengeState = 0;
+			g_challengeCounter = 3;
 		}
 
 		// FUNCTION: TOY2 0x00422D20
@@ -441,10 +441,10 @@ namespace Toy2
 			{
 				g_levelActors[1].actorFlags &= ~0x200u;
 
-				if (! g_unk52F2F8)
+				if (! g_challengeState)
 				{
-					g_unk52F2F8 = 1;
-					g_unk52AD64 = 2;
+					g_challengeState = 1;
+					g_challengeCounter = 2;
 					Dialogue::Begin(1, 12, "hi buzz! if you can beat me to the end of the ^zipline^ course i will give you a pizza planet ^token^!", -1, 0, -1);
 					*(uint8_t*)&g_levelActors[1].actorFlags &= 127u;
 					g_unk52FADC = 0;
@@ -452,14 +452,14 @@ namespace Toy2
 				}
 			}
 
-			if (g_unk52F2F8 == 1)
+			if (g_challengeState == 1)
 			{
 				if (Renderer::g_enableCinematicBars)
 					goto LABEL_21;
-				g_unk52F2F8 = 2;
+				g_challengeState = 2;
 				g_unk52FAD8 = 1;
 			}
-			else if (g_unk52F2F8 != 2)
+			else if (g_challengeState != 2)
 			{
 				goto LABEL_21;
 			}
@@ -471,15 +471,15 @@ namespace Toy2
 
 				if (Actor::IsInsideBounds(&g_buzzActor.transform.pos, -468572, -393436, 76232, 102728))
 				{
-					g_unk52F2F8 = 3;
-					g_unk52AD64 = 3;
+					g_challengeState = 3;
+					g_challengeCounter = 3;
 					Collectables::Activate(2, 0);
 					goto LABEL_21;
 				}
 
 				if (! Actor::IsInsideBounds(&g_buzzActor.transform.pos, -37452, -8268, -392596, -252820))
 				LABEL_20:
-					g_unk52F2F8 = 4;
+					g_challengeState = 4;
 			}
 		LABEL_21:
 
@@ -497,7 +497,7 @@ namespace Toy2
 					g_unk52FADC = 3000;
 				}
 
-				if (g_unk52F2F8 == 2)
+				if (g_challengeState == 2)
 				{
 					AudioManager::g_pitchArray[0] = v6 + 2048;
 					AudioManager::PlaySoundEffect(126, &g_levelActors[1].transform.pos);
@@ -516,8 +516,8 @@ namespace Toy2
 					v4 = (v8 << 16) - 65537;
 					g_unk52FAD8 = v4;
 
-					if (g_unk52F2F8 != 3)
-						g_unk52F2F8 = 4;
+					if (g_challengeState != 3)
+						g_challengeState = 4;
 				}
 			}
 			else
@@ -540,12 +540,12 @@ namespace Toy2
 
 			g_unk52FA84 = (g_unk52FA84 + 32 * v5) & 0xFFF;
 
-			if (g_unk52F2F8 == 4 && (g_levelActors[1].actorFlags & 2) == 0)
+			if (g_challengeState == 4 && (g_levelActors[1].actorFlags & 2) == 0)
 			{
 				g_levelActors[1].actorPhase = 0;
 				g_unk52FAD8 = 0;
 				g_unk52FADC = 0;
-				g_unk52F2F8 = 0;
+				g_challengeState = 0;
 			}
 			if (Actor::IsInsideBounds(&g_buzzActor.transform.pos, 171683, 633635, -455667, -25203))
 			{
@@ -574,7 +574,7 @@ namespace Toy2
 				++g_randDatBufferPtr;
 			}
 
-			if (g_buzzActor.collisionFlags && Buzz::g_groundSlamTicker && Buzz::g_unk52B81C == 8)
+			if (g_buzzActor.collisionFlags && Buzz::g_groundSlamTicker && Buzz::g_surfaceQuality == 8)
 			{
 				v17 = g_unk52FAE4;
 
@@ -588,7 +588,7 @@ namespace Toy2
 
 				Nu3D::Link::SetScaleFromFixedOffsets(13, 0, 0, 0);
 				Nu3D::Link::SetScaleFromFixedOffsets(14, 4096, 4096, 4096);
-				Levels::Method3(0, 1);
+				Levels::HideIcon(0, 1);
 				l_randByte1 = g_clawSwingZ;
 			}
 
@@ -865,14 +865,14 @@ namespace Toy2
 				}
 			}
 
-			if (! g_unk52FB8C)
+			if (! g_cupDropped)
 			{
 				Nu3D::Link::SetRotationRelative8bit(19, Numerics::g_sinCosLUT[64 * g_tickAccumulators.tick64Acc] >> 7, 0, 0);
 				if (g_buzzActor.transform.pos.y < -109317 && g_buzzActor.collisionFlags
 					&& Actor::IsInsideBounds(&g_buzzActor.transform.pos, 431100, 480252, 307948, 341740))
 				{
 					MoveableObject::g_moveableObjects[2].pushState = -1;
-					g_unk52FB8C = 1;
+					g_cupDropped = 1;
 					Nu3D::Link::SetRotationRelative8bit(19, 0, 0, 0);
 				}
 			}
@@ -967,14 +967,14 @@ namespace Toy2
 				}
 			}
 
-			v44 = g_unk52FAE0;
+			v44 = g_bossState;
 
-			if (! g_unk52FAE0)
+			if (! g_bossState)
 			{
 				if (! g_buzzActor.collisionFlags || g_curSectorCopy2 != 5 || g_buzzActor.transform.pos.y <= -162432)
 					goto LABEL_150;
 
-				g_unk52FAE0 = 1;
+				g_bossState = 1;
 				Dialogue::Begin(
 					40,
 					17,
@@ -982,7 +982,7 @@ namespace Toy2
 					-1,
 					0,
 					-1);
-				v44 = g_unk52FAE0;
+				v44 = g_bossState;
 			}
 
 			if (v44 == 1)
@@ -991,12 +991,12 @@ namespace Toy2
 					goto LABEL_150;
 
 				g_unk830D44 = 180;
-				g_unk52FAE0 = 2;
+				g_bossState = 2;
 				g_levelActors[40].movementData = Actor::g_movementData[35] + 14;
-				g_levelActors[40].unkShort1 = 0;
+				g_levelActors[40].scriptWaitTimer = 0;
 
 				g_levelActors[40].creatureRam->initialFacingAngle = 0;
-				v44 = g_unk52FAE0;
+				v44 = g_bossState;
 				g_levelActors[40].unkShort4 = 400;
 				g_unk52FB9C = 600;
 			}
@@ -1005,7 +1005,7 @@ namespace Toy2
 			{
 				if (v44 < 120)
 				{
-					g_unk52FAE0 = (int32_t)Renderer::g_frameDelta + v44;
+					g_bossState = (int32_t)Renderer::g_frameDelta + v44;
 					PlayLevelMusic();
 					return;
 				}
@@ -1013,7 +1013,7 @@ namespace Toy2
 				if (v44 != 200)
 				{
 					Collectables::Activate(4, 0);
-					g_unk52FAE0 = 200;
+					g_bossState = 200;
 				}
 			}
 		LABEL_150:

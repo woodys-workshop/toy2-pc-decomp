@@ -30,7 +30,7 @@ namespace Toy2
 			{
 				Levels::PortalQuad* quad = (Levels::PortalQuad*)Levels::g_recordData[recordIdx];
 
-				if (quad && Levels::g_datContents[portal->categoryIdx].unkByte1 < a6)
+				if (quad && Levels::g_datContents[portal->categoryIdx].visibility < a6)
 				{
 					// the original passes two more pointers to ProjectQuad, one of them is read back as the flags below and it is never written
 					int32_t flags;
@@ -234,11 +234,11 @@ namespace Toy2
 						{
 							if (clipCount >= 32)
 							{
-								Levels::g_datContents[portal->categoryIdx].unkByte1 = 0;
+								Levels::g_datContents[portal->categoryIdx].visibility = 0;
 							}
 							else
 							{
-								Levels::g_datContents[portal->categoryIdx].unkByte1 = a6;
+								Levels::g_datContents[portal->categoryIdx].visibility = a6;
 								Levels::g_datContents[portal->categoryIdx].unkByte3 = portal->recordIdx;
 
 								if ((clipCount & 3) != 0)
@@ -347,7 +347,7 @@ namespace Toy2
 					}
 					else
 					{
-						Levels::g_datContents[portal->categoryIdx].unkByte1 = 0;
+						Levels::g_datContents[portal->categoryIdx].visibility = 0;
 					}
 				}
 

@@ -202,7 +202,7 @@ namespace Nu3D
 							int32_t previousModulation;
 
 							if ((flags & 4) != 0)
-								previousModulation = Renderer::Set9F5FF8(1);
+								previousModulation = Renderer::EnableLighting(1);
 
 							if ((creature->nodeFlags[curNode] & 2) != 0)
 							{
@@ -223,7 +223,7 @@ namespace Nu3D
 							}
 
 							if ((creature->nodeFlags[curNode] & 4) != 0)
-								Renderer::Set9F5FF8(previousModulation);
+								Renderer::EnableLighting(previousModulation);
 						}
 					}
 

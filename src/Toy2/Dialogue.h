@@ -17,7 +17,7 @@ namespace Toy2
 		extern int32_t g_subtitleFontPage;
 		extern int32_t g_subtitleScroll;
 		extern int32_t g_unk50A110;
-		extern int32_t g_unk50A518;
+		extern int32_t g_subtitleActive;
 		extern int32_t g_dialogueScript[23];
 
 		int32_t WrapSubtitleText(char* text);

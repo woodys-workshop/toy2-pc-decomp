@@ -6,9 +6,9 @@ namespace Toy2
 {
 	namespace AndysNeighborhood
 	{
-		extern int32_t g_unk52F63C;
+		extern int32_t g_zKiteFlash;
 		extern int32_t g_unk52F65C;
-		extern int32_t g_unk52F664;
+		extern int32_t g_zKiteState;
 		extern int32_t g_zKiteFlashTimer;
 		extern int32_t g_zKitePhase;
 		extern int32_t g_zKiteYawPhase;
