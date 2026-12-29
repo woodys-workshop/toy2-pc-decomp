@@ -130,9 +130,9 @@ def parse_functions_map(functions_map_path):
 
 
 def count_progress(namespace_filter=None, verbose=False):
-    functions_map_path = Path("tools/Resources/functions_map.txt")
+    functions_map_path = Path("resources/functions_map.txt")
     if not functions_map_path.exists():
-        print("Error: tools/Resources/functions_map.txt not found!")
+        print("Error: resources/functions_map.txt not found!")
         return
 
     try:

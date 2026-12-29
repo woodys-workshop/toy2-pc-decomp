@@ -18,6 +18,8 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/external/include)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/external/include/directx6/media)
 
+set(TOY2_LIBS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/libs)
+
 # The git hash is shown on screen. Version.h is only rewritten when the hash changes, so it won't rebuild everything
 set(TOY2_GIT_HASH "unknown")
 find_package(Git QUIET)
@@ -278,12 +280,12 @@ add_executable(toy2decomp WIN32
 
 # Explicit SDK paths prevent fallback to the older libraries bundled with VC98.
 target_link_libraries(toy2decomp PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/external/libs/directx6/ddraw.lib
-    ${CMAKE_CURRENT_SOURCE_DIR}/external/libs/directx6/dxguid.lib
+    ${TOY2_LIBS_DIR}/directx6/ddraw.lib
+    ${TOY2_LIBS_DIR}/directx6/dxguid.lib
     winmm
-    ${CMAKE_CURRENT_SOURCE_DIR}/external/libs/directx6/dinput.lib
-    ${CMAKE_CURRENT_SOURCE_DIR}/external/libs/directx6/dsound.lib
-    ${CMAKE_CURRENT_SOURCE_DIR}/external/libs/directx6/amstrmid.lib
+    ${TOY2_LIBS_DIR}/directx6/dinput.lib
+    ${TOY2_LIBS_DIR}/directx6/dsound.lib
+    ${TOY2_LIBS_DIR}/directx6/amstrmid.lib
 )
 
 set_target_properties(toy2decomp PROPERTIES OUTPUT_NAME "toy2")
