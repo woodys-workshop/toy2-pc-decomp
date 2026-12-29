@@ -630,23 +630,19 @@ namespace AudioManager
 	STATIC_ASSERT(sizeof(MMCKINFO) == 0x14);
 	STATIC_ASSERT(sizeof(MMIOINFO) == 0x48);
 
-	BOOL riffCopyChunk(HMMIO hmmioSrc, HMMIO hmmioDst, const LPMMCKINFO lpck);
-
 	// FUNCTION: TOY2 0x004A3F10 [MATCHED]
 	int32_t WaveOpenFile(char* pszFileName, HMMIO* phmmioIn, WAVEFORMATEX** ppwfxInfo, MMCKINFO* pckInRIFF)
 	{
-		HMMIO hmmioIn;
 		MMCKINFO ckIn;
 		PCMWAVEFORMAT pcmWaveFormat;
 		WORD cbExtraAlloc;
-		int32_t nError;
-		FILE* fileHandle;
 
 		*ppwfxInfo = NULL;
-		nError = 0;
-		hmmioIn = NULL;
 
-		fileHandle = fopen(pszFileName, "rb");
+		int32_t nError = 0;
+		HMMIO hmmioIn = NULL;
+
+		FILE* fileHandle = fopen(pszFileName, "rb");
 		if (! fileHandle || (fclose(fileHandle), hmmioIn = mmioOpen(pszFileName, NULL, MMIO_ALLOCBUF | MMIO_READ), hmmioIn == NULL))
 		{
 			nError = ER_CANNOTOPEN;
@@ -733,11 +729,11 @@ namespace AudioManager
 	// FUNCTION: TOY2 0x004A40F0 [MATCHED]
 	int32_t WaveStartDataRead(HMMIO* phmmioIn, MMCKINFO* pckIn, MMCKINFO* pckInRIFF)
 	{
-		int32_t nError;
-
 		mmioSeek(*phmmioIn, pckInRIFF->dwDataOffset + sizeof(FOURCC), SEEK_SET);
 		pckIn->ckid = mmioFOURCC('d', 'a', 't', 'a');
-		if ((nError = mmioDescend(*phmmioIn, pckIn, pckInRIFF, MMIO_FINDCHUNK)) != 0)
+
+		int32_t nError = mmioDescend(*phmmioIn, pckIn, pckInRIFF, MMIO_FINDCHUNK);
+		if (nError != 0)
 			goto ERROR_READING_WAVE;
 
 		goto LBL_CLEANUP;
@@ -751,11 +747,11 @@ namespace AudioManager
 	int32_t WaveReadFile(HMMIO hmmioIn, UINT cbRead, BYTE* pbDest, MMCKINFO* pckIn, UINT* cbActualRead)
 	{
 		MMIOINFO mmioinfoIn;
-		int32_t nError;
 		UINT cT;
 		UINT cbDataIn;
 
-		if ((nError = mmioGetInfo(hmmioIn, &mmioinfoIn, 0)) != 0)
+		int32_t nError = mmioGetInfo(hmmioIn, &mmioinfoIn, 0);
+		if (nError != 0)
 			goto ERROR_CANNOT_READ;
 
 		cbDataIn = cbRead;
@@ -815,12 +811,10 @@ namespace AudioManager
 	// FUNCTION: TOY2 0x004A4240
 	int32_t WaveCreateFile(char* pszFileName, HMMIO* phmmioOut, WAVEFORMATEX* pwfxDest, MMCKINFO* pckOut, MMCKINFO* pckOutRIFF)
 	{
-		int32_t nError;
-		DWORD dwFactChunk;
 		MMCKINFO ckOut1;
 
-		dwFactChunk = (DWORD)-1;
-		nError = 0;
+		DWORD dwFactChunk = (DWORD)-1;
+		int32_t nError = 0;
 
 		*phmmioOut = mmioOpen(pszFileName, NULL, MMIO_ALLOCBUF | MMIO_READWRITE | MMIO_CREATE);
 		if (*phmmioOut == NULL)
@@ -880,11 +874,11 @@ namespace AudioManager
 	// FUNCTION: TOY2 0x004A4360
 	int32_t WaveStartDataWrite(HMMIO* phmmioOut, MMCKINFO* pckOut, MMIOINFO* pmmioinfoOut)
 	{
-		int32_t nError;
-
 		pckOut->ckid = mmioFOURCC('d', 'a', 't', 'a');
 		pckOut->cksize = 0;
-		if ((nError = mmioCreateChunk(*phmmioOut, pckOut, 0)) != 0)
+
+		int32_t nError = mmioCreateChunk(*phmmioOut, pckOut, 0);
+		if (nError != 0)
 			return nError;
 
 		nError = mmioGetInfo(*phmmioOut, pmmioinfoOut, 0);
@@ -895,11 +889,10 @@ namespace AudioManager
 	int32_t WaveWriteFile(HMMIO hmmioOut, UINT cbWrite, BYTE* pbSrc, MMCKINFO* pckOut, UINT* cbActualWrite, MMIOINFO* pmmioinfoOut)
 	{
 		int32_t nError = 0;
-		UINT cT;
 
 		*cbActualWrite = 0;
 
-		for (cT = 0; cT < cbWrite; cT++)
+		for (UINT cT = 0; cT < cbWrite; cT++)
 		{
 			if (pmmioinfoOut->pchNext == pmmioinfoOut->pchEndWrite)
 			{
@@ -921,13 +914,13 @@ namespace AudioManager
 	// FUNCTION: TOY2 0x004A4410
 	int32_t WaveCloseWriteFile(HMMIO* phmmioOut, MMCKINFO* pckOut, MMCKINFO* pckOutRIFF, MMIOINFO* pmmioinfoOut, DWORD cSamples)
 	{
-		int32_t nError;
-
 		if (*phmmioOut == NULL)
 			return 0;
 
 		pmmioinfoOut->dwFlags |= MMIO_DIRTY;
-		if ((nError = mmioSetInfo(*phmmioOut, pmmioinfoOut, 0)) != 0)
+
+		int32_t nError = mmioSetInfo(*phmmioOut, pmmioinfoOut, 0);
+		if (nError != 0)
 			goto ERROR_CANNOT_WRITE;
 
 		if ((nError = mmioAscend(*phmmioOut, pckOut, 0)) != 0)
@@ -959,51 +952,12 @@ namespace AudioManager
 		return nError;
 	}
 
-	// FUNCTION: TOY2 0x004A44F0
-	int32_t WaveCopyUselessChunks(HMMIO* phmmioIn, MMCKINFO* pckIn, MMCKINFO* pckInRiff, HMMIO* phmmioOut, MMCKINFO* pckOut, MMCKINFO* pckOutRiff)
-	{
-		int32_t nError;
-
-		if ((nError = mmioSeek(*phmmioIn, pckInRiff->dwDataOffset + sizeof(FOURCC), SEEK_SET)) == -1)
-		{
-			nError = ER_CANNOTREAD;
-			goto ERROR_IN_PROC;
-		}
-
-		nError = 0;
-
-		while (mmioDescend(*phmmioIn, pckIn, pckInRiff, 0) == 0)
-		{
-			if (pckIn->dwDataOffset + pckIn->cksize > pckInRiff->dwDataOffset + pckInRiff->cksize)
-				goto ERROR_IN_PROC;
-
-			switch (pckIn->ckid)
-			{
-				case mmioFOURCC('p', 'l', 's', 't'):
-				case mmioFOURCC('D', 'I', 'S', 'P'):
-					riffCopyChunk(*phmmioIn, *phmmioOut, pckIn);
-					break;
-			}
-
-			mmioAscend(*phmmioIn, pckIn, 0);
-		}
-
-	ERROR_IN_PROC:
-		{
-			int32_t nErrorT;
-			nErrorT = mmioSeek(*phmmioIn, pckInRiff->dwDataOffset + sizeof(FOURCC), SEEK_SET);
-		}
-
-		return nError;
-	}
-
 	// FUNCTION: TOY2 0x004A45B0
 	BOOL riffCopyChunk(HMMIO hmmioSrc, HMMIO hmmioDst, const LPMMCKINFO lpck)
 	{
 		MMCKINFO ck;
-		HPSTR hpBuf;
 
-		hpBuf = (HPSTR)GlobalAllocPtr(GHND, lpck->cksize);
+		HPSTR hpBuf = (HPSTR)GlobalAllocPtr(GHND, lpck->cksize);
 		if (! hpBuf)
 			return FALSE;
 
@@ -1033,20 +987,56 @@ namespace AudioManager
 		return FALSE;
 	}
 
+	// FUNCTION: TOY2 0x004A44F0
+	int32_t WaveCopyUselessChunks(HMMIO* phmmioIn, MMCKINFO* pckIn, MMCKINFO* pckInRiff, HMMIO* phmmioOut, MMCKINFO* pckOut, MMCKINFO* pckOutRiff)
+	{
+		int32_t nError = mmioSeek(*phmmioIn, pckInRiff->dwDataOffset + sizeof(FOURCC), SEEK_SET);
+		if (nError == -1)
+		{
+			nError = ER_CANNOTREAD;
+			goto ERROR_IN_PROC;
+		}
+
+		nError = 0;
+
+		while (mmioDescend(*phmmioIn, pckIn, pckInRiff, 0) == 0)
+		{
+			if (pckIn->dwDataOffset + pckIn->cksize > pckInRiff->dwDataOffset + pckInRiff->cksize)
+				goto ERROR_IN_PROC;
+
+			switch (pckIn->ckid)
+			{
+				case mmioFOURCC('p', 'l', 's', 't'):
+				case mmioFOURCC('D', 'I', 'S', 'P'):
+					riffCopyChunk(*phmmioIn, *phmmioOut, pckIn);
+					break;
+			}
+
+			mmioAscend(*phmmioIn, pckIn, 0);
+		}
+
+	ERROR_IN_PROC:
+		{
+			int32_t nErrorT = mmioSeek(*phmmioIn, pckInRiff->dwDataOffset + sizeof(FOURCC), SEEK_SET);
+		}
+
+		return nError;
+	}
+
 	// FUNCTION: TOY2 0x004A4680
 	int32_t WaveLoadFile(char* pszFileName, UINT* cbSize, DWORD* unusedSampleCount, WAVEFORMATEX** ppwfxInfo, BYTE** ppbData)
 	{
 		HMMIO hmmioIn;
 		MMCKINFO ckInRiff;
 		MMCKINFO ckIn;
-		int32_t nError;
 		UINT cbActualRead;
 
 		*ppbData = NULL;
 		*ppwfxInfo = NULL;
 		*cbSize = 0;
 
-		if ((nError = WaveOpenFile(pszFileName, &hmmioIn, ppwfxInfo, &ckInRiff)) != 0)
+		int32_t nError = WaveOpenFile(pszFileName, &hmmioIn, ppwfxInfo, &ckInRiff);
+		if (nError != 0)
 		{
 			Logger::DebugLog("Unable to open %s\r\n", pszFileName);
 			goto ERROR_LOADING;
@@ -1098,9 +1088,9 @@ namespace AudioManager
 		MMCKINFO ckOutRIFF;
 		MMIOINFO mmioinfoOut;
 		UINT cbActualWrite;
-		int32_t nError;
 
-		if ((nError = WaveCreateFile(pszFileName, &hmmioOut, pwfxDest, &ckOut, &ckOutRIFF)) != 0)
+		int32_t nError = WaveCreateFile(pszFileName, &hmmioOut, pwfxDest, &ckOut, &ckOutRIFF);
+		if (nError != 0)
 			goto ERROR_SAVING;
 
 		if ((nError = WaveStartDataWrite(&hmmioOut, &ckOut, &mmioinfoOut)) != 0)
