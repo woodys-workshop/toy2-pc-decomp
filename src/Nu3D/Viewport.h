@@ -12,29 +12,26 @@ namespace Nu3D
 	{
 		struct ViewportRect
 		{
-			float top;
-			float bottom;
 			float left;
+			float top;
 			float right;
+			float bottom;
 		};
 
 		struct ViewportRectAlt
 		{
-			float left;
 			float top;
-			float right;
+			float left;
 			float bottom;
+			float right;
 		};
 
 		struct FustrumInfo
 		{
-			int32_t unkInt1; // 0x0
-			int32_t unkInt2; // 0x4
-			int32_t unkInt3; // 0x8
-			int32_t fustrumCount; // 0xC
-			int32_t unkInt5; // 0x10
-			int32_t drawPortalOutlines; // 0x14
-			int32_t clipViewport; // 0x18
+			int32_t fustrumCount; // 0x0
+			int32_t unkInt5; // 0x4
+			int32_t drawPortalOutlines; // 0x8
+			int32_t clipViewport; // 0xC
 		};
 
 		struct FrustumData
@@ -47,15 +44,17 @@ namespace Nu3D
 			Plane rightPlane;
 			Plane topPlane;
 			Plane bottomPlane;
-			uint8_t unusedData[372];
+			Plane additionalPlanes[24];
 		};
 
 		// snapshot of the frustum planes + clip rect, used to restore the view after rendering through a portal
 		struct ViewportCache
 		{
 			FrustumData frustum;
-			int32_t frustumInfo[3];
-			ViewportRectAlt clipRect;
+			float clipLeft;
+			float clipRight;
+			float clipTop;
+			float clipBottom;
 			int32_t frustumCount;
 		};
 
@@ -82,7 +81,8 @@ namespace Nu3D
 	}
 
 	STATIC_ASSERT(sizeof(Viewport::ViewportRect) == 0x10);
-	STATIC_ASSERT(sizeof(Viewport::FustrumInfo) == 0x1C);
-	STATIC_ASSERT(sizeof(Viewport::FrustumData) == 0x1F4);
+	STATIC_ASSERT(sizeof(Viewport::ViewportRectAlt) == 0x10);
+	STATIC_ASSERT(sizeof(Viewport::FustrumInfo) == 0x10);
+	STATIC_ASSERT(sizeof(Viewport::FrustumData) == 0x200);
 	STATIC_ASSERT(sizeof(Viewport::ViewportCache) == 0x214);
 }

@@ -489,11 +489,9 @@ namespace Nu3D
 			{
 				Math::TransformPointByMatrix(out, in++, &g_invViewProjMatrix);
 
-				float z = (negM43 + out->z) / m33;
-
-				out->z = z;
-				out->x = z * out->x / m11;
-				out->y = z * out->y / m22;
+				out->z = (negM43 + out->z) / m33;
+				out->x = out->z * out->x / m11;
+				out->y = out->z * out->y / m22;
 
 				Math::TransformPointByMatrix(out, out, &g_secondaryCamera.matrix);
 			}
@@ -548,8 +546,8 @@ namespace Nu3D
 			}
 
 			// completely outside of the current clip rect
-			if (minX > Viewport::g_viewClipRect.bottom || maxX < Viewport::g_viewClipRect.top || minY > Viewport::g_viewClipRect.right
-				|| maxY < Viewport::g_viewClipRect.left)
+			if (minX > Viewport::g_viewClipRect.right || maxX < Viewport::g_viewClipRect.left || minY > Viewport::g_viewClipRect.bottom
+				|| maxY < Viewport::g_viewClipRect.top)
 			{
 				return 0;
 			}
@@ -563,17 +561,17 @@ namespace Nu3D
 			Math::VertexCrossProduct(&normal, &edge1, &edge2);
 
 			// clamp the portal bounds to the clip rect
-			if (minX <= Viewport::g_viewClipRect.top)
-				minX = Viewport::g_viewClipRect.top;
+			if (minX <= Viewport::g_viewClipRect.left)
+				minX = Viewport::g_viewClipRect.left;
 
-			if (maxX >= Viewport::g_viewClipRect.bottom)
-				maxX = Viewport::g_viewClipRect.bottom;
+			if (maxX >= Viewport::g_viewClipRect.right)
+				maxX = Viewport::g_viewClipRect.right;
 
-			if (minY <= Viewport::g_viewClipRect.left)
-				minY = Viewport::g_viewClipRect.left;
+			if (minY <= Viewport::g_viewClipRect.top)
+				minY = Viewport::g_viewClipRect.top;
 
-			if (maxY >= Viewport::g_viewClipRect.right)
-				maxY = Viewport::g_viewClipRect.right;
+			if (maxY >= Viewport::g_viewClipRect.bottom)
+				maxY = Viewport::g_viewClipRect.bottom;
 
 			// facing away from the camera, or nothing left after clamping
 			if (normal.z > 0.0 || minX >= maxX || minY >= maxY)
@@ -610,10 +608,10 @@ namespace Nu3D
 			Math::CalculatePlaneFromTriangle(&points[2], &points[1], &posVector, &Viewport::g_frustumData.topPlane);
 			Math::CalculatePlaneFromTriangle(&points[0], &points[3], &posVector, &Viewport::g_frustumData.bottomPlane);
 
-			Viewport::g_viewClipRect.top = minX;
-			Viewport::g_viewClipRect.right = maxY;
-			Viewport::g_viewClipRect.left = minY;
-			Viewport::g_viewClipRect.bottom = maxX;
+			Viewport::g_viewClipRect.left = minX;
+			Viewport::g_viewClipRect.bottom = maxY;
+			Viewport::g_viewClipRect.top = minY;
+			Viewport::g_viewClipRect.right = maxX;
 
 			if (Viewport::g_fustrumInfo.clipViewport)
 			{
@@ -643,22 +641,18 @@ namespace Nu3D
 
 			point.z = camera->nearZ;
 
-			float nearScale = tanHalfFov * camera->nearZ;
-			float nearHalfX = nearScale / camera->aspectHOverW;
-			float nearHalfY = nearScale;
-			float farScale = tanHalfFov * camera->farZ;
+			float nearHalfX = tanHalfFov * camera->nearZ / camera->aspectHOverW;
+			float nearHalfY = tanHalfFov * camera->nearZ;
 
 			point.y = nearHalfY;
 
-			float farHalfX = farScale / camera->aspectHOverW;
-			float farHalfY = farScale;
+			float farHalfX = tanHalfFov * camera->farZ / camera->aspectHOverW;
+			float farHalfY = tanHalfFov * camera->farZ;
 
-			float lrScale = tanHalfFov * camera->viewportLR;
-			float lrHalfX = lrScale / camera->aspectHOverW;
-			float lrHalfY = lrScale;
-			float tbScale = tanHalfFov * camera->viewportTB;
-			float tbHalfX = tbScale / camera->aspectHOverW;
-			float tbHalfY = tbScale;
+			float lrHalfX = tanHalfFov * camera->viewportLR / camera->aspectHOverW;
+			float lrHalfY = tanHalfFov * camera->viewportLR;
+			float tbHalfX = tanHalfFov * camera->viewportTB / camera->aspectHOverW;
+			float tbHalfY = tanHalfFov * camera->viewportTB;
 			float negHalfX = -nearHalfX;
 
 			point.x = negHalfX;
@@ -830,12 +824,12 @@ namespace Nu3D
 			}
 
 			TransformPointProjective(&point, &farBL, 1, 0);
-			Viewport::g_viewClipRect.top = point.x;
-			Viewport::g_viewClipRect.right = point.y;
+			Viewport::g_viewClipRect.left = point.x;
+			Viewport::g_viewClipRect.bottom = point.y;
 
 			TransformPointProjective(&point, &farTR, 1, 0);
-			Viewport::g_viewClipRect.bottom = point.x;
-			Viewport::g_viewClipRect.left = point.y;
+			Viewport::g_viewClipRect.right = point.x;
+			Viewport::g_viewClipRect.top = point.y;
 
 			Viewport::g_fustrumInfo.fustrumCount = 8;
 		}

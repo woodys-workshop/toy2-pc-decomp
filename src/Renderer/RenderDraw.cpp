@@ -351,7 +351,7 @@ namespace Renderer
 	{
 		Nu3D::InstanceData* instanceData = entry->instanceData;
 
-		SoftwareRenderer::g_unkE4D950 = instanceData->unkInt6;
+		SoftwareRenderer::g_sortLayer = instanceData->unkInt6;
 
 		Nu3D::Primitive* primitive = entry->primitive;
 
@@ -537,7 +537,7 @@ namespace Renderer
 		Nu3D::InstanceData* instanceData = entry->instanceData;
 		int32_t renderFlags = instanceData->renderFlags;
 
-		SoftwareRenderer::g_unkE4D950 = instanceData->unkInt6;
+		SoftwareRenderer::g_sortLayer = instanceData->unkInt6;
 
 		int32_t metadata = material->metadata;
 
@@ -675,7 +675,7 @@ namespace Renderer
 
 		InitRenderState(sprite->renderFlags | 0x40);
 
-		SoftwareRenderer::g_unkE4D950 = 5;
+		SoftwareRenderer::g_sortLayer = 5;
 		BindTexture(0);
 
 		SoftwareRenderer::g_viewportRect = &sprite->viewportRect;
@@ -735,7 +735,7 @@ namespace Renderer
 			Nu3D::Math::AddWorldSpaceTransform(&matrix, &sprite->position);
 			DrawingDevice::SetWorldTransform(&matrix);
 
-			SoftwareRenderer::g_unkE4D950 = 5;
+			SoftwareRenderer::g_sortLayer = 5;
 
 			if (g_useSoftwareRasterizer)
 			{
@@ -811,7 +811,7 @@ namespace Renderer
 				InitRenderState(sprite->renderFlags | RENDER_ZBIAS_1);
 				BindTexture(sprite->textureIndex);
 
-				SoftwareRenderer::g_unkE4D950 = 0;
+				SoftwareRenderer::g_sortLayer = 0;
 				SoftwareRenderer::g_viewportRect = &sprite->viewportRect;
 
 				DrawingAPI::DrawIndexedPrimitiveVB(D3DPT_TRIANGLESTRIP, destBuffer, g_groundSpriteIndices, 4, 8);
@@ -880,7 +880,7 @@ namespace Renderer
 			Nu3D::Math::AddWorldSpaceTransform(&matrix, &sprite->position);
 			DrawingDevice::SetWorldTransform(&matrix);
 
-			SoftwareRenderer::g_unkE4D950 = 5;
+			SoftwareRenderer::g_sortLayer = 5;
 
 			if (g_useSoftwareRasterizer)
 			{
@@ -928,7 +928,7 @@ namespace Renderer
 			Nu3D::Math::BuildIdentityMatrix(&identity);
 			DrawingDevice::SetWorldTransform(&identity);
 
-			SoftwareRenderer::g_unkE4D950 = 5;
+			SoftwareRenderer::g_sortLayer = 5;
 
 			if (g_useSoftwareRasterizer)
 			{
@@ -982,7 +982,7 @@ namespace Renderer
 			Nu3D::Math::BuildIdentityMatrix(&identity);
 			DrawingDevice::SetWorldTransform(&identity);
 
-			SoftwareRenderer::g_unkE4D950 = 2;
+			SoftwareRenderer::g_sortLayer = 2;
 
 			if (g_useSoftwareRasterizer)
 			{

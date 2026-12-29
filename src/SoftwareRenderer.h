@@ -75,14 +75,15 @@ namespace SoftwareRenderer
 	extern PointI g_unk4F7400;
 	extern int32_t g_unk500A1C;
 	extern int32_t g_unk830C60;
-	extern int32_t g_unkE4D950;
-	extern int32_t g_unk9F6008;
+	extern int32_t g_sortLayer;
+	extern int32_t g_drawing2DSprite;
 	extern Nu3D::Viewport::ViewportRect* g_viewportRect;
-	extern int32_t g_softwareClearColor;
+	extern uint32_t g_softwareClearColor;
 	extern int32_t g_topOffset;
 	extern int32_t g_bottomOffset;
 	extern int32_t g_leftOffset;
 	extern int32_t g_rightOffset;
+	extern int32_t g_pixelMode;
 	extern int32_t g_bitsPerPixel;
 	extern D3DMATRIX* g_viewTransform;
 	extern D3DMATRIX* g_projectionTransform;
@@ -97,17 +98,18 @@ namespace SoftwareRenderer
 	void ZoomOut();
 	void ZoomIn();
 	void PresentFrame();
+	void FlushDepthQueue();
+	void FlushFIFOQueue();
 
 	void UnkFunc67(int32_t param1, int32_t param2);
 	void UnkFunc2();
 	int16_t UnkFunc3();
-	void UnkFunc31();
-	void UnkFunc32();
-	void UnkFunc33();
+	void DrawFIFOQueue();
+	void ResetPolygonQueues();
+	void DrawDepthQueue();
 	void UnkFunc7();
 	void SetCameraNearFarZ(float cameraNearZ, float cameraFarZ);
 
-	// the Submit* functions queue triangles for the software rasterizer, which is not decompiled
 	void SubmitSortedTriangle(
 		int32_t renderFlags,
 		Renderer::RenderEntry* renderEntry,

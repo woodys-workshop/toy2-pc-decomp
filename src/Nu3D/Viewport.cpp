@@ -62,7 +62,7 @@ namespace Nu3D
 		// GLOBAL: TOY2 0x008845AC
 		float g_drawDeviceHeight;
 
-		// GLOBAL: TOY2 0x009F6224
+		// GLOBAL: TOY2 0x009F6230
 		FustrumInfo g_fustrumInfo;
 
 		// GLOBAL: TOY2 0x00E4D8E8
@@ -121,17 +121,17 @@ namespace Nu3D
 			g_drawDeviceHeight = g_renderHeight;
 		}
 
-		// FUNCTION: TOY2 0x004BAC40
+		// FUNCTION: TOY2 0x004BAC40 [MATCHED]
 		void GetViewClipRect(ViewportRect* output)
 		{
+			output->left = g_viewClipRect.left;
 			output->top = g_viewClipRect.top;
-			output->bottom = g_viewClipRect.left;
-			output->left = g_viewClipRect.bottom;
 			output->right = g_viewClipRect.right;
+			output->bottom = g_viewClipRect.bottom;
 		}
 
 		// FUNCTION: TOY2 0x004B5590 [MATCHED]
-		void GetViewportRect(ViewportRectAlt* output)
+		void GetViewportRect(ViewportRect* output)
 		{
 			output->left = g_currentViewportX;
 			output->top = g_currentViewportY;
@@ -139,25 +139,25 @@ namespace Nu3D
 			output->bottom = g_currentViewportHeight + g_currentViewportY - 1.0f;
 		}
 
-		// FUNCTION: TOY2 0x004BA3A0
+		// FUNCTION: TOY2 0x004BA3A0 [MATCHED]
 		void SetViewClipRect()
 		{
-			ViewportRectAlt spriteRect;
+			ViewportRect spriteRect;
 
 			if (Renderer::g_isSoftwareRendering)
 			{
-				g_viewClipRect.top = SoftwareRenderer::g_leftOffset;
-				g_viewClipRect.left = SoftwareRenderer::g_topOffset;
-				g_viewClipRect.bottom = SoftwareRenderer::g_rightOffset;
-				g_viewClipRect.right = SoftwareRenderer::g_bottomOffset;
+				g_viewClipRect.left = SoftwareRenderer::g_leftOffset;
+				g_viewClipRect.top = SoftwareRenderer::g_topOffset;
+				g_viewClipRect.right = SoftwareRenderer::g_rightOffset;
+				g_viewClipRect.bottom = SoftwareRenderer::g_bottomOffset;
 			}
 			else
 			{
 				GetViewportRect(&spriteRect);
-				g_viewClipRect.top = spriteRect.left;
-				g_viewClipRect.left = spriteRect.top;
-				g_viewClipRect.bottom = spriteRect.right;
-				g_viewClipRect.right = spriteRect.bottom;
+				g_viewClipRect.left = spriteRect.left;
+				g_viewClipRect.top = spriteRect.top;
+				g_viewClipRect.right = spriteRect.right;
+				g_viewClipRect.bottom = spriteRect.bottom;
 			}
 		}
 
@@ -234,14 +234,15 @@ namespace Nu3D
 			*out = g_screenSpaceMatrixCache;
 		}
 
-		// FUNCTION: TOY2 0x004BABE0
+		// FUNCTION: TOY2 0x004BABE0 [MATCHED]
 		void CacheViewport(ViewportCache* viewportCache)
 		{
-			// the original copies the frustum data and the first 3 dwords of the frustum info in one go
 			memcpy(&viewportCache->frustum, &g_frustumData, sizeof(g_frustumData));
-			memcpy(viewportCache->frustumInfo, &g_fustrumInfo, sizeof(viewportCache->frustumInfo));
 
-			viewportCache->clipRect = g_viewClipRect;
+			viewportCache->clipLeft = g_viewClipRect.left;
+			viewportCache->clipTop = g_viewClipRect.top;
+			viewportCache->clipRight = g_viewClipRect.right;
+			viewportCache->clipBottom = g_viewClipRect.bottom;
 			viewportCache->frustumCount = g_fustrumInfo.fustrumCount;
 		}
 
@@ -300,17 +301,19 @@ namespace Nu3D
 			}
 		}
 
-		// FUNCTION: TOY2 0x004BAC70
+		// FUNCTION: TOY2 0x004BAC70 [MATCHED]
 		void RestoreViewportCache(ViewportCache* viewportCache)
 		{
 			memcpy(&g_frustumData, &viewportCache->frustum, sizeof(g_frustumData));
-			memcpy(&g_fustrumInfo, viewportCache->frustumInfo, sizeof(viewportCache->frustumInfo));
 
-			g_viewClipRect = viewportCache->clipRect;
+			g_viewClipRect.left = viewportCache->clipLeft;
+			g_viewClipRect.top = viewportCache->clipTop;
+			g_viewClipRect.right = viewportCache->clipRight;
+			g_viewClipRect.bottom = viewportCache->clipBottom;
 			g_fustrumInfo.fustrumCount = viewportCache->frustumCount;
 
 			if (g_fustrumInfo.clipViewport)
-				SetClipRect(g_viewClipRect.top, g_viewClipRect.left, g_viewClipRect.bottom, g_viewClipRect.right);
+				SetClipRect(g_viewClipRect.left, g_viewClipRect.top, g_viewClipRect.right, g_viewClipRect.bottom);
 
 			Camera::RebuildTransformPipeline();
 		}

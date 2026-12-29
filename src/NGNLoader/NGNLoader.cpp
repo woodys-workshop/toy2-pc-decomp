@@ -11,7 +11,6 @@
 #include "NGNLoader/ObjectLoad.h"
 
 #include <windows.h>
-#include <stddef.h>
 #include <string.h>
 
 namespace NGNLoader
@@ -1424,19 +1423,9 @@ namespace NGNLoader
 			return 0;
 	}
 
+	// $BUG: ID 0 returns the 28 bytes before g_textureDataFreeList. BuildTex14 passes it when "tex14" is not found, and AttachTexture reads flags from them.
 	// FUNCTION: TOY2 0x004BB0E0
-	NGNTextureData* GetTextureDataByIndex(uint32_t texDataIndex)
-	{
-		STATIC_ASSERT(sizeof(NGNTextureData) == sizeof(Nu3D::Viewport::FustrumInfo));
-		STATIC_ASSERT(offsetof(NGNTextureData, isTex14) == offsetof(Nu3D::Viewport::FustrumInfo, unkInt3));
-
-		// ID zero aliases the frustum before the retail texture pool.
-		// $TODO: Recreate that shared layout before removing this branch.
-		if (! texDataIndex)
-			return (NGNTextureData*)&Nu3D::Viewport::g_fustrumInfo;
-
-		return &g_textureDataFreeList[texDataIndex - 1];
-	}
+	NGNTextureData* GetTextureDataByIndex(uint32_t texDataIndex) { return &g_textureDataFreeList[texDataIndex - 1]; }
 
 	// FUNCTION: TOY2 0x004BB5E0
 	void RetrieveTextureData(

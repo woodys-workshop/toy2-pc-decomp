@@ -199,7 +199,7 @@ namespace Nu3D
 					Math::VertexAdd(&center, &scaler->translation, &scaler->boundsCenterWorld);
 					Math::VertexSubtract(&offset, &center, &cameraPos);
 
-					double renderDistance = offset.z * offset.z + offset.y * offset.y + offset.x * offset.x;
+					double renderDistance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
 
 					// layer 1 is everything beyond the far distance, layer 0 is everything inside of the near distance
 					bool inRange;
