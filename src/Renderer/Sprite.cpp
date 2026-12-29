@@ -92,12 +92,12 @@ namespace Renderer
 			vertexData[2].rhw = 1.0;
 
 			Renderer::InitRenderState(flags);
-			SoftwareRenderer::g_unkE4D950 = 5;
+			SoftwareRenderer::g_sortLayer = 5;
 
 			Renderer::BindTexture(sprite->textureIndex);
 
 			SoftwareRenderer::g_viewportRect = &sprite->viewportRect;
-			SoftwareRenderer::g_unk9F6008 = 1;
+			SoftwareRenderer::g_drawing2DSprite = 1;
 
 			return DrawingAPI::DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, D3DFVF_0x1C4, vertexData, 4, g_2DSpriteIndices, 4, 24);
 		}
@@ -830,7 +830,7 @@ namespace Renderer
 			}
 		}
 
-		// FUNCTION: TOY2 0x004B8460
+		// FUNCTION: TOY2 0x004B8460 [MATCHED]
 		void DrawQueuedSprite()
 		{
 			DispatchCommand(g_queued2DSprite);
@@ -838,8 +838,7 @@ namespace Renderer
 
 			if (g_isSoftwareRendering)
 			{
-				SoftwareRenderer::UnkFunc31();
-				SoftwareRenderer::UnkFunc32();
+				SoftwareRenderer::FlushFIFOQueue();
 			}
 		}
 

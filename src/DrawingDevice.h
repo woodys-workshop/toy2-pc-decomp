@@ -108,6 +108,7 @@ namespace DrawingDevice
 	extern CD3DFramework* g_drawingDevice;
 	extern DDAppDevice::App* g_ddAppListHead;
 	extern DDAppDevice::App* g_primaryDDApp;
+	extern D3DMATRIX* g_curWorldTransform;
 
 	LPDIRECTDRAW4 GetDDraw4();
 	LPDIRECT3D3 GetD3D();

@@ -288,47 +288,47 @@ namespace Nu3D
 			output->_43 = translationZ * output->_33 + translationX * output->_13 + translationY * output->_23;
 		}
 
-		// FUNCTION: TOY2 0x004AA100
+		// FUNCTION: TOY2 0x004AA100 [MATCHED]
 		void FullMatrixMultiply(D3DMATRIX* output, D3DMATRIX* left, D3DMATRIX* right)
 		{
-			g_tempMatrix._11 = left->_11 * right->_11 + left->_14 * right->_41 + left->_13 * right->_31 + right->_21 * left->_12;
-			g_tempMatrix._12 = right->_42 * left->_14 + left->_12 * right->_22 + right->_32 * left->_13 + right->_12 * left->_11;
-			g_tempMatrix._13 = right->_33 * left->_13 + right->_13 * left->_11 + left->_14 * right->_43 + right->_23 * left->_12;
-			g_tempMatrix._14 = right->_44 * left->_14 + left->_13 * right->_34 + left->_11 * right->_14 + right->_24 * left->_12;
-			g_tempMatrix._21 = left->_23 * right->_31 + left->_24 * right->_41 + right->_21 * left->_22 + left->_21 * right->_11;
-			g_tempMatrix._22 = left->_23 * right->_32 + left->_21 * right->_12 + left->_22 * right->_22 + left->_24 * right->_42;
-			g_tempMatrix._23 = left->_24 * right->_43 + left->_23 * right->_33 + right->_23 * left->_22 + left->_21 * right->_13;
-			g_tempMatrix._24 = right->_44 * left->_24 + left->_23 * right->_34 + left->_21 * right->_14 + right->_24 * left->_22;
-			g_tempMatrix._31 = left->_33 * right->_31 + left->_34 * right->_41 + right->_21 * left->_32 + left->_31 * right->_11;
-			g_tempMatrix._32 = left->_33 * right->_32 + left->_31 * right->_12 + left->_32 * right->_22 + left->_34 * right->_42;
-			g_tempMatrix._33 = left->_34 * right->_43 + left->_33 * right->_33 + right->_23 * left->_32 + left->_31 * right->_13;
-			g_tempMatrix._34 = right->_44 * left->_34 + left->_33 * right->_34 + left->_31 * right->_14 + right->_24 * left->_32;
-			g_tempMatrix._41 = left->_43 * right->_31 + left->_44 * right->_41 + right->_21 * left->_42 + left->_41 * right->_11;
-			g_tempMatrix._42 = left->_43 * right->_32 + left->_41 * right->_12 + left->_42 * right->_22 + left->_44 * right->_42;
-			g_tempMatrix._43 = left->_44 * right->_43 + left->_43 * right->_33 + right->_23 * left->_42 + left->_41 * right->_13;
-			g_tempMatrix._44 = right->_44 * left->_44 + left->_43 * right->_34 + left->_41 * right->_14 + right->_24 * left->_42;
+			g_tempMatrix._11 = (left->_11 * right->_11) + (left->_12 * right->_21) + (left->_13 * right->_31) + (left->_14 * right->_41);
+			g_tempMatrix._12 = (left->_11 * right->_12) + (left->_12 * right->_22) + (left->_13 * right->_32) + (left->_14 * right->_42);
+			g_tempMatrix._13 = (left->_11 * right->_13) + (left->_12 * right->_23) + (left->_13 * right->_33) + (left->_14 * right->_43);
+			g_tempMatrix._14 = (left->_11 * right->_14) + (left->_12 * right->_24) + (left->_13 * right->_34) + (left->_14 * right->_44);
+			g_tempMatrix._21 = (left->_21 * right->_11) + (left->_22 * right->_21) + (left->_23 * right->_31) + (left->_24 * right->_41);
+			g_tempMatrix._22 = (left->_21 * right->_12) + (left->_22 * right->_22) + (left->_23 * right->_32) + (left->_24 * right->_42);
+			g_tempMatrix._23 = (left->_21 * right->_13) + (left->_22 * right->_23) + (left->_23 * right->_33) + (left->_24 * right->_43);
+			g_tempMatrix._24 = (left->_21 * right->_14) + (left->_22 * right->_24) + (left->_23 * right->_34) + (left->_24 * right->_44);
+			g_tempMatrix._31 = (left->_31 * right->_11) + (left->_32 * right->_21) + (left->_33 * right->_31) + (left->_34 * right->_41);
+			g_tempMatrix._32 = (left->_31 * right->_12) + (left->_32 * right->_22) + (left->_33 * right->_32) + (left->_34 * right->_42);
+			g_tempMatrix._33 = (left->_31 * right->_13) + (left->_32 * right->_23) + (left->_33 * right->_33) + (left->_34 * right->_43);
+			g_tempMatrix._34 = (left->_31 * right->_14) + (left->_32 * right->_24) + (left->_33 * right->_34) + (left->_34 * right->_44);
+			g_tempMatrix._41 = (left->_41 * right->_11) + (left->_42 * right->_21) + (left->_43 * right->_31) + (left->_44 * right->_41);
+			g_tempMatrix._42 = (left->_41 * right->_12) + (left->_42 * right->_22) + (left->_43 * right->_32) + (left->_44 * right->_42);
+			g_tempMatrix._43 = (left->_41 * right->_13) + (left->_42 * right->_23) + (left->_43 * right->_33) + (left->_44 * right->_43);
+			g_tempMatrix._44 = (left->_41 * right->_14) + (left->_42 * right->_24) + (left->_43 * right->_34) + (left->_44 * right->_44);
 
 			memcpy(output, &g_tempMatrix, sizeof(D3DMATRIX));
 		}
 
-		// FUNCTION: TOY2 0x004A9F60
+		// FUNCTION: TOY2 0x004A9F60 [MATCHED]
 		void MultiplyMatrix3x4(D3DMATRIX* output, D3DMATRIX* left, D3DMATRIX* right)
 		{
-			g_tempMatrix._11 = left->_13 * right->_31 + left->_11 * right->_11 + left->_12 * right->_21;
-			g_tempMatrix._12 = left->_13 * right->_32 + left->_11 * right->_12 + left->_12 * right->_22;
-			g_tempMatrix._13 = left->_13 * right->_33 + left->_11 * right->_13 + left->_12 * right->_23;
+			g_tempMatrix._11 = (left->_11 * right->_11) + (left->_12 * right->_21) + (left->_13 * right->_31);
+			g_tempMatrix._12 = (left->_11 * right->_12) + (left->_12 * right->_22) + (left->_13 * right->_32);
+			g_tempMatrix._13 = (left->_11 * right->_13) + (left->_12 * right->_23) + (left->_13 * right->_33);
 			g_tempMatrix._14 = 0.0f;
-			g_tempMatrix._21 = left->_23 * right->_31 + left->_21 * right->_11 + left->_22 * right->_21;
-			g_tempMatrix._22 = left->_23 * right->_32 + left->_21 * right->_12 + left->_22 * right->_22;
-			g_tempMatrix._23 = left->_23 * right->_33 + left->_21 * right->_13 + left->_22 * right->_23;
+			g_tempMatrix._21 = (left->_21 * right->_11) + (left->_22 * right->_21) + (left->_23 * right->_31);
+			g_tempMatrix._22 = (left->_21 * right->_12) + (left->_22 * right->_22) + (left->_23 * right->_32);
+			g_tempMatrix._23 = (left->_21 * right->_13) + (left->_22 * right->_23) + (left->_23 * right->_33);
 			g_tempMatrix._24 = 0.0f;
-			g_tempMatrix._31 = left->_33 * right->_31 + left->_31 * right->_11 + left->_32 * right->_21;
-			g_tempMatrix._32 = left->_33 * right->_32 + left->_31 * right->_12 + left->_32 * right->_22;
-			g_tempMatrix._33 = left->_33 * right->_33 + left->_31 * right->_13 + left->_32 * right->_23;
+			g_tempMatrix._31 = (left->_31 * right->_11) + (left->_32 * right->_21) + (left->_33 * right->_31);
+			g_tempMatrix._32 = (left->_31 * right->_12) + (left->_32 * right->_22) + (left->_33 * right->_32);
+			g_tempMatrix._33 = (left->_31 * right->_13) + (left->_32 * right->_23) + (left->_33 * right->_33);
 			g_tempMatrix._34 = 0.0f;
-			g_tempMatrix._41 = left->_43 * right->_31 + left->_41 * right->_11 + left->_42 * right->_21 + right->_41;
-			g_tempMatrix._42 = left->_43 * right->_32 + left->_41 * right->_12 + left->_42 * right->_22 + right->_42;
-			g_tempMatrix._43 = left->_43 * right->_33 + left->_41 * right->_13 + left->_42 * right->_23 + right->_43;
+			g_tempMatrix._41 = (left->_41 * right->_11) + (left->_42 * right->_21) + (left->_43 * right->_31) + right->_41;
+			g_tempMatrix._42 = (left->_41 * right->_12) + (left->_42 * right->_22) + (left->_43 * right->_32) + right->_42;
+			g_tempMatrix._43 = (left->_41 * right->_13) + (left->_42 * right->_23) + (left->_43 * right->_33) + right->_43;
 			g_tempMatrix._44 = 1.0f;
 
 			memcpy(output, &g_tempMatrix, sizeof(D3DMATRIX));
@@ -354,7 +354,7 @@ namespace Nu3D
 
 			if (Abs(row1[0]) <= Abs(row2[0]))
 			{
-				if (Abs(row2[0]) <= Abs(row0[0]))
+				if (Abs(row2[0]) > Abs(row0[0]))
 				{
 					row0 = &source._31;
 					row2 = &source._11;
@@ -364,7 +364,7 @@ namespace Nu3D
 					output->_33 = 0.0f;
 				}
 			}
-			else if (Abs(row1[0]) <= Abs(row0[0]))
+			else if (Abs(row1[0]) > Abs(row0[0]))
 			{
 				row0 = &source._21;
 				row1 = &source._11;
@@ -400,7 +400,7 @@ namespace Nu3D
 			output->_42 -= factor3 * output->_12;
 			output->_43 -= factor3 * output->_13;
 
-			if (Abs(row2[1]) <= Abs(row1[1]))
+			if (Abs(row2[1]) > Abs(row1[1]))
 			{
 				float* rowSwap = row1;
 				row1 = row2;
@@ -505,11 +505,11 @@ namespace Nu3D
 		// FUNCTION: TOY2 0x004A8C60 [MATCHED]
 		Vector3F* ProjectPoint(Vector3F* out, Vector3F* in, D3DMATRIX* matrix)
 		{
-			float invW = 1.0f / (matrix->_34 * in->z + matrix->_24 * in->y + matrix->_14 * in->x + matrix->_44);
-			float y = (matrix->_32 * in->z + matrix->_22 * in->y + matrix->_12 * in->x + matrix->_42) * invW;
-			float z = (matrix->_33 * in->z + matrix->_23 * in->y + matrix->_13 * in->x + matrix->_43) * invW;
+			float invW = 1.0f / ((matrix->_34 * in->z) + (matrix->_24 * in->y) + (matrix->_14 * in->x) + matrix->_44);
+			float y = ((matrix->_32 * in->z) + (matrix->_22 * in->y) + (matrix->_12 * in->x) + matrix->_42) * invW;
+			float z = ((matrix->_33 * in->z) + (matrix->_23 * in->y) + (matrix->_13 * in->x) + matrix->_43) * invW;
 			Vector3F* result = out;
-			float x = (matrix->_31 * in->z + matrix->_21 * in->y + in->x * matrix->_11 + matrix->_41) * invW;
+			float x = ((matrix->_31 * in->z) + (matrix->_21 * in->y) + (in->x * matrix->_11) + matrix->_41) * invW;
 			out->x = x;
 			out->y = y;
 			out->z = z;

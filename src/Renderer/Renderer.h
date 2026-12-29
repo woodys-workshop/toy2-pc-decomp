@@ -94,6 +94,7 @@ namespace Renderer
 	extern int32_t g_deviceBlendShadeCapsCpy;
 	extern int32_t g_boundTextureIndices[8];
 	extern Nu3D::Material* g_boundMaterial;
+	extern int32_t g_renderStateCache[8];
 
 	void Cleanup();
 	void Init();

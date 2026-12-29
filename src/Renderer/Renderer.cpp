@@ -765,8 +765,28 @@ namespace Renderer
 		g_lastFrameTimestamp = Nu3D::GetHighResolutionTime();
 	}
 
-	// FUNCTION: TOY2 0x004C2080
-	int32_t ConvertRGBATo16Bit(RGBA color) { return 0; }
+	// FUNCTION: TOY2 0x004C2080 [MATCHED]
+	uint16_t ConvertRGBATo16Bit(RGBA color)
+	{
+		uint16_t red;
+		uint16_t green;
+		uint16_t blue;
+
+		if (SoftwareRenderer::g_pixelMode == 0)
+		{
+			red = color.r >> 3;
+			green = (color.g & 0xF8) << 2;
+			blue = (color.b & 0xF8) << 7;
+		}
+		else
+		{
+			red = color.r >> 3;
+			green = (color.g & 0xF8) << 3;
+			blue = (color.b & 0xF8) << 8;
+		}
+
+		return green + blue + red;
+	}
 
 	// FUNCTION: TOY2 0x004B37B0 [MATCHED]
 	RGBA ApplyGammaCorrection(RGBA color)
@@ -813,7 +833,7 @@ namespace Renderer
 		}
 	}
 
-	// FUNCTION: TOY2 0x004B2D50
+	// FUNCTION: TOY2 0x004B2D50 [MATCHED]
 	int32_t BeginScene()
 	{
 		if (! DrawingDevice::BeginScene())
@@ -823,7 +843,7 @@ namespace Renderer
 			Nu3D::Viewport::SetViewClipRect();
 
 			if (g_isSoftwareRendering)
-				SoftwareRenderer::UnkFunc32();
+				SoftwareRenderer::ResetPolygonQueues();
 
 			return 1;
 		}
@@ -1179,7 +1199,7 @@ namespace Renderer
 		}
 	}
 
-	// FUNCTION: TOY2 0x004B6A50
+	// FUNCTION: TOY2 0x004B6A50 [MATCHED]
 	void FlushRenderQueues()
 	{
 		if (g_drawMaterialBuckets)
@@ -1193,8 +1213,7 @@ namespace Renderer
 
 		if (g_isSoftwareRendering)
 		{
-			SoftwareRenderer::UnkFunc33();
-			SoftwareRenderer::UnkFunc32();
+			SoftwareRenderer::FlushDepthQueue();
 		}
 	}
 
