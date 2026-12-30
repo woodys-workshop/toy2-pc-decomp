@@ -29,23 +29,18 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0049EE50
 		void SpawnLight(int32_t x, int32_t y, int32_t z, int32_t color, int32_t lifetime, int32_t groupId)
 		{
-			// $TODO: the original starts with x as the light index, so it stays x when no light has a lifetime below the maximum
-			int32_t nextId = x;
+			// never set when no light has a lifetime below the maximum, the original then indexes with whatever is in x's stack slot
+			int32_t nextId;
 			int32_t minLifetime = 0x7FFFFFFF;
-			int32_t idx = 2;
-			DynamicLight* light = &g_dynamicLights[2];
 
-			do
+			for (int32_t idx = 2; idx < 6; idx++)
 			{
-				if (light->lifetime < minLifetime)
+				if (g_dynamicLights[idx].lifetime < minLifetime)
 				{
-					minLifetime = light->lifetime;
+					minLifetime = g_dynamicLights[idx].lifetime;
 					nextId = idx;
 				}
-
-				++light;
-				++idx;
-			} while (light < &g_dynamicLights[6]);
+			}
 
 			g_dynamicLights[nextId].pos.x = x;
 			g_dynamicLights[nextId].pos.y = y;
@@ -60,11 +55,13 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0049EEE0
 		void UpdateBuzzLight()
 		{
+			int32_t buzzX = g_buzzActor.transform.pos.x;
 			int32_t buzzLightY = g_buzzActor.transform.pos.y - 0x2000;
+			int32_t buzzZ = g_buzzActor.transform.pos.z;
 
-			g_dynamicLights[0].pos.x = g_buzzActor.transform.pos.x + 16 * g_levelLightDefs[g_levelFileIndex - 1].offset.x;
-			g_dynamicLights[0].pos.z = g_buzzActor.transform.pos.z + 16 * g_levelLightDefs[g_levelFileIndex - 1].offset.z;
-			g_dynamicLights[0].pos.y = buzzLightY + 16 * g_levelLightDefs[g_levelFileIndex - 1].offset.y;
+			g_dynamicLights[0].pos.x = buzzX + 16 * LEVEL_LIGHTS[g_levelFileIndex].offset.x;
+			g_dynamicLights[0].pos.y = buzzLightY + 16 * LEVEL_LIGHTS[g_levelFileIndex].offset.y;
+			g_dynamicLights[0].pos.z = buzzZ + 16 * LEVEL_LIGHTS[g_levelFileIndex].offset.z;
 
 			int32_t closestDistance;
 			int32_t closestIdx;
@@ -72,132 +69,128 @@ namespace Toy2
 			// light 1 is the persistent one, the others are timed lights, find the one closest to Buzz
 			if (g_dynamicLights[1].lifetime)
 			{
+				int32_t dx = (g_dynamicLights[1].pos.x - buzzX) >> 8;
+				int32_t dy = (g_dynamicLights[1].pos.y - buzzLightY) >> 8;
+				int32_t dz = (g_dynamicLights[1].pos.z - buzzZ) >> 8;
+
 				closestIdx = 1;
-				closestDistance =
-					((g_dynamicLights[1].pos.x - g_buzzActor.transform.pos.x) >> 8) * ((g_dynamicLights[1].pos.x - g_buzzActor.transform.pos.x) >> 8)
-					+ ((g_dynamicLights[1].pos.y - buzzLightY) >> 8) * ((g_dynamicLights[1].pos.y - buzzLightY) >> 8)
-					+ ((g_dynamicLights[1].pos.z - g_buzzActor.transform.pos.z) >> 8) * ((g_dynamicLights[1].pos.z - g_buzzActor.transform.pos.z) >> 8);
+				closestDistance = dx * dx + dy * dy + dz * dz;
 			}
 			else
 			{
-				closestIdx = 0;
 				closestDistance = 0x7FFFFFFF;
+				closestIdx = 0;
 			}
 
-			int32_t lightIdx = 2;
-
-			for (DynamicLight* light = &g_dynamicLights[2]; light < &g_dynamicLights[6]; light++, lightIdx++)
+			for (int32_t lightIdx = 2; lightIdx < 6; lightIdx++)
 			{
-				if (light->lifetime > 0)
+				if (g_dynamicLights[lightIdx].lifetime > 0)
 				{
-					light->lifetime -= Renderer::g_frameDelta;
+					g_dynamicLights[lightIdx].lifetime -= Renderer::g_frameDelta;
 
-					if (light->lifetime > 0)
+					if (g_dynamicLights[lightIdx].lifetime <= 0)
 					{
-						int32_t distanceYZ = ((light->pos.y - buzzLightY) >> 8) * ((light->pos.y - buzzLightY) >> 8)
-							+ ((light->pos.z - g_buzzActor.transform.pos.z) >> 8) * ((light->pos.z - g_buzzActor.transform.pos.z) >> 8);
-						int32_t distanceX = ((light->pos.x - g_buzzActor.transform.pos.x) >> 8) * ((light->pos.x - g_buzzActor.transform.pos.x) >> 8);
-
-						if (distanceX + distanceYZ <= 0x8000)
-						{
-							if (distanceX + distanceYZ < closestDistance)
-							{
-								closestDistance = distanceX + distanceYZ;
-								closestIdx = lightIdx;
-							}
-						}
-						else
-						{
-							light->lifetime = 0;
-						}
+						g_dynamicLights[lightIdx].lifetime = 0;
 					}
 					else
 					{
-						light->lifetime = 0;
+						int32_t dx = (g_dynamicLights[lightIdx].pos.x - buzzX) >> 8;
+						int32_t dy = (g_dynamicLights[lightIdx].pos.y - buzzLightY) >> 8;
+						int32_t dz = (g_dynamicLights[lightIdx].pos.z - buzzZ) >> 8;
+
+						if (dx * dx + dy * dy + dz * dz > 0x8000)
+						{
+							g_dynamicLights[lightIdx].lifetime = 0;
+						}
+						else if (dx * dx + dy * dy + dz * dz < closestDistance)
+						{
+							closestDistance = dx * dx + dy * dy + dz * dz;
+							closestIdx = lightIdx;
+						}
 					}
 				}
 			}
 
-			int32_t activeIdx = g_activeLightIdx;
-			int32_t progress;
+			// a different light took over, blend towards it using slot 6 as the target
+			if (g_dynamicLights[g_activeLightIdx].groupId != g_dynamicLights[closestIdx].groupId)
+			{
+				g_dynamicLights[6].pos.x = g_dynamicLights[g_activeLightIdx].pos.x
+					+ g_lightLerpProgress
+					* (g_dynamicLights[6].pos.x - g_dynamicLights[g_activeLightIdx].pos.x) / 64;
+
+				g_dynamicLights[6].pos.y = g_dynamicLights[g_activeLightIdx].pos.y
+					+ g_lightLerpProgress
+					* (g_dynamicLights[6].pos.y - g_dynamicLights[g_activeLightIdx].pos.y) / 64;
+
+				g_dynamicLights[6].pos.z = g_dynamicLights[g_activeLightIdx].pos.z
+					+ g_lightLerpProgress
+					* (g_dynamicLights[6].pos.z - g_dynamicLights[g_activeLightIdx].pos.z) / 64;
+
+				g_dynamicLights[6].colorR = g_dynamicLights[g_activeLightIdx].colorR
+					+ g_lightLerpProgress
+					* (g_dynamicLights[6].colorR - g_dynamicLights[g_activeLightIdx].colorR) / 64;
+
+				g_dynamicLights[6].colorG = g_dynamicLights[g_activeLightIdx].colorG
+					+ g_lightLerpProgress
+					* (g_dynamicLights[6].colorG - g_dynamicLights[g_activeLightIdx].colorG) / 64;
+
+				g_dynamicLights[6].colorB = g_dynamicLights[g_activeLightIdx].colorB
+					+ g_lightLerpProgress
+					* (g_dynamicLights[6].colorB - g_dynamicLights[g_activeLightIdx].colorB) / 64;
+
+				g_activeLightIdx = closestIdx;
+
+				if (closestIdx <= 1)
+					g_lightLerpProgress = 64;
+				else
+					g_lightLerpProgress = 0;
+			}
+
 			int32_t x;
 			int32_t y;
 			int32_t z;
+
 			int32_t colorR;
 			int32_t colorG;
 			int32_t colorB;
 
-			if (g_dynamicLights[g_activeLightIdx].groupId == g_dynamicLights[closestIdx].groupId)
+			if (g_lightLerpProgress)
 			{
-				progress = g_lightLerpProgress;
+				x = g_dynamicLights[g_activeLightIdx].pos.x + g_lightLerpProgress * (g_dynamicLights[6].pos.x - g_dynamicLights[g_activeLightIdx].pos.x) / 64;
+				y = g_dynamicLights[g_activeLightIdx].pos.y + g_lightLerpProgress * (g_dynamicLights[6].pos.y - g_dynamicLights[g_activeLightIdx].pos.y) / 64;
+				z = g_dynamicLights[g_activeLightIdx].pos.z + g_lightLerpProgress * (g_dynamicLights[6].pos.z - g_dynamicLights[g_activeLightIdx].pos.z) / 64;
 
-				if (g_lightLerpProgress)
-				{
-					z = g_dynamicLights[6].pos.z;
-					y = g_dynamicLights[6].pos.y;
-					goto LABEL_20;
-				}
+				colorR = g_dynamicLights[g_activeLightIdx].colorR
+					+ g_lightLerpProgress
+					* (g_dynamicLights[6].colorR - g_dynamicLights[g_activeLightIdx].colorR) / 64;
 
-				goto LABEL_17;
+				colorG = g_dynamicLights[g_activeLightIdx].colorG
+					+ g_lightLerpProgress
+					* (g_dynamicLights[6].colorG - g_dynamicLights[g_activeLightIdx].colorG) / 64;
+
+				colorB = g_dynamicLights[g_activeLightIdx].colorB
+					+ g_lightLerpProgress
+					* (g_dynamicLights[6].colorB - g_dynamicLights[g_activeLightIdx].colorB) / 64;
+
+				g_lightLerpProgress -= Renderer::g_frameDelta;
+
+				if (g_lightLerpProgress <= 0)
+					g_lightLerpProgress = 0;
+			}
+			else
+			{
+				x = g_dynamicLights[g_activeLightIdx].pos.x;
+				y = g_dynamicLights[g_activeLightIdx].pos.y;
+				z = g_dynamicLights[g_activeLightIdx].pos.z;
+
+				colorR = g_dynamicLights[g_activeLightIdx].colorR;
+				colorG = g_dynamicLights[g_activeLightIdx].colorG;
+				colorB = g_dynamicLights[g_activeLightIdx].colorB;
 			}
 
-			// a different light took over, blend towards it using slot 6 as the target
-			g_dynamicLights[6].pos.x =
-				g_dynamicLights[g_activeLightIdx].pos.x + g_lightLerpProgress * (g_dynamicLights[6].pos.x - g_dynamicLights[g_activeLightIdx].pos.x) / 64;
-
-			y = g_dynamicLights[g_activeLightIdx].pos.y + g_lightLerpProgress * (g_dynamicLights[6].pos.y - g_dynamicLights[g_activeLightIdx].pos.y) / 64;
-			g_dynamicLights[6].pos.y = y;
-
-			z = g_dynamicLights[g_activeLightIdx].pos.z + g_lightLerpProgress * (g_dynamicLights[6].pos.z - g_dynamicLights[g_activeLightIdx].pos.z) / 64;
-			g_dynamicLights[6].pos.z = z;
-
-			g_dynamicLights[6].colorR =
-				g_dynamicLights[g_activeLightIdx].colorR + g_lightLerpProgress * (g_dynamicLights[6].colorR - g_dynamicLights[g_activeLightIdx].colorR) / 64;
-			g_dynamicLights[6].colorG =
-				g_dynamicLights[g_activeLightIdx].colorG + g_lightLerpProgress * (g_dynamicLights[6].colorG - g_dynamicLights[g_activeLightIdx].colorG) / 64;
-			g_dynamicLights[6].colorB =
-				g_dynamicLights[g_activeLightIdx].colorB + g_lightLerpProgress * (g_dynamicLights[6].colorB - g_dynamicLights[g_activeLightIdx].colorB) / 64;
-
-			activeIdx = closestIdx;
-			g_activeLightIdx = closestIdx;
-
-			if (closestIdx > 1)
-			{
-				g_lightLerpProgress = 0;
-				goto LABEL_17;
-			}
-
-			progress = 64;
-
-		LABEL_20:
-			x = g_dynamicLights[activeIdx].pos.x + progress * (g_dynamicLights[6].pos.x - g_dynamicLights[activeIdx].pos.x) / 64;
-			y = g_dynamicLights[activeIdx].pos.y + progress * (y - g_dynamicLights[activeIdx].pos.y) / 64;
-			z = g_dynamicLights[activeIdx].pos.z + progress * (z - g_dynamicLights[activeIdx].pos.z) / 64;
-
-			colorR = g_dynamicLights[activeIdx].colorR + progress * (g_dynamicLights[6].colorR - g_dynamicLights[activeIdx].colorR) / 64;
-			colorG = g_dynamicLights[activeIdx].colorG + progress * (g_dynamicLights[6].colorG - g_dynamicLights[activeIdx].colorG) / 64;
-			colorB = g_dynamicLights[activeIdx].colorB + progress * (g_dynamicLights[6].colorB - g_dynamicLights[activeIdx].colorB) / 64;
-
-			g_lightLerpProgress = progress - Renderer::g_frameDelta;
-
-			if (progress - (int32_t)Renderer::g_frameDelta <= 0)
-				g_lightLerpProgress = 0;
-
-			goto LABEL_23;
-
-		LABEL_17:
-			x = g_dynamicLights[activeIdx].pos.x;
-			y = g_dynamicLights[activeIdx].pos.y;
-			z = g_dynamicLights[activeIdx].pos.z;
-
-			colorR = g_dynamicLights[activeIdx].colorR;
-			colorG = g_dynamicLights[activeIdx].colorG;
-			colorB = g_dynamicLights[activeIdx].colorB;
-
-		LABEL_23:
+			int32_t dirX = (x - buzzX) >> 8;
 			int32_t dirY = (y - buzzLightY) >> 8;
-			int32_t dirZ = (z - g_buzzActor.transform.pos.z) >> 8;
-			int32_t dirX = (x - g_buzzActor.transform.pos.x) >> 8;
+			int32_t dirZ = (z - buzzZ) >> 8;
 
 			int32_t distanceSquared = dirX * dirX + dirY * dirY + dirZ * dirZ;
 
@@ -208,8 +201,11 @@ namespace Toy2
 			g_buzzActor.lightDirection.y = dirY;
 			g_buzzActor.lightDirection.z = dirZ;
 
-			g_buzzActor.lightColor.value = ((colorR * (0x10000 - distanceSquared)) >> 16)
-				+ ((((colorG * (0x10000 - distanceSquared)) >> 16) + (((colorB * (0x10000 - distanceSquared)) >> 16) << 8)) << 8);
+			colorR = (colorR * (0x10000 - distanceSquared)) >> 16;
+			colorG = (colorG * (0x10000 - distanceSquared)) >> 16;
+			colorB = (colorB * (0x10000 - distanceSquared)) >> 16;
+
+			g_buzzActor.lightColor.value = colorR + ((colorG + (colorB << 8)) << 8);
 		}
 
 		// FUNCTION: TOY2 0x0049F350
@@ -217,18 +213,17 @@ namespace Toy2
 		{
 			memset(g_dynamicLights, 0, sizeof(g_dynamicLights));
 
+			int32_t packedColor = LEVEL_LIGHTS[g_levelFileIndex].packedColor;
+
 			g_lightLerpProgress = 0;
-			g_activeLightIdx = 0;
 
-			g_dynamicLights[0].groupId = 0;
-
-			g_buzzActor.unusedLightParam = 2400;
-
-			uint32_t packedColor = g_levelLightDefs[g_levelFileIndex - 1].packedColor;
-
-			g_dynamicLights[0].colorB = (uint8_t)packedColor;
 			g_dynamicLights[0].colorR = (uint8_t)(packedColor >> 16);
 			g_dynamicLights[0].colorG = (uint8_t)(packedColor >> 8);
+			g_dynamicLights[0].colorB = (uint8_t)LEVEL_LIGHTS[g_levelFileIndex].packedColor;
+
+			g_activeLightIdx = 0;
+			g_dynamicLights[0].groupId = 0;
+			g_buzzActor.unusedLightParam = 2400;
 
 			UpdateBuzzLight();
 		}

@@ -3,6 +3,8 @@
 #include "Common.h"
 #include "Numerics.h"
 
+#define LEVEL_LIGHTS (Toy2::Lighting::g_levelLightDefs - 1)
+
 namespace Toy2
 {
 	namespace Lighting
@@ -22,7 +24,7 @@ namespace Toy2
 		{
 			Vector3I offset;
 			int32_t range;
-			uint32_t packedColor;
+			int32_t packedColor;
 		};
 
 		extern DynamicLight g_dynamicLights[8];
