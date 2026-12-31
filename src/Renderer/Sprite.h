@@ -77,7 +77,7 @@ namespace Renderer
 			int32_t scaleX,
 			int32_t scaleY);
 		void DrawClipped(int16_t xPos, int16_t yPos, int32_t clipLeft, int32_t clipRight, int16_t sheetIndex, int16_t tileIndex);
-		void QueueSegment(Vector3I* start, Vector3I* delta, uint8_t b, uint8_t g, uint8_t r);
+		void QueueSegment(Vector3I* start, Vector3I* delta, int32_t r, int32_t g, int32_t b);
 		void DrawBackdropTransition(int32_t* timer, int32_t* backdropIndex, int32_t cycleDuration);
 		void QueueBillboardSprite(
 			Vector3F* position,

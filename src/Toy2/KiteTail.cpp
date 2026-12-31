@@ -3,7 +3,6 @@
 #include "Toy2/Levels.h"
 #include "Nu3D/Math.h"
 #include "Renderer/Renderer.h"
-#include "Renderer/RenderType.h"
 #include "Renderer/Sprite.h"
 #include "Renderer/SpriteSheets.h"
 #include "NGNLoader/NGNLoader.h"
@@ -14,6 +13,11 @@ namespace Toy2
 {
 	namespace KiteTail
 	{
+		enum RopeFlags
+		{
+			ROPE_ACTIVE = 0x1
+		};
+
 		// the velocity of one rope point, the last word is set when the point hit the floor of the arena
 		struct RopeVelocity
 		{
@@ -26,12 +30,12 @@ namespace Toy2
 		// one rope of the kite tail, allocated from the level load arena by Init
 		struct Rope
 		{
-			Transform points[64];
+			Vector3IPSX points[64];
 			RopeVelocity velocities[64];
 			int32_t pointCount;
 			int32_t spacing;
 			int32_t gravity;
-			int32_t flags;
+			uint8_t flags;
 		};
 
 		STATIC_ASSERT(sizeof(Rope) == 0x610);
@@ -39,280 +43,228 @@ namespace Toy2
 		// GLOBAL: TOY2 0x00559C20
 		Rope* g_ropes[8];
 
-		// FUNCTION: TOY2 0x0044EB90
+		// FUNCTION: TOY2 0x0044EB90 [MATCHED]
 		void Draw()
 		{
 			Vector2F uvBottomRight;
 			Vector2F uvTopLeft;
 			Vector3F position;
-			Vector3I delta;
+			Vector3IPSX delta;
 			RGBA color;
 
-			uint32_t bitmapWidth = 255;
-			uint32_t bitmapHeight = 255;
-			Rope** ropeSlot = (Rope**)g_ropes;
+			int32_t bitmapWidth = 255;
+			int32_t bitmapHeight = 255;
 
-			do
+			for (int32_t slot = 0; slot < 8; slot++)
 			{
-				Rope* rope = *ropeSlot;
-
-				if (*ropeSlot && (rope->flags & 1) != 0)
+				if (g_ropes[slot] && (g_ropes[slot]->flags & ROPE_ACTIVE) != 0)
 				{
-					Vector3I* point = (Vector3I*)rope;
-					int32_t i = 0;
+					Vector3IPSX* point = g_ropes[slot]->points;
 
-					if (rope->pointCount - 1 > 0)
+					for (int32_t i = 0; i < g_ropes[slot]->pointCount - 1; i++)
 					{
-						uint8_t shade = 0x80;
+						delta.x = point[1].x - point[0].x;
+						delta.y = point[1].y - point[0].y;
+						delta.z = point[1].z - point[0].z;
+						Renderer::Sprite::QueueSegment(point, &delta, 128 - 4 * i, 0, 0);
 
-						do
-						{
-							delta.x = ((Vector3I*)((char*)point + 16))->x - point->x;
-							delta.y = ((Vector3I*)((char*)point + 16))->y - point->y;
-							delta.z = ((Vector3I*)((char*)point + 16))->z - point->z;
-							Renderer::Sprite::QueueSegment(point, &delta, shade, 0, 0);
-							point = (Vector3I*)((char*)point + 16);
-							++i;
-							shade -= 4;
-						} while (i < (*ropeSlot)->pointCount - 1);
+						++point;
 					}
 
 					Renderer::SpriteSheet* sheet = Renderer::g_spriteSheets[51];
 					int32_t texDataIndex = NGNLoader::GetTextureDataIndex(sheet->texIndex);
 
 					if (texDataIndex)
-						NGNLoader::RetrieveTextureData(texDataIndex, &bitmapWidth, &bitmapHeight, 0, 0, 0);
+						NGNLoader::RetrieveTextureData(texDataIndex, (uint32_t*)&bitmapWidth, (uint32_t*)&bitmapHeight, 0, 0, 0);
 
-					uvTopLeft.x = sheet->tiles[0].x / (double)bitmapWidth;
-					float bitmapHeightF = (float)bitmapHeight;
-					uvTopLeft.y = sheet->tiles[0].y / bitmapHeightF;
-					uvBottomRight.x = (sheet->tileWidth + sheet->tiles[0].x) / (double)bitmapWidth;
-					i = 0;
-					uvBottomRight.y = (sheet->tileHeight + sheet->tiles[0].y) / bitmapHeightF;
+					uvTopLeft.x = (float)sheet->tiles[0].x / (float)bitmapWidth;
+					uvTopLeft.y = (float)sheet->tiles[0].y / (float)bitmapHeight;
+					uvBottomRight.x = ((float)sheet->tileWidth + (float)sheet->tiles[0].x) / (float)bitmapWidth;
+					uvBottomRight.y = ((float)sheet->tileHeight + (float)sheet->tiles[0].y) / (float)bitmapHeight;
 
-					color.value = 0xFFFFFFFF;
+					point = g_ropes[slot]->points;
 
-					point = (Vector3I*)*ropeSlot;
-					int32_t count = ((Rope*)point)->pointCount;
-
-					if (count > 0)
+					for (int32_t j = 0; j < g_ropes[slot]->pointCount; j++)
 					{
-						do
-						{
-							position.x = point->x >> 5;
-							position.y = point->y >> 5;
-							position.z = point->z >> 5;
+						position.x = point->x >> 5;
+						position.y = point->y >> 5;
+						position.z = point->z >> 5;
 
-							Renderer::Sprite::QueueQuadSprite(
-								&position,
-								0,
-								140.0,
-								140.0,
-								&uvTopLeft,
-								&uvBottomRight,
-								texDataIndex,
-								color,
-								Renderer::RENDER_ZWRITE | Renderer::RENDER_CULL_NONE | Renderer::RENDER_ALPHA_DEFAULT);
+						color.value = 0xFFFFFFFF;
 
-							point = (Vector3I*)((char*)point + 16);
-							++i;
-						} while (i < (*ropeSlot)->pointCount);
+						Renderer::Sprite::QueueQuadSprite(
+							&position,
+							0,
+							140.0,
+							140.0,
+							&uvTopLeft,
+							&uvBottomRight,
+							texDataIndex,
+							color,
+							Renderer::RENDER_ZWRITE | Renderer::RENDER_CULL_NONE | Renderer::RENDER_ALPHA_DEFAULT);
+
+						++point;
 					}
 				}
-
-				++ropeSlot;
-			} while (ropeSlot < &g_ropes[8]);
+			}
 		}
 
-		// FUNCTION: TOY2 0x0044E620
-		uint32_t* Init(Vector3I* a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
+		// FUNCTION: TOY2 0x0044E620 [MATCHED]
+		void Init(Vector3I* anchor, int32_t pointCount, int32_t spacing, int32_t slot, int32_t gravity)
 		{
-			Rope* rope = (Rope*)Levels::g_levelLoadArena;
-			g_ropes[a4] = rope;
+			g_ropes[slot] = (Rope*)Levels::g_levelLoadArena;
 			Levels::g_levelLoadArena += sizeof(Rope);
 
-			g_ropes[a4]->pointCount = a2;
-			g_ropes[a4]->spacing = a3;
-			g_ropes[a4]->gravity = a5;
+			g_ropes[slot]->pointCount = pointCount;
+			g_ropes[slot]->spacing = spacing;
+			g_ropes[slot]->gravity = gravity;
 
-			rope = g_ropes[a4];
-			uint32_t* result = (uint32_t*)rope->velocities;
+			Vector3IPSX* point = g_ropes[slot]->points;
+			RopeVelocity* velocity = g_ropes[slot]->velocities;
 
-			if (a2 > 0)
+			for (int32_t i = 0; i < pointCount; i++)
 			{
-				int32_t offsetY = 0;
-				int32_t i = 0;
-				int32_t remaining = a2;
+				point->x = anchor->x;
+				point->y = anchor->y + i * spacing;
+				point->z = anchor->z;
 
-				do
-				{
-					result += 2;
-					rope->points[i].pos.x = a1->x;
-					rope->points[i].pos.y = a1->y + offsetY;
-					rope->points[i].pos.z = a1->z;
-					rope->velocities[i].x = 0;
-					rope->velocities[i].y = 0;
-					rope->velocities[i].z = 0;
-					rope->velocities[i].grounded = 0;
-					++i;
-					offsetY += a3;
-					--remaining;
-				} while (remaining);
+				velocity->x = 0;
+				velocity->y = 0;
+				velocity->z = 0;
+				velocity->grounded = 0;
+
+				++point;
+				++velocity;
 			}
-
-			return result;
 		}
 
-		// FUNCTION: TOY2 0x0044E6D0
-		void Activate(int32_t a1) { g_ropes[a1]->flags |= 1; }
+		// FUNCTION: TOY2 0x0044E6D0 [MATCHED]
+		void Activate(int32_t slot) { g_ropes[slot]->flags |= ROPE_ACTIVE; }
 
-		// FUNCTION: TOY2 0x0044E6F0
-		void Deactivate(int32_t a1) { g_ropes[a1]->flags &= ~1; }
+		// FUNCTION: TOY2 0x0044E6F0 [MATCHED]
+		void Deactivate(int32_t slot) { g_ropes[slot]->flags &= ~ROPE_ACTIVE; }
 
-		// FUNCTION: TOY2 0x0044E710
+		// FUNCTION: TOY2 0x0044E710 [MATCHED]
 		void Simulate(Vector3I* anchor, int32_t slot)
 		{
 			Rope* rope = g_ropes[slot];
+
+			rope->points[0].x = anchor->x;
+			rope->points[0].y = anchor->y;
+			rope->points[0].z = anchor->z;
+
+			int32_t spacing = g_ropes[slot]->spacing;
+			int32_t gravity = g_ropes[slot]->gravity;
+
+			Vector3IPSX* point = &g_ropes[slot]->points[1];
+			RopeVelocity* velocity = &g_ropes[slot]->velocities[1];
+			Vector3IPSX* target = Collision::g_mathScratch.ropeTargets;
+
 			int32_t i;
 
-			rope->points[0].pos.x = anchor->x;
-			rope->points[0].pos.y = anchor->y;
-			rope->points[0].pos.z = anchor->z;
-
-			rope = g_ropes[slot];
-			int32_t spacing = rope->spacing;
-			int32_t gravity = rope->gravity;
-			Transform* point = &rope->points[1];
-			RopeVelocity* velocity = &rope->velocities[1];
-			Transform* target = Collision::g_mathScratch.ropeTargets;
-
 			// Integrate points before constraining their positions in the shared scratch.
-			i = 1;
-
-			if (rope->pointCount > 1)
+			for (i = 1; i < g_ropes[slot]->pointCount; i++)
 			{
-				do
-				{
-					point->pos.x += velocity->x;
-					point->pos.y += velocity->y;
-					point->pos.z += velocity->z;
+				Vector3I* segment = target;
 
-					target->pos.x = (point->pos.x - point[-1].pos.x) >> 3;
-					target->pos.y = (point->pos.y - point[-1].pos.y) >> 3;
-					target->pos.z = (point->pos.z - point[-1].pos.z) >> 3;
+				point->x += velocity->x;
+				point->y += velocity->y;
+				point->z += velocity->z;
 
-					Nu3D::Math::NormalizeToFixedPoint(&target->pos, &target->pos);
+				segment->x = (point->x - point[-1].x) >> 3;
+				segment->y = (point->y - point[-1].y) >> 3;
+				segment->z = (point->z - point[-1].z) >> 3;
 
-					target->pos.x = point[-1].pos.x + ((spacing * target->pos.x) >> 12);
-					target->pos.y = point[-1].pos.y + ((spacing * target->pos.y) >> 12);
-					target->pos.z = point[-1].pos.z + ((spacing * target->pos.z) >> 12);
+				Nu3D::Math::NormalizeToFixedPoint(segment, segment);
 
-					++point;
-					++velocity;
-					++target;
-					++i;
-				} while (i < g_ropes[slot]->pointCount);
+				segment->x = point[-1].x + ((spacing * segment->x) >> 12);
+				segment->y = point[-1].y + ((spacing * segment->y) >> 12);
+				segment->z = point[-1].z + ((spacing * segment->z) >> 12);
+
+				++velocity;
+				++target;
+				++point;
 			}
 
 			// Both neighbours contribute before any constrained position is published.
-			rope = g_ropes[slot];
-			point = &rope->points[1];
-			velocity = &rope->velocities[1];
+			point = &g_ropes[slot]->points[1];
+			velocity = &g_ropes[slot]->velocities[1];
 			target = Collision::g_mathScratch.ropeTargets;
-			i = 1;
 
-			if (rope->pointCount - 1 > 1)
+			for (i = 1; i < g_ropes[slot]->pointCount - 1; i++)
 			{
-				do
-				{
-					velocity->x = 30 * velocity->x / 32 + ((target->pos.x - point->pos.x) >> 4) + ((point[1].pos.x - target[1].pos.x) >> 5);
-					velocity->y = ((point[1].pos.y - target[1].pos.y) >> 5) + ((target->pos.y - point->pos.y) >> 4) + 30 * velocity->y / 32
-						+ gravity * Renderer::g_frameDelta;
-					velocity->z = ((point[1].pos.z - target[1].pos.z) >> 5) + ((target->pos.z - point->pos.z) >> 4) + 30 * velocity->z / 32;
+				velocity->x = 30 * velocity->x / 32 + ((target->x - point->x) >> 4) + ((point[1].x - target[1].x) >> 5);
+				velocity->y = 30 * velocity->y / 32 + ((target->y - point->y) >> 4) + ((point[1].y - target[1].y) >> 5) + gravity * Renderer::g_frameDelta;
+				velocity->z = 30 * velocity->z / 32 + ((target->z - point->z) >> 4) + ((point[1].z - target[1].z) >> 5);
 
-					++point;
-					++velocity;
-					++target;
-					++i;
-				} while (i < g_ropes[slot]->pointCount - 1);
+				++velocity;
+				++point;
+				++target;
 			}
 
-			velocity->x = 30 * velocity->x / 32 + ((target->pos.x - point->pos.x) >> 4);
-			velocity->y = ((target->pos.y - point->pos.y) >> 4) + 30 * velocity->y / 32 + gravity * Renderer::g_frameDelta;
-			velocity->z = ((target->pos.z - point->pos.z) >> 4) + 30 * velocity->z / 32;
+			velocity->x = 30 * velocity->x / 32 + ((target->x - point->x) >> 4);
+			velocity->y = 30 * velocity->y / 32 + ((target->y - point->y) >> 4) + gravity * Renderer::g_frameDelta;
+			velocity->z = 30 * velocity->z / 32 + ((target->z - point->z) >> 4);
 
-			rope = g_ropes[slot];
-			point = &rope->points[1];
-			velocity = &rope->velocities[1];
+			point = &g_ropes[slot]->points[1];
+			velocity = &g_ropes[slot]->velocities[1];
 			target = Collision::g_mathScratch.ropeTargets;
-			i = 1;
 
-			if (rope->pointCount > 1)
+			Vector3IPSX dist;
+
+			for (i = 1; i < g_ropes[slot]->pointCount; i++)
 			{
-				do
+				if ((uint32_t)(target->x - 118212) < 0x1558C && (uint32_t)(target->z - 183960) < 0x1FC38 && target->y >= -467398)
 				{
-					if ((uint32_t)(target->pos.x - 118212) < 0x1558C)
+					if ((uint32_t)(target->x - 117188) < 0x14D8C && (uint32_t)(target->z - 182936) < 0x1F438)
 					{
-						if ((uint32_t)(target->pos.z - 183960) < 0x1FC38 && target->pos.y >= -467398)
+						target->y = -467654;
+						velocity->grounded = 1;
+					}
+					else
+					{
+						dist.x = abs(target->x - 118212);
+
+						if (abs(target->x - 205648) < dist.x)
+							dist.x = -abs(target->x - 205648);
+
+						dist.z = abs(target->z - 183960);
+
+						if (abs(target->z - 314064) < dist.z)
+							dist.z = -abs(target->z - 314064);
+
+						dist.y = target->y + 467398;
+						velocity->grounded = 0;
+
+						if (abs(dist.x) < dist.y)
 						{
-							if ((uint32_t)(target->pos.x - 117188) >= 0x14D8C || (uint32_t)(target->pos.z - 182936) >= 0x1F438)
-							{
-								int32_t distX = abs(target->pos.x - 118212);
-								int32_t distX2 = abs(target->pos.x - 205648);
-
-								if (distX2 < distX)
-									distX = -distX2;
-
-								int32_t distZ = abs(target->pos.z - 183960);
-								int32_t distZ2 = abs(target->pos.z - 314064);
-
-								if (distZ2 < distZ)
-									distZ = -distZ2;
-
-								int32_t depth = target->pos.y + 467398;
-								velocity->grounded = 0;
-								int32_t absDistX = abs(distX);
-
-								if (absDistX >= depth)
-								{
-									if (abs(distZ) >= depth)
-									{
-										target->pos.y = -467654;
-										velocity->grounded = 1;
-									}
-									else
-									{
-										target->pos.z = distZ <= 0 ? 314320 : 183704;
-										velocity->y += (-6 * gravity * (int32_t)Renderer::g_frameDelta) / 4;
-									}
-								}
-								else
-								{
-									if (absDistX >= abs(distZ))
-										target->pos.z = distZ <= 0 ? 314320 : 183704;
-									else
-										target->pos.x = distX <= 0 ? 205904 : 117956;
-
-									velocity->y += (-6 * gravity * (int32_t)Renderer::g_frameDelta) / 4;
-								}
-							}
+							if (abs(dist.x) < abs(dist.z))
+								target->x = dist.x > 0 ? 117956 : 205904;
 							else
-							{
-								target->pos.y = -467654;
-								velocity->grounded = 1;
-							}
+								target->z = dist.z > 0 ? 183704 : 314320;
+
+							velocity->y += (-6 * gravity * (int32_t)Renderer::g_frameDelta) / 4;
+						}
+						else if (abs(dist.z) < dist.y)
+						{
+							target->z = dist.z > 0 ? 183704 : 314320;
+							velocity->y += (-6 * gravity * (int32_t)Renderer::g_frameDelta) / 4;
+						}
+						else
+						{
+							target->y = -467654;
+							velocity->grounded = 1;
 						}
 					}
+				}
 
-					point->pos.x = target->pos.x;
-					point->pos.y = target->pos.y;
-					point->pos.z = target->pos.z;
+				point->x = target->x;
+				point->y = target->y;
+				point->z = target->z;
 
-					++point;
-					++velocity;
-					++target;
-					++i;
-				} while (i < g_ropes[slot]->pointCount);
+				++target;
+				++velocity;
+				++point;
 			}
 		}
 	}

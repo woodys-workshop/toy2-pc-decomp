@@ -135,7 +135,7 @@ namespace Toy2
 				int16_t meshList[442];
 
 				// KiteTail::Simulate
-				Transform ropeTargets[55];
+				Vector3IPSX ropeTargets[55];
 
 				// Nu3D::Collision::ResolveGroundCeiling
 				struct

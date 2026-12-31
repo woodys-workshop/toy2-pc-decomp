@@ -1095,7 +1095,7 @@ namespace Renderer
 		}
 
 		// FUNCTION: TOY2 0x0049D2D0
-		void QueueSegment(Vector3I* start, Vector3I* delta, uint8_t b, uint8_t g, uint8_t r)
+		void QueueSegment(Vector3I* start, Vector3I* delta, int32_t r, int32_t g, int32_t b)
 		{
 			Vector3F startPos;
 			Vector3F endPos;
@@ -1108,12 +1108,11 @@ namespace Renderer
 			endPos.y = (start->y + delta->y) >> 5;
 			endPos.z = (start->z + delta->z) >> 5;
 
-			// NOTE: the IDB's ARGB has the alpha in the first byte, the first byte gets the r argument and the third one the b argument
 			RGBA color;
 			color.a = 0xFF;
-			color.r = b;
+			color.r = r;
 			color.g = g;
-			color.b = r;
+			color.b = b;
 
 			QueueType10(&startPos, &endPos, color);
 		}

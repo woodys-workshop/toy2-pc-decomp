@@ -273,7 +273,7 @@ namespace Renderer
 		}
 	}
 
-	// FUNCTION: TOY2 0x0044F010
+	// FUNCTION: TOY2 0x0044F010 [MATCHED]
 	void DrawFallingParticles()
 	{
 		Vector2F uvBottomRight;
@@ -281,46 +281,42 @@ namespace Renderer
 		Vector3F position;
 		RGBA color;
 
-		uint32_t bitmapWidth = 255;
-		uint32_t bitmapHeight = 255;
+		int32_t bitmapWidth = 255;
+		int32_t bitmapHeight = 255;
 
-		if (Toy2::Weather::g_weatherBasePointer)
+		if (Toy2::Weather::g_drops)
 		{
 			SpriteSheet* sheet = g_spriteSheets[Toy2::Weather::g_weatherSpriteSheet];
 
 			if (sheet)
 			{
+				color.a = 255;
+				color.r = 64;
+				color.g = 64;
+				color.b = 64;
+
 				int32_t texDataIndex = NGNLoader::GetTextureDataIndex(sheet->texIndex);
 
 				if (texDataIndex)
-					NGNLoader::RetrieveTextureData(texDataIndex, &bitmapWidth, &bitmapHeight, 0, 0, 0);
+					NGNLoader::RetrieveTextureData(texDataIndex, (uint32_t*)&bitmapWidth, (uint32_t*)&bitmapHeight, 0, 0, 0);
 
-				uvTopLeft.x = sheet->tiles[0].x / (double)bitmapWidth;
-				float bitmapHeightF = (float)bitmapHeight;
-				uvTopLeft.y = sheet->tiles[0].y / bitmapHeightF;
-				uvBottomRight.x = (sheet->tileWidth + sheet->tiles[0].x) / (double)bitmapWidth;
-				int32_t base = Toy2::Weather::g_weatherBasePointer;
-				int32_t offset = 0;
+				uvTopLeft.x = (float)sheet->tiles[0].x / (float)bitmapWidth;
+				uvTopLeft.y = (float)sheet->tiles[0].y / (float)bitmapHeight;
+				uvBottomRight.x = ((float)sheet->tileWidth + (float)sheet->tiles[0].x) / (float)bitmapWidth;
+				uvBottomRight.y = ((float)sheet->tileHeight + (float)sheet->tiles[0].y) / (float)bitmapHeight;
 
-				uvBottomRight.y = (sheet->tileHeight + sheet->tiles[0].y) / bitmapHeightF;
-
-				color.value = 0xFF404040;
-
-				do
+				for (int32_t i = 0; i < 64; i++)
 				{
-					if (*(int32_t*)(offset + base + 12))
+					if (Toy2::Weather::g_drops[i].floorY)
 					{
-						position.x = *(int32_t*)(offset + base) >> 5;
-						position.y = *(int32_t*)(offset + base + 4) >> 5;
-						position.z = *(int32_t*)(offset + base + 8) >> 5;
+						position.x = Toy2::Weather::g_drops[i].pos.x >> 5;
+						position.y = Toy2::Weather::g_drops[i].pos.y >> 5;
+						position.z = Toy2::Weather::g_drops[i].pos.z >> 5;
 
 						Renderer::Sprite::QueueBillboardSprite(
 							&position, 0, 30.0, 200.0, &uvTopLeft, &uvBottomRight, texDataIndex, color, RENDER_ZWRITE | RENDER_CULL_NONE | RENDER_ALPHA_CUSTOM);
-						base = Toy2::Weather::g_weatherBasePointer;
 					}
-
-					offset += 16;
-				} while (offset < 1024);
+				}
 			}
 		}
 	}
