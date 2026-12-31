@@ -4995,7 +4995,7 @@ namespace Toy2
 
 		g_cpuProfile.avgTime /= 10;
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 		// On modern CPUs the 1M-iteration loop finishes within one timer tick, so every sample is 0 and the
 		// original divides by zero (0xC0000094 at 0x411E5F).
 		if (g_cpuProfile.avgTime == 0)
@@ -5373,7 +5373,7 @@ namespace Toy2
 		Renderer::SetVirtualRatioTo54();
 		Levels::InitLevelPlay(0);
 
-#ifndef APPLY_FIXES
+#if ! APPLY_FIXES
 		ScreenDispatcher(10);
 #endif
 
@@ -8216,7 +8216,7 @@ void AllocateConsole()
 // FUNCTION: TOY2 0x004316C0
 int32_t WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrev, char* cmdLine, int32_t cmdShow)
 {
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 	AllocateConsole();
 #endif
 

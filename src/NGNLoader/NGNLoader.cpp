@@ -1120,7 +1120,7 @@ namespace NGNLoader
 		// the original never initialises the colour (it is whatever was on the stack), at runtime it is always black,
 		// which is what keeps the reflection overlay faint, so use that to be deterministic
 		RGBColor color;
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 		color.r = 0.0;
 		color.g = 0.0;
 		color.b = 0.0;

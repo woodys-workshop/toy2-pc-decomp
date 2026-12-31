@@ -16,8 +16,9 @@ typedef double float64_t;
 
 // theres some parts of the game that will literally not let it boot, if they aren't fixed
 // this macro lets me patch them out in the decomp without modifying the code for the actual function parity build
-#if 1
-	#define APPLY_FIXES
+// it is on by default, the build sets it to 0 to measure the progress (cmake -DAPPLY_FIXES=OFF)
+#ifndef APPLY_FIXES
+	#define APPLY_FIXES 1
 #endif
 
 // The MSVC 6 way of declaring static asserts
@@ -26,7 +27,7 @@ typedef double float64_t;
 
 #define STATIC_ASSERT(expr) typedef char STATIC_ASSERT_JOIN(static_assert_failed_at_line_, __LINE__)[(expr) ? 1 : -1]
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 	#define DECOMP_PRINT(args) printf args
 #else
 	#define DECOMP_PRINT(args) ((void)0)

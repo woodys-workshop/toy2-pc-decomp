@@ -62,7 +62,7 @@ def get_executable_name():
     return f"{PROJECT_NAME}.exe" if os.name == 'nt' else f"./{PROJECT_NAME}"
 
 
-def run_build(launch_app, build_type):
+def run_build(launch_app, build_type, apply_fixes=True):
     print(f"[build]: Running build for {PROJECT_NAME} with type {build_type}")
 
     # Set up VS6 environment
@@ -77,7 +77,8 @@ def run_build(launch_app, build_type):
         'cmake',
         '..',
         '-G', 'NMake Makefiles',
-        f'-DCMAKE_BUILD_TYPE={build_type}'
+        f'-DCMAKE_BUILD_TYPE={build_type}',
+        f'-DAPPLY_FIXES={"ON" if apply_fixes else "OFF"}'
     ])
 
     # Build with NMake

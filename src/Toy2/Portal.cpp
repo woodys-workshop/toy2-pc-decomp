@@ -51,7 +51,7 @@ namespace Toy2
 						&unused,
 						&flags);
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 					// $TODO: the original tests an uninitialised stack slot here, read it out of the running original
 					flags = 0;
 #endif

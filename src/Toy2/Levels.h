@@ -3,8 +3,8 @@
 #include "Common.h"
 #include "Numerics.h"
 
-// uses the updated size from later regional versions when APPLY_FIXES is defined to fix memory overflow in Elevator Hop
-#ifdef APPLY_FIXES
+// uses the updated size from later regional versions when APPLY_FIXES is on to fix memory overflow in Elevator Hop
+#if APPLY_FIXES
 	#define RECORD_DATA_SIZE 128
 #else
 	#define RECORD_DATA_SIZE 96

@@ -71,7 +71,7 @@ namespace Logger
 	// FUNCTION: TOY2 0x004A66A0 [MODIFIED]
 	void Log(char* format, ...)
 	{
-#ifndef APPLY_FIXES
+#if ! APPLY_FIXES
 		if (! g_logsEnabled)
 			return;
 #endif
@@ -85,7 +85,7 @@ namespace Logger
 
 		vsprintf(buffer, format, argList);
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 		printf("%s", buffer); // Addition
 #endif
 

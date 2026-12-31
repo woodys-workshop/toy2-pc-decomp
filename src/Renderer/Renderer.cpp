@@ -656,7 +656,7 @@ namespace Renderer
 	// FUNCTION: TOY2 0x00490860
 	void DoFrameDelay(int32_t isGameplayFrame)
 	{
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 		ApplyFixes::LockFrameRate();
 		return;
 #endif
@@ -856,7 +856,7 @@ namespace Renderer
 	{
 		DrawingDevice::EndScene();
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 		if (presentFrame && ! g_isSoftwareRendering)
 			ApplyFixes::DrawVersionStamp();
 #endif
@@ -1320,7 +1320,7 @@ namespace Renderer
 		Nu3D::Camera::g_cameraNearZ = Toy2::g_viewportPresets[preset].nearZ;
 		Nu3D::Camera::g_farLayerNearZ = Toy2::g_viewportPresets[preset].farLayerNearZ;
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 		SetRenderDistance(1000000000.0f, 1000000000.0f);
 		Nu3D::Camera::g_cameraViewportTB = 3.402823466e+38f;
 #endif
@@ -2104,7 +2104,7 @@ namespace DevDraw
 
 		Renderer::InitRenderState(0);
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 		// the slots 32 to 63 are past the end of indexCount, the original zeroes whatever is behind the buffer
 		if (bufferIndex < 32)
 #endif

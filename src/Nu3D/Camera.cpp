@@ -1064,7 +1064,7 @@ namespace Nu3D
 
 				g_primaryCamera = Build();
 				g_primaryCamera->aspectHOverW = 0.75f;
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 				// EXPERIMENT: use the real aspect ratio instead of the fixed 4:3, fixes the stretched 16:9 image
 				g_primaryCamera->aspectHOverW = (float)DrawingDevice::GetDestHeight() / (float)DrawingDevice::GetDestWidth();
 #endif

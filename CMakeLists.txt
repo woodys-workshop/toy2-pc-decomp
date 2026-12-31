@@ -47,6 +47,13 @@ endif()
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/Version.h.in ${CMAKE_BINARY_DIR}/generated/Version.h @ONLY)
 include_directories(${CMAKE_BINARY_DIR}/generated)
 
+# The patches in src that are not in the original game, turned off to measure the progress
+option(APPLY_FIXES "Build with the patches that are not in the original game" ON)
+
+if(NOT APPLY_FIXES)
+    add_definitions(-DAPPLY_FIXES=0)
+endif()
+
 # VC6's single-threaded CRT is selected by /ML (LIBC) or /MLd (LIBCD).
 set(CMAKE_MSVC_RUNTIME_LIBRARY "")
 

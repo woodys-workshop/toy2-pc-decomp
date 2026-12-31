@@ -1971,7 +1971,7 @@ namespace Toy2
 				n1y = (int16_t)((c * rotation->m[1][2] + b * rotation->m[1][1] + a * rotation->m[1][0]) / 4096);
 				n1z = (int16_t)((c * rotation->m[2][2] + b * rotation->m[2][1] + a * rotation->m[2][0]) / 4096);
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 				// the original tests n2y before it is written, that is a stack leftover
 				if (surfaceData[20] == 0x7FFF)
 #else

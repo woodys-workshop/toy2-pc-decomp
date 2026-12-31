@@ -1,6 +1,6 @@
 #include "Renderer/ApplyFixes.h"
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 
 	#include "Renderer/Renderer.h"
 	#include "Toy2/Toy2.h"

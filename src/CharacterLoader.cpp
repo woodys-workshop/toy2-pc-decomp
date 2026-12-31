@@ -737,7 +737,7 @@ namespace CharacterLoader
 			// $TODO: the original never sets this, it uses whatever is on the stack
 			uint8_t* charInfo;
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 			static uint8_t s_charInfo[16];
 			charInfo = s_charInfo;
 #endif

@@ -1111,7 +1111,7 @@ namespace ModeSelect
 
 		int32_t wndExStyle = WS_EX_TOPMOST;
 
-#ifdef APPLY_FIXES
+#if APPLY_FIXES
 		wndExStyle = 0;
 #endif
 

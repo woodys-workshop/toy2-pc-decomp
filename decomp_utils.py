@@ -2,6 +2,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -372,6 +373,27 @@ def format_sources():
             line = text.count("\n", 0, match.start()) + 1
             print(f"{Fore.YELLOW}Warning:{Style.RESET_ALL} {file}:{line} has a '{{}}' body below its signature, reccmp will not see this function. Give the body a comment.")
 
+def build_without_fixes():
+    root = Path.cwd()
+    exe = Path(build_script.BUILD_FOLDER) / f"{build_script.PROJECT_NAME}.exe"
+
+    # a failed build must not leave the old exe behind, it would be measured instead
+    exe.unlink(missing_ok=True)
+
+    try:
+        # it has to be built twice, the second build does the link
+        for _ in range(2):
+            build_script.run_build(launch_app=False, build_type="RelWithDebInfo", apply_fixes=False)
+            os.chdir(root)
+    except subprocess.CalledProcessError as e:
+        print(f"Error: the build without APPLY_FIXES failed ({e}).")
+        return False
+    finally:
+        os.chdir(root)
+
+    return True
+
+
 def generate_progress_image(output_path):
     icon_path = Path("resources/APPICON.ico")
     reccmp_args = ["reccmp-reccmp", "--target", build_script.PROJECT_NAME.upper(), "--silent", "--nolib", "--svg", str(output_path)]
@@ -403,11 +425,48 @@ def generate_progress_image(output_path):
         if icon_png:
             os.remove(icon_png)
 
-    if result.returncode != 0:
-        print("Error: reccmp failed to generate the progress image (is toy2.exe built?).")
-        return
+    if result.returncode != 0 or not output_path.exists():
+        print("Error: reccmp failed to generate the progress image.")
+        return False
 
-    print(f"Progress image written to {output_path}")
+    return True
+
+
+def commit_progress_image():
+    image = PROGRESS_IMAGE.as_posix()
+
+    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", image], stderr=subprocess.DEVNULL).returncode == 0:
+        print("The progress image has not changed, nothing to commit.")
+        return True
+
+    # the path limits the commit to the image, anything else that is staged stays staged
+    if subprocess.run(["git", "commit", "-m", "repo: updated progress image", "--", image]).returncode != 0:
+        print("Error: could not commit the progress image.")
+        return False
+
+    return True
+
+
+def update_progress_image():
+    PROGRESS_IMAGE = Path("resources/progress.svg")
+
+    if not build_without_fixes():
+        return False
+
+    # generated next to the build first, so a failure does not touch the current image
+    new_image = Path(build_script.BUILD_FOLDER) / PROGRESS_IMAGE.name
+    new_image.unlink(missing_ok=True)
+
+    if not generate_progress_image(new_image):
+        return False
+
+    shutil.copyfile(new_image, PROGRESS_IMAGE)
+    print(f"Progress image written to {PROGRESS_IMAGE}")
+
+    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "src"], stderr=subprocess.DEVNULL).returncode != 0:
+        print(f"{Fore.YELLOW}Warning:{Style.RESET_ALL} src has uncommitted changes, the progress image includes them.")
+
+    return commit_progress_image()
 
 
 def main():
@@ -437,10 +496,8 @@ def main():
 
     parser.add_argument(
         "--image",
-        nargs="?",
-        const="progress.svg",
-        metavar="FILE",
-        help="Generate a progress image (SVG) with the game icon. Defaults to progress.svg.",
+        action="store_true",
+        help="Build with APPLY_FIXES set to 0, update resources/progress.svg and commit it (without pushing).",
     )
 
     parser.add_argument(
@@ -468,7 +525,8 @@ def main():
         count_matched(verbose=args.verbose)
 
     if args.image:
-        generate_progress_image(args.image)
+        if not update_progress_image():
+            sys.exit(1)
 
     if args.format:
         format_sources()
