@@ -23,6 +23,8 @@ import build as build_script
 # Bugs: $BUG
 # TODO: $TODO
 
+PROGRESS_IMAGE = Path("resources/progress.svg")
+
 def count_lines():
     build_script.track_process(["cloc", "src"], "CountLines")
 
@@ -448,8 +450,6 @@ def commit_progress_image():
 
 
 def update_progress_image():
-    PROGRESS_IMAGE = Path("resources/progress.svg")
-
     if not build_without_fixes():
         return False
 
