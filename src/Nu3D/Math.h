@@ -1,9 +1,10 @@
 #pragma once
 
 #include "Numerics.h"
+#include "Common.h"
+
 #include <directx6/ddraw.h>
 #include <directx6/d3d.h>
-#include "Common.h"
 #include <windows.h>
 
 namespace Nu3D
@@ -52,7 +53,7 @@ namespace Nu3D
 		Vector3F* ProjectPoint(Vector3F* out, Vector3F* in, D3DMATRIX* matrix);
 		Vector3F* TransformPointPerspective(Vector3F* result, Vector3F* point, D3DMATRIX* matrix);
 
-		int32_t Cross2D(PointI16 point1, PointI16 point2, PointI16 point3);
+		int32_t NormalClip(int32_t sxy0, int32_t sxy1, int32_t sxy2);
 		int32_t NormalizeToFixedPoint16(Vector3I16* in, Vector3I16* out);
 		int16_t PointIntersectsTriangle(
 			int32_t pointX,

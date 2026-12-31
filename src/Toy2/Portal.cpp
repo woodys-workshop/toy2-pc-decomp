@@ -235,8 +235,8 @@ namespace Toy2
 							portal = a1;
 						}
 
-						if (Nu3D::Math::Cross2D(screen[0], screen[1], screen[2]) >= 0 || Nu3D::Math::Cross2D(screen[1], screen[3], screen[2]) >= 0
-							|| clipCount > 0)
+						if (Nu3D::Math::NormalClip(*(int32_t*)&screen[0], *(int32_t*)&screen[1], *(int32_t*)&screen[2]) >= 0
+							|| Nu3D::Math::NormalClip(*(int32_t*)&screen[1], *(int32_t*)&screen[3], *(int32_t*)&screen[2]) >= 0 || clipCount > 0)
 						{
 							if (clipCount >= 32)
 							{

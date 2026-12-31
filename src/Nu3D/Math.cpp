@@ -1,4 +1,5 @@
 #include "Nu3D/Math.h"
+
 #include <MATH.H>
 #include <STDLIB.h>
 #include <STRING.H>
@@ -347,32 +348,32 @@ namespace Nu3D
 		void InvertAffineMatrix(D3DMATRIX* output, D3DMATRIX* input)
 		{
 			D3DMATRIX source = *input;
-			BuildIdentityMatrix(output);
-
 			float* row0 = &source._11;
 			float* row1 = &source._21;
 			float* row2 = &source._31;
 
-			if (Abs(row1[0]) <= Abs(row2[0]))
+			BuildIdentityMatrix(output);
+
+			if (Abs(row1[0]) > Abs(row2[0]))
 			{
-				if (Abs(row2[0]) > Abs(row0[0]))
+				if (Abs(row1[0]) > Abs(row0[0]))
 				{
-					row0 = &source._31;
-					row2 = &source._11;
+					row0 = &source._21;
+					row1 = &source._11;
 					output->_11 = 0.0f;
-					output->_13 = 1.0f;
-					output->_31 = 1.0f;
-					output->_33 = 0.0f;
+					output->_12 = 1.0f;
+					output->_21 = 1.0f;
+					output->_22 = 0.0f;
 				}
 			}
-			else if (Abs(row1[0]) > Abs(row0[0]))
+			else if (Abs(row2[0]) > Abs(row0[0]))
 			{
-				row0 = &source._21;
-				row1 = &source._11;
+				row0 = &source._31;
+				row2 = &source._11;
 				output->_11 = 0.0f;
-				output->_12 = 1.0f;
-				output->_21 = 1.0f;
-				output->_22 = 0.0f;
+				output->_13 = 1.0f;
+				output->_31 = 1.0f;
+				output->_33 = 0.0f;
 			}
 
 			float scale = 1.0f / row0[0];
@@ -382,24 +383,21 @@ namespace Nu3D
 			output->_12 *= scale;
 			output->_13 *= scale;
 
-			float factor1 = row1[0];
-			float factor2 = row2[0];
-			float factor3 = source._41;
-			row1[1] -= factor1 * row0[1];
-			row2[1] -= factor2 * row0[1];
-			source._42 -= factor3 * row0[1];
-			row1[2] -= factor1 * row0[2];
-			row2[2] -= factor2 * row0[2];
-			source._43 -= factor3 * row0[2];
-			output->_21 -= factor1 * output->_11;
-			output->_22 -= factor1 * output->_12;
-			output->_23 -= factor1 * output->_13;
-			output->_31 -= factor2 * output->_11;
-			output->_32 -= factor2 * output->_12;
-			output->_33 -= factor2 * output->_13;
-			output->_41 -= factor3 * output->_11;
-			output->_42 -= factor3 * output->_12;
-			output->_43 -= factor3 * output->_13;
+			row1[1] -= row1[0] * row0[1];
+			row2[1] -= row2[0] * row0[1];
+			source._42 -= source._41 * row0[1];
+			row1[2] -= row1[0] * row0[2];
+			row2[2] -= row2[0] * row0[2];
+			source._43 -= source._41 * row0[2];
+			output->_21 -= row1[0] * output->_11;
+			output->_22 -= row1[0] * output->_12;
+			output->_23 -= row1[0] * output->_13;
+			output->_31 -= row2[0] * output->_11;
+			output->_32 -= row2[0] * output->_12;
+			output->_33 -= row2[0] * output->_13;
+			output->_41 -= source._41 * output->_11;
+			output->_42 -= source._41 * output->_12;
+			output->_43 -= source._41 * output->_13;
 
 			if (Abs(row2[1]) > Abs(row1[1]))
 			{
@@ -407,15 +405,15 @@ namespace Nu3D
 				row1 = row2;
 				row2 = rowSwap;
 
-				float value = output->_21;
+				float swap = output->_21;
 				output->_21 = output->_31;
-				output->_31 = value;
-				value = output->_22;
+				output->_31 = swap;
+				swap = output->_22;
 				output->_22 = output->_32;
-				output->_32 = value;
-				value = output->_23;
+				output->_32 = swap;
+				swap = output->_23;
 				output->_23 = output->_33;
-				output->_33 = value;
+				output->_33 = swap;
 			}
 
 			scale = 1.0f / row1[1];
@@ -424,42 +422,36 @@ namespace Nu3D
 			output->_22 *= scale;
 			output->_23 *= scale;
 
-			factor1 = row0[1];
-			factor2 = row2[1];
-			factor3 = source._42;
-			row0[2] -= factor1 * row1[2];
-			row2[2] -= factor2 * row1[2];
-			source._43 -= factor3 * row1[2];
-			output->_11 -= factor1 * output->_21;
-			output->_12 -= factor1 * output->_22;
-			output->_13 -= factor1 * output->_23;
-			output->_31 -= factor2 * output->_21;
-			output->_32 -= factor2 * output->_22;
-			output->_33 -= factor2 * output->_23;
-			output->_41 -= factor3 * output->_21;
-			output->_42 -= factor3 * output->_22;
-			output->_43 -= factor3 * output->_23;
+			row0[2] -= row0[1] * row1[2];
+			row2[2] -= row2[1] * row1[2];
+			source._43 -= source._42 * row1[2];
+			output->_11 -= row0[1] * output->_21;
+			output->_12 -= row0[1] * output->_22;
+			output->_13 -= row0[1] * output->_23;
+			output->_31 -= row2[1] * output->_21;
+			output->_32 -= row2[1] * output->_22;
+			output->_33 -= row2[1] * output->_23;
+			output->_41 -= source._42 * output->_21;
+			output->_42 -= source._42 * output->_22;
+			output->_43 -= source._42 * output->_23;
 
 			scale = 1.0f / row2[2];
 			output->_31 *= scale;
 			output->_32 *= scale;
 			output->_33 *= scale;
 
-			factor1 = row0[2];
-			factor2 = row1[2];
-			factor3 = source._43;
-			output->_11 -= factor1 * output->_31;
-			output->_12 -= factor1 * output->_32;
-			output->_13 -= factor1 * output->_33;
-			output->_21 -= factor2 * output->_31;
-			output->_22 -= factor2 * output->_32;
-			output->_23 -= factor2 * output->_33;
-			output->_41 -= factor3 * output->_31;
-			output->_42 -= factor3 * output->_32;
-			output->_43 -= factor3 * output->_33;
+			output->_11 -= row0[2] * output->_31;
+			output->_12 -= row0[2] * output->_32;
+			output->_13 -= row0[2] * output->_33;
+			output->_21 -= row1[2] * output->_31;
+			output->_22 -= row1[2] * output->_32;
+			output->_23 -= row1[2] * output->_33;
+			output->_41 -= source._43 * output->_31;
+			output->_42 -= source._43 * output->_32;
+			output->_43 -= source._43 * output->_33;
 		}
 
-		// FUNCTION: TOY2 0x004A9800
+		// FUNCTION: TOY2 0x004A9800 [MATCHED]
 		void GetRightVector(D3DMATRIX* matrix, Vector3F* out)
 		{
 			out->x = matrix->_11;
@@ -467,7 +459,7 @@ namespace Nu3D
 			out->z = matrix->_13;
 		}
 
-		// FUNCTION: TOY2 0x004A9820
+		// FUNCTION: TOY2 0x004A9820 [MATCHED]
 		void GetUpVector(D3DMATRIX* matrix, Vector3F* out)
 		{
 			out->x = matrix->_21;
@@ -475,7 +467,7 @@ namespace Nu3D
 			out->z = matrix->_23;
 		}
 
-		// FUNCTION: TOY2 0x004A9840
+		// FUNCTION: TOY2 0x004A9840 [MATCHED]
 		void GetForwardVector(D3DMATRIX* matrix, Vector3F* out)
 		{
 			out->x = matrix->_31;
@@ -483,7 +475,7 @@ namespace Nu3D
 			out->z = matrix->_33;
 		}
 
-		// FUNCTION: TOY2 0x004A97E0
+		// FUNCTION: TOY2 0x004A97E0 [MATCHED]
 		void GetPositionVector(D3DMATRIX* matrix, Vector3F* out)
 		{
 			out->x = matrix->_41;
@@ -545,7 +537,7 @@ namespace Nu3D
 			// the same as the PSX SDK's RotMatrix, x is the pitch, y the yaw and z the roll
 			int32_t sinPitch = Numerics::g_sinCosLUT[angles->x & 0xFFF] / 4;
 			int32_t cosPitch = Numerics::g_sinCosLUT[(angles->x + 1024) & 0xFFF] / 4;
-			
+
 			int32_t sinYaw = Numerics::g_sinCosLUT[angles->y & 0xFFF] / 4;
 			int32_t cosYaw = Numerics::g_sinCosLUT[(angles->y + 1024) & 0xFFF] / 4;
 
@@ -584,7 +576,7 @@ namespace Nu3D
 			return result;
 		}
 
-		// FUNCTION: TOY2 0x004A9530
+		// FUNCTION: TOY2 0x004A9530 [MATCHED]
 		D3DMATRIX* SetRotationYFromU16AngleLUT(D3DMATRIX* matrix, int32_t angle)
 		{
 			float cos = Numerics::g_trigLUT[(angle + 0x4000) & 0xFFFF];
@@ -611,7 +603,7 @@ namespace Nu3D
 			return matrix;
 		}
 
-		// FUNCTION: TOY2 0x004A9210
+		// FUNCTION: TOY2 0x004A9210 [MATCHED]
 		void ScaleVector(Vector3F* result, Vector3F* vector, float scale)
 		{
 			result->x = scale * vector->x;
@@ -632,13 +624,13 @@ namespace Nu3D
 			return angle * 0.15915494307111402;
 		}
 
-		// FUNCTION: TOY2 0x004A92C0
+		// FUNCTION: TOY2 0x004A92C0 [MATCHED]
 		float DotProduct(Vector3F* v1, Vector3F* v2) { return v1->z * v2->z + v1->y * v2->y + v1->x * v2->x; }
 
-		// FUNCTION: TOY2 0x004DB040
+		// FUNCTION: TOY2 0x004DB040 [MATCHED]
 		float GetSignedDistanceToPlane(Vector3F* point, Plane* plane) { return DotProduct(point, &plane->normal) + plane->distance; }
 
-		// FUNCTION: TOY2 0x0049F400
+		// FUNCTION: TOY2 0x0049F400 [MATCHED]
 		int32_t IsWithinDistance(Vector3I* v1, Vector3I* v2, int32_t maxDistance)
 		{
 			int32_t deltaX = (v1->x - v2->x) >> 8;
@@ -706,10 +698,17 @@ namespace Nu3D
 			}
 		}
 
-		// FUNCTION: TOY2 0x00451F80
-		int32_t Cross2D(PointI16 point1, PointI16 point2, PointI16 point3)
+		// FUNCTION: TOY2 0x00451F80 [MATCHED]
+		int32_t NormalClip(int32_t sxy0, int32_t sxy1, int32_t sxy2)
 		{
-			return (point3.x - point2.x) * (point1.y - point2.y) - (point1.x - point2.x) * (point3.y - point2.y);
+			int32_t y2 = (int16_t)(sxy2 >> 16);
+			int32_t x2 = (int16_t)sxy2;
+			int32_t y1 = (int16_t)(sxy1 >> 16);
+			int32_t x1 = (int16_t)sxy1;
+			int32_t y0 = (int16_t)(sxy0 >> 16);
+			int32_t x0 = (int16_t)sxy0;
+
+			return (x2 - x1) * (y0 - y1) - (x0 - x1) * (y2 - y1);
 		}
 
 		// FUNCTION: TOY2 0x00452040 [MATCHED]
@@ -746,13 +745,13 @@ namespace Nu3D
 			Vector3I16* normal,
 			int32_t radius)
 		{
-			int32_t absNormalY = abs(normal->y);
+			int32_t normalY = normal->y;
+			int32_t absNormalY = abs(normalY);
 			int32_t absNormalX = abs(normal->x);
-			int32_t scale;
 
 			if (absNormalY >= absNormalX && absNormalY >= abs(normal->z))
 			{
-				if (normal->y < 0)
+				if (normalY < 0)
 				{
 					if (edge0Z * pointX - edge0X * pointZ >= 0 && edge1X * (pointZ - edge1Z) - edge1Z * (pointX - edge1X) >= 0
 						&& (edge1Z - edge0Z) * (pointX - edge0X) + (edge0X - edge1X) * (pointZ - edge0Z) >= 0)
@@ -796,64 +795,81 @@ namespace Nu3D
 				}
 			}
 
-			int32_t dot = edge1Z * pointZ + edge1Y * pointY + edge1X * pointX;
-			int32_t lenSq = edge1Z * edge1Z + edge1Y * edge1Y + edge1X * edge1X;
+			int32_t dot = pointX * edge1X + pointY * edge1Y + pointZ * edge1Z;
+			int32_t lenSq = edge1X * edge1X + edge1Y * edge1Y + edge1Z * edge1Z;
 
 			if (dot >= 0 && dot <= lenSq)
 			{
 				if ((lenSq & 0xFFFFFF00) == 0)
 					lenSq = 256;
 
-				scale = (dot << 6) / (lenSq >> 8);
+				int32_t scale = (dot << 6) / (lenSq >> 8);
+				int32_t dx = pointX - ((edge1X * scale) >> 14);
+				int32_t dy = pointY - ((edge1Y * scale) >> 14);
+				int32_t dz = pointZ - ((edge1Z * scale) >> 14);
+				int32_t limit = radius / 31;
 
-				if ((pointZ - ((edge1Z * scale) >> 14)) * (pointZ - ((edge1Z * scale) >> 14))
-						+ (pointY - ((edge1Y * scale) >> 14)) * (pointY - ((edge1Y * scale) >> 14))
-						+ (pointX - ((edge1X * scale) >> 14)) * (pointX - ((edge1X * scale) >> 14))
-					< 2 * (radius / 31) * (radius / 31))
+				if (dx * dx + dy * dy + dz * dz < 2 * (limit * limit))
 					return 1;
 			}
 
-			lenSq = edge0Z * edge0Z + edge0Y * edge0Y + edge0X * edge0X;
-			dot = edge0Z * pointZ + edge0Y * pointY + edge0X * pointX;
+			dot = pointX * edge0X + pointY * edge0Y + pointZ * edge0Z;
+			lenSq = edge0X * edge0X + edge0Y * edge0Y + edge0Z * edge0Z;
 
 			if (dot >= 0 && dot <= lenSq)
 			{
 				if ((lenSq & 0xFFFFFF00) == 0)
 					lenSq = 256;
 
-				scale = (dot << 6) / (lenSq >> 8);
+				int32_t scale = (dot << 6) / (lenSq >> 8);
+				int32_t dx = pointX - ((edge0X * scale) >> 14);
+				int32_t dy = pointY - ((edge0Y * scale) >> 14);
+				int32_t dz = pointZ - ((edge0Z * scale) >> 14);
+				int32_t limit = radius / 31;
 
-				if ((pointZ - ((edge0Z * scale) >> 14)) * (pointZ - ((edge0Z * scale) >> 14))
-						+ (pointY - ((edge0Y * scale) >> 14)) * (pointY - ((edge0Y * scale) >> 14))
-						+ (pointX - ((edge0X * scale) >> 14)) * (pointX - ((edge0X * scale) >> 14))
-					< 2 * (radius / 31) * (radius / 31))
+				if (dx * dx + dy * dy + dz * dz < 2 * (limit * limit))
 					return 1;
 			}
 
-			dot = (edge0X - edge1X) * (pointX - edge1X) + (edge0Z - edge1Z) * (pointZ - edge1Z) + (edge0Y - edge1Y) * (pointY - edge1Y);
-			lenSq = (edge0X - edge1X) * (edge0X - edge1X) + (edge0Y - edge1Y) * (edge0Y - edge1Y) + (edge0Z - edge1Z) * (edge0Z - edge1Z);
+			int32_t sideX = edge0X - edge1X;
+			int32_t sideY = edge0Y - edge1Y;
+			int32_t sideZ = edge0Z - edge1Z;
+			int32_t relX = pointX - edge1X;
+			int32_t relY = pointY - edge1Y;
+			int32_t relZ = pointZ - edge1Z;
+
+			dot = relX * sideX + relY * sideY + relZ * sideZ;
+			lenSq = sideX * sideX + sideY * sideY + sideZ * sideZ;
 
 			if (dot >= 0 && dot <= lenSq)
 			{
 				if ((lenSq & 0xFFFFFF00) == 0)
 					lenSq = 256;
 
-				scale = (dot << 6) / (lenSq >> 8);
+				int32_t scale = (dot << 6) / (lenSq >> 8);
+				int32_t dx = pointX - ((sideX * scale) >> 14) - edge1X;
+				int32_t dy = pointY - ((sideY * scale) >> 14) - edge1Y;
+				int32_t dz = pointZ - ((sideZ * scale) >> 14) - edge1Z;
+				int32_t limit = radius / 31;
 
-				if ((pointX - (((edge0X - edge1X) * scale) >> 14) - edge1X) * (pointX - (((edge0X - edge1X) * scale) >> 14) - edge1X)
-						+ (pointY - (((edge0Y - edge1Y) * scale) >> 14) - edge1Y) * (pointY - (((edge0Y - edge1Y) * scale) >> 14) - edge1Y)
-						+ (pointZ - (((edge0Z - edge1Z) * scale) >> 14) - edge1Z) * (pointZ - (((edge0Z - edge1Z) * scale) >> 14) - edge1Z)
-					< 2 * (radius / 31) * (radius / 31))
+				if (dx * dx + dy * dy + dz * dz < 2 * (limit * limit))
 					return 1;
 			}
 
-			if (pointZ * pointZ + pointY * pointY + pointX * pointX < 2 * (radius / 31) * (radius / 31)
-				|| (pointZ - edge0Z) * (pointZ - edge0Z) + (pointX - edge0X) * (pointX - edge0X) + (pointY - edge0Y) * (pointY - edge0Y)
-					< 2 * (radius / 31) * (radius / 31))
+			int32_t limit = radius / 31;
+			int32_t limitSq = 2 * (limit * limit);
+
+			if (pointX * pointX + pointY * pointY + pointZ * pointZ < limitSq)
 				return 1;
 
-			return (pointX - edge1X) * (pointX - edge1X) + (pointZ - edge1Z) * (pointZ - edge1Z) + (pointY - edge1Y) * (pointY - edge1Y)
-				< 2 * (radius / 31) * (radius / 31);
+			pointX -= edge0X;
+			pointY -= edge0Y;
+			pointZ -= edge0Z;
+
+			if (pointX * pointX + pointY * pointY + pointZ * pointZ < limitSq)
+				return 1;
+
+			return relX * relX + relY * relY + relZ * relZ < limitSq;
 		}
 
 		// FUNCTION: TOY2 0x00490B90 [MATCHED]
@@ -913,7 +929,7 @@ namespace Nu3D
 			return matrix;
 		}
 
-		// FUNCTION: TOY2 0x004A9CB0
+		// FUNCTION: TOY2 0x004A9CB0 [MATCHED]
 		D3DMATRIX* MatrixRotateYaw(D3DMATRIX* matrix, int32_t angle)
 		{
 			float cosAngle = Numerics::g_trigLUT[(angle + 0x4000) & 0xFFFF];
@@ -922,9 +938,10 @@ namespace Nu3D
 			float r1 = matrix->_11;
 			float r0 = r1 * cosAngle - sinAngle * matrix->_31;
 			float r2 = matrix->_12;
-			float r3 = matrix->_13;
 
 			matrix->_11 = r0;
+
+			float r3 = matrix->_13;
 			matrix->_12 = r2 * cosAngle - sinAngle * matrix->_32;
 			matrix->_13 = r3 * cosAngle - sinAngle * matrix->_33;
 			matrix->_31 = cosAngle * matrix->_31 + r1 * sinAngle;
