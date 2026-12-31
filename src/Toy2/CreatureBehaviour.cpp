@@ -2494,11 +2494,11 @@ namespace Toy2
 				Actor::SetAnimation(actor, 3, 24);
 				throwTimer = 63;
 				actor->creatureRam->speedTarget = 0;
-				FinalShowdown::g_unk530060 = 63;
+				FinalShowdown::g_blacksmithAttackTimer = 63;
 			}
 			else
 			{
-				throwTimer = FinalShowdown::g_unk530060;
+				throwTimer = FinalShowdown::g_blacksmithAttackTimer;
 			}
 
 			if (actor->primaryAnimIdx == 3 && (actor->primaryAnimTime & 0xFFFF0000) > 3014656)
@@ -2507,12 +2507,12 @@ namespace Toy2
 				actor->movementData = Actor::g_movementData[39] + 16;
 				actor->creatureRam->speedTarget = 16;
 				actor->actorFlags &= 0xFFF3;
-				throwTimer = FinalShowdown::g_unk530060;
+				throwTimer = FinalShowdown::g_blacksmithAttackTimer;
 			}
 
 			if (throwTimer)
 			{
-				FinalShowdown::g_unk530060 = throwTimer - Renderer::g_frameDelta;
+				FinalShowdown::g_blacksmithAttackTimer = throwTimer - Renderer::g_frameDelta;
 
 				if (throwTimer - (int32_t)Renderer::g_frameDelta <= 0)
 				{
@@ -2521,7 +2521,7 @@ namespace Toy2
 					spawnPos.z = -50;
 					Actor::ResolveBoneAttachmentPos(&spawnPos, actor, 4);
 					Nu3D::Particles::SpawnInstance(spawnPos.x, spawnPos.y, spawnPos.z, 0, -2, 0, 4 * actor->transform.angles.yaw, 0, 0, 102)->pitchAngle = -1;
-					FinalShowdown::g_unk530060 = 0;
+					FinalShowdown::g_blacksmithAttackTimer = 0;
 					AudioManager::PlaySoundEffect(167, &actor->transform.pos);
 				}
 			}
@@ -2538,7 +2538,7 @@ namespace Toy2
 				if (++FinalShowdown::g_fightProgress == 3)
 					FinalShowdown::g_lastDefeatedBoss = 0;
 
-				FinalShowdown::g_unk530060 = 0;
+				FinalShowdown::g_blacksmithAttackTimer = 0;
 				actor->creatureRam->speedTarget = 16;
 			}
 		}
@@ -2691,12 +2691,12 @@ namespace Toy2
 
 			if (FinalShowdown::g_prospectorState == 2)
 			{
-				FinalShowdown::g_unk52FFFC -= Renderer::g_frameDelta;
+				FinalShowdown::g_prospectorTauntTimer -= Renderer::g_frameDelta;
 
-				if (FinalShowdown::g_unk52FFFC < 0)
+				if (FinalShowdown::g_prospectorTauntTimer < 0)
 				{
 					randValue = *g_randDatBufferPtr++;
-					FinalShowdown::g_unk52FFFC = 2 * randValue + 400;
+					FinalShowdown::g_prospectorTauntTimer = 2 * randValue + 400;
 					soundIndex = *g_randDatBufferPtr++ % 6;
 
 					if (! soundIndex)
@@ -2738,7 +2738,7 @@ namespace Toy2
 						actor->airAnimSpeed = 0xD0;
 						Actor::SetAnimation(actor, 3, 9);
 						actor->creatureRam->speedTarget = 0;
-						FinalShowdown::g_unk53005C = 44;
+						FinalShowdown::g_prospectorAttackTimer = 44;
 
 						if (! AudioManager::IsActorSoundPlaying((BuzzActor*)actor))
 							AudioManager::Preset::PlayOneShotSound2(194, actor);
@@ -2754,11 +2754,11 @@ namespace Toy2
 				actor->actorFlags &= 0xFFF3;
 			}
 
-			if (FinalShowdown::g_unk53005C)
+			if (FinalShowdown::g_prospectorAttackTimer)
 			{
-				FinalShowdown::g_unk53005C -= Renderer::g_frameDelta;
+				FinalShowdown::g_prospectorAttackTimer -= Renderer::g_frameDelta;
 
-				if (FinalShowdown::g_unk53005C <= 0)
+				if (FinalShowdown::g_prospectorAttackTimer <= 0)
 				{
 					yawAngle = actor->transform.angles.yaw;
 					cosValue = Numerics::g_sinCosLUT[(yawAngle + 1024) & 0xFFF];
@@ -2773,7 +2773,7 @@ namespace Toy2
 						(2047 - yawAngle) & 0xFFF,
 						0,
 						104);
-					FinalShowdown::g_unk53005C = 0;
+					FinalShowdown::g_prospectorAttackTimer = 0;
 					AudioManager::PlaySoundEffect(166, &actor->transform.pos);
 				}
 			}
@@ -2790,7 +2790,7 @@ namespace Toy2
 				if (++FinalShowdown::g_fightProgress == 3)
 					FinalShowdown::g_lastDefeatedBoss = 2;
 
-				FinalShowdown::g_unk53005C = 0;
+				FinalShowdown::g_prospectorAttackTimer = 0;
 				actor->creatureRam->speedTarget = 16;
 			}
 		}
