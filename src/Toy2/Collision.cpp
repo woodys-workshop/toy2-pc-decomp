@@ -1427,8 +1427,8 @@ namespace Toy2
 			Vector3IPSX velocity;
 			Vector3IPSX direction;
 			Vector3I16 angles;
-			Matrix3x3I16* rotation = &g_mathScratch.matrixA.rotation;
-			Matrix3x3I16* nextRotation = &g_mathScratch.matrixB.rotation;
+			Matrix3I16* rotation = &g_mathScratch.matrixA;
+			Matrix3I16* nextRotation = &g_mathScratch.matrixB;
 			Platform::PlatformDescriptor* platform;
 			CollisionMeshInstance* mesh;
 			int16_t prevMesh = -1;
@@ -1494,20 +1494,20 @@ namespace Toy2
 							angles.y = platform->rotAngle.y >> 2;
 							angles.z = platform->rotAngle.z >> 2;
 
-							Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+							Nu3D::Math::EulerToRotationMatrix(&angles, rotation);
 
 							localX = x - mesh->origin.x;
 							localZ = z - mesh->origin.z;
 
-							rayQuery.origin.x = (localX * rotation->m00 + (y - mesh->origin.y) * rotation->m10 + localZ * rotation->m20) / 4096;
-							rayQuery.origin.y = (localX * rotation->m01 + (y - mesh->origin.y) * rotation->m11 + localZ * rotation->m21) / 4096;
-							rayQuery.origin.z = (localX * rotation->m02 + (y - mesh->origin.y) * rotation->m12 + localZ * rotation->m22) / 4096;
+							rayQuery.origin.x = (localX * rotation->m[0][0] + (y - mesh->origin.y) * rotation->m[1][0] + localZ * rotation->m[2][0]) / 4096;
+							rayQuery.origin.y = (localX * rotation->m[0][1] + (y - mesh->origin.y) * rotation->m[1][1] + localZ * rotation->m[2][1]) / 4096;
+							rayQuery.origin.z = (localX * rotation->m[0][2] + (y - mesh->origin.y) * rotation->m[1][2] + localZ * rotation->m[2][2]) / 4096;
 
 							angles.x = (platform->rotAngle.x + platform->prevAngVel.x) >> 2;
 							angles.y = (platform->rotAngle.y + platform->prevAngVel.y) >> 2;
 							angles.z = (platform->rotAngle.z + platform->prevAngVel.z) >> 2;
 
-							Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+							Nu3D::Math::EulerToRotationMatrix(&angles, rotation);
 
 							if (advancePlatforms)
 							{
@@ -1522,9 +1522,9 @@ namespace Toy2
 								localX = velocity.x + x - mesh->origin.x;
 							}
 
-							rayQuery.endpoint.x = (localZ * rotation->m20 + localY * rotation->m10 + localX * rotation->m00) / 4096;
-							rayQuery.endpoint.y = (localZ * rotation->m21 + localY * rotation->m11 + localX * rotation->m01) / 4096;
-							rayQuery.endpoint.z = (localZ * rotation->m22 + localY * rotation->m12 + localX * rotation->m02) / 4096;
+							rayQuery.endpoint.x = (localZ * rotation->m[2][0] + localY * rotation->m[1][0] + localX * rotation->m[0][0]) / 4096;
+							rayQuery.endpoint.y = (localZ * rotation->m[2][1] + localY * rotation->m[1][1] + localX * rotation->m[0][1]) / 4096;
+							rayQuery.endpoint.z = (localZ * rotation->m[2][2] + localY * rotation->m[1][2] + localX * rotation->m[0][2]) / 4096;
 						}
 						else
 						{
@@ -1634,15 +1634,15 @@ namespace Toy2
 					angles.y = Platform::g_platformDescriptors[platformIdx].rotAngle.y >> 2;
 					angles.z = Platform::g_platformDescriptors[platformIdx].rotAngle.z >> 2;
 
-					Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+					Nu3D::Math::EulerToRotationMatrix(&angles, rotation);
 
 					rayQuery.endpoint.x =
-						(rayQuery.hitNormal.z * rotation->m02 + rayQuery.hitNormal.y * rotation->m01 + rayQuery.hitNormal.x * rotation->m00) / 4096;
+						(rayQuery.hitNormal.z * rotation->m[0][2] + rayQuery.hitNormal.y * rotation->m[0][1] + rayQuery.hitNormal.x * rotation->m[0][0]) / 4096;
 					rayQuery.endpoint.y =
-						(rayQuery.hitNormal.z * rotation->m12 + rayQuery.hitNormal.y * rotation->m11 + rayQuery.hitNormal.x * rotation->m10) / 4096;
+						(rayQuery.hitNormal.z * rotation->m[1][2] + rayQuery.hitNormal.y * rotation->m[1][1] + rayQuery.hitNormal.x * rotation->m[1][0]) / 4096;
 					normalY = (int16_t)rayQuery.endpoint.y;
 					hitT0 = rayQuery.hitT0;
-					rotatedZ = rayQuery.hitNormal.z * rotation->m22 + rayQuery.hitNormal.y * rotation->m21 + rayQuery.hitNormal.x * rotation->m20;
+					rotatedZ = rayQuery.hitNormal.z * rotation->m[2][2] + rayQuery.hitNormal.y * rotation->m[2][1] + rayQuery.hitNormal.x * rotation->m[2][0];
 					rayQuery.hitNormal.y = (int16_t)rayQuery.endpoint.y;
 					rayQuery.endpoint.z = rotatedZ / 4096;
 					normalZ = (int16_t)(rotatedZ / 4096);
@@ -1700,13 +1700,13 @@ namespace Toy2
 							angles.y = platform->rotAngle.y >> 2;
 							angles.z = platform->rotAngle.z >> 2;
 
-							Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+							Nu3D::Math::EulerToRotationMatrix(&angles, rotation);
 
 							angles.x = (platform->rotAngle.x + platform->prevAngVel.x) >> 2;
 							angles.y = (platform->rotAngle.y + platform->prevAngVel.y) >> 2;
 							angles.z = (platform->rotAngle.z + platform->prevAngVel.z) >> 2;
 
-							Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, nextRotation);
+							Nu3D::Math::EulerToRotationMatrix(&angles, nextRotation);
 
 							mesh = &g_collisionMeshInstances[platform->meshInstanceId];
 
@@ -1714,21 +1714,21 @@ namespace Toy2
 							localY = transform->pos.y - mesh->origin.y;
 							localX = transform->pos.x - mesh->origin.x;
 
-							posX = localZ * rotation->m20 + localY * rotation->m10 + localX * rotation->m00;
+							posX = localZ * rotation->m[2][0] + localY * rotation->m[1][0] + localX * rotation->m[0][0];
 							velocity.x = posX / 4096;
-							velocity.y = (localZ * rotation->m21 + localY * rotation->m11 + localX * rotation->m01) / 4096;
-							posZ = localZ * rotation->m22 + localY * rotation->m12 + localX * rotation->m02;
+							velocity.y = (localZ * rotation->m[2][1] + localY * rotation->m[1][1] + localX * rotation->m[0][1]) / 4096;
+							posZ = localZ * rotation->m[2][2] + localY * rotation->m[1][2] + localX * rotation->m[0][2];
 
 							platformVelY = resolvedVelocity->platformVel.y;
 
 							resolvedVelocity->platformVel.x += (uint16_t)mesh->origin.x
-								+ (velocity.x * nextRotation->m00 + velocity.y * nextRotation->m01 + posZ / 4096 * nextRotation->m02) / 4096
+								+ (velocity.x * nextRotation->m[0][0] + velocity.y * nextRotation->m[0][1] + posZ / 4096 * nextRotation->m[0][2]) / 4096
 								- (uint16_t)transform->pos.x;
 							resolvedVelocity->platformVel.y += (uint16_t)g_collisionMeshInstances[platform->meshInstanceId].origin.y
-								+ (velocity.x * nextRotation->m10 + velocity.y * nextRotation->m11 + posZ / 4096 * nextRotation->m12) / 4096
+								+ (velocity.x * nextRotation->m[1][0] + velocity.y * nextRotation->m[1][1] + posZ / 4096 * nextRotation->m[1][2]) / 4096
 								- (uint16_t)transform->pos.y;
 							resolvedVelocity->platformVel.z += (uint16_t)g_collisionMeshInstances[platform->meshInstanceId].origin.z
-								+ (velocity.x * nextRotation->m20 + velocity.y * nextRotation->m21 + posZ / 4096 * nextRotation->m22) / 4096
+								+ (velocity.x * nextRotation->m[2][0] + velocity.y * nextRotation->m[2][1] + posZ / 4096 * nextRotation->m[2][2]) / 4096
 								- (uint16_t)transform->pos.z;
 
 							if (platformVelY > resolvedVelocity->platformVel.y)
@@ -1929,7 +1929,7 @@ namespace Toy2
 			int16_t* surfaceData = (int16_t*)collisionState->contactSurfaceData;
 			int32_t meshIdx = collisionState->contactSurfaceIndex & 0x7FF;
 			int16_t unk = g_collisionMeshInstances[meshIdx].flags;
-			Matrix3x3I16* rotation = &g_mathScratch.matrixA.rotation;
+			Matrix3I16* rotation = &g_mathScratch.matrixA;
 			Vector3I16 angles;
 			ResolvedVelocity substepVelocity;
 			Transform substepPos;
@@ -1961,15 +1961,15 @@ namespace Toy2
 				angles.y = Platform::g_platformDescriptors[platformIdx].rotAngle.y >> 2;
 				angles.z = Platform::g_platformDescriptors[platformIdx].rotAngle.z >> 2;
 
-				Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+				Nu3D::Math::EulerToRotationMatrix(&angles, rotation);
 
 				a = surfaceData[16];
 				b = surfaceData[17];
 				c = surfaceData[18];
 
-				n1x = (int16_t)((rotation->m02 * c + rotation->m01 * b + rotation->m00 * a) / 4096);
-				n1y = (int16_t)((c * rotation->m12 + b * rotation->m11 + a * rotation->m10) / 4096);
-				n1z = (int16_t)((c * rotation->m22 + b * rotation->m21 + a * rotation->m20) / 4096);
+				n1x = (int16_t)((rotation->m[0][2] * c + rotation->m[0][1] * b + rotation->m[0][0] * a) / 4096);
+				n1y = (int16_t)((c * rotation->m[1][2] + b * rotation->m[1][1] + a * rotation->m[1][0]) / 4096);
+				n1z = (int16_t)((c * rotation->m[2][2] + b * rotation->m[2][1] + a * rotation->m[2][0]) / 4096);
 
 #ifdef APPLY_FIXES
 				// the original tests n2y before it is written, that is a stack leftover
@@ -1988,9 +1988,9 @@ namespace Toy2
 					b = surfaceData[20];
 					a = surfaceData[19];
 
-					n2x = (int16_t)((rotation->m02 * c + rotation->m01 * b + rotation->m00 * a) / 4096);
-					n2y = (int16_t)((rotation->m12 * c + rotation->m11 * b + rotation->m10 * a) / 4096);
-					n2z = (int16_t)((rotation->m22 * c + rotation->m21 * b + rotation->m20 * a) / 4096);
+					n2x = (int16_t)((rotation->m[0][2] * c + rotation->m[0][1] * b + rotation->m[0][0] * a) / 4096);
+					n2y = (int16_t)((rotation->m[1][2] * c + rotation->m[1][1] * b + rotation->m[1][0] * a) / 4096);
+					n2z = (int16_t)((rotation->m[2][2] * c + rotation->m[2][1] * b + rotation->m[2][0] * a) / 4096);
 				}
 			}
 			else

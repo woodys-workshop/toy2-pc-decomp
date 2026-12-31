@@ -14,7 +14,7 @@ namespace Toy2
 			int32_t unused1;
 			int32_t unused2;
 			int32_t unused3;
-			Angles angles;
+			Vector3I16PSX angles;
 		};
 
 		struct LevelLinkPair
@@ -33,7 +33,7 @@ namespace Toy2
 
 		extern char g_jumpToSelectTxt[15];
 
-		STATIC_ASSERT(sizeof(LevelSelectCamera) == 0x28);
+		STATIC_ASSERT(sizeof(LevelSelectCamera) == 0x2C);
 		STATIC_ASSERT(sizeof(LevelLinkPair) == 0x8);
 		STATIC_ASSERT(sizeof(LevelSelectPathData) == 0x7C);
 	}

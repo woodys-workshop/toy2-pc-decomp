@@ -1,6 +1,7 @@
 #include "Nu3D/Math.h"
 #include <MATH.H>
 #include <STDLIB.h>
+#include <STRING.H>
 
 namespace Nu3D
 {
@@ -516,29 +517,54 @@ namespace Nu3D
 			return result;
 		}
 
-		// FUNCTION: TOY2 0x00450C70 [MATCHED]
-		Matrix3x3I16* EulerToRotationMatrix(AnglesWithRoll* angles, Matrix3x3I16* matrix)
+		// FUNCTION: TOY2 0x00450AC0 [MATCHED]
+		Matrix3I16* MulMatrix0(Matrix3I16* input, Matrix3I16* transform, Matrix3I16* output)
 		{
-			int32_t sinPitch = Numerics::g_sinCosLUT[angles->angles.pitch & 0xFFF] / 4;
-			int32_t cosPitch = Numerics::g_sinCosLUT[(angles->angles.pitch + 1024) & 0xFFF] / 4;
-			int32_t sinYaw = Numerics::g_sinCosLUT[angles->angles.yaw & 0xFFF] / 4;
-			int32_t cosYaw = Numerics::g_sinCosLUT[(angles->angles.yaw + 1024) & 0xFFF] / 4;
-			int32_t sinRoll = Numerics::g_sinCosLUT[angles->roll & 0xFFF] / 4;
-			int32_t cosRoll = Numerics::g_sinCosLUT[(angles->roll + 1024) & 0xFFF] / 4;
+			// named after the PSX SDK function it is the same as, only the rotation is multiplied and output is allowed to alias an input
+			int16_t result[3][3];
 
-			matrix->m00 = cosYaw * cosRoll / 4096;
-			matrix->m01 = cosYaw * sinRoll / -4096;
-			matrix->m02 = sinYaw;
+			result[0][0] = (input->m[0][0] * transform->m[0][0] + input->m[0][1] * transform->m[1][0] + input->m[0][2] * transform->m[2][0]) >> 12;
+			result[0][1] = (input->m[0][0] * transform->m[0][1] + input->m[0][1] * transform->m[1][1] + input->m[0][2] * transform->m[2][1]) >> 12;
+			result[0][2] = (input->m[0][0] * transform->m[0][2] + input->m[0][1] * transform->m[1][2] + input->m[0][2] * transform->m[2][2]) >> 12;
+
+			result[1][0] = (input->m[1][0] * transform->m[0][0] + input->m[1][1] * transform->m[1][0] + input->m[1][2] * transform->m[2][0]) >> 12;
+			result[1][1] = (input->m[1][0] * transform->m[0][1] + input->m[1][1] * transform->m[1][1] + input->m[1][2] * transform->m[2][1]) >> 12;
+			result[1][2] = (input->m[1][0] * transform->m[0][2] + input->m[1][1] * transform->m[1][2] + input->m[1][2] * transform->m[2][2]) >> 12;
+
+			result[2][0] = (input->m[2][0] * transform->m[0][0] + input->m[2][1] * transform->m[1][0] + input->m[2][2] * transform->m[2][0]) >> 12;
+			result[2][1] = (input->m[2][0] * transform->m[0][1] + input->m[2][1] * transform->m[1][1] + input->m[2][2] * transform->m[2][1]) >> 12;
+			result[2][2] = (input->m[2][0] * transform->m[0][2] + input->m[2][1] * transform->m[1][2] + input->m[2][2] * transform->m[2][2]) >> 12;
+
+			memcpy(output->m, result, sizeof(result));
+			return output;
+		}
+
+		// FUNCTION: TOY2 0x00450C70 [MATCHED]
+		Matrix3I16* EulerToRotationMatrix(Vector3I16* angles, Matrix3I16* matrix)
+		{
+			// the same as the PSX SDK's RotMatrix, x is the pitch, y the yaw and z the roll
+			int32_t sinPitch = Numerics::g_sinCosLUT[angles->x & 0xFFF] / 4;
+			int32_t cosPitch = Numerics::g_sinCosLUT[(angles->x + 1024) & 0xFFF] / 4;
+			
+			int32_t sinYaw = Numerics::g_sinCosLUT[angles->y & 0xFFF] / 4;
+			int32_t cosYaw = Numerics::g_sinCosLUT[(angles->y + 1024) & 0xFFF] / 4;
+
+			int32_t sinRoll = Numerics::g_sinCosLUT[angles->z & 0xFFF] / 4;
+			int32_t cosRoll = Numerics::g_sinCosLUT[(angles->z + 1024) & 0xFFF] / 4;
+
+			matrix->m[0][0] = cosYaw * cosRoll / 4096;
+			matrix->m[0][1] = cosYaw * sinRoll / -4096;
+			matrix->m[0][2] = sinYaw;
 
 			int32_t pitchYaw = sinPitch * sinYaw / 4096;
-			matrix->m10 = (cosPitch * sinRoll + cosRoll * pitchYaw) / 4096;
-			matrix->m11 = (cosPitch * cosRoll - sinRoll * pitchYaw) / 4096;
-			matrix->m12 = sinPitch * cosYaw / -4096;
+			matrix->m[1][0] = (cosPitch * sinRoll + cosRoll * pitchYaw) / 4096;
+			matrix->m[1][1] = (cosPitch * cosRoll - sinRoll * pitchYaw) / 4096;
+			matrix->m[1][2] = sinPitch * cosYaw / -4096;
 
 			int32_t cosPitchSinYaw = cosPitch * sinYaw / 4096;
-			matrix->m20 = (sinPitch * sinRoll - cosRoll * cosPitchSinYaw) / 4096;
-			matrix->m21 = (sinPitch * cosRoll + sinRoll * cosPitchSinYaw) / 4096;
-			matrix->m22 = cosPitch * cosYaw / 4096;
+			matrix->m[2][0] = (sinPitch * sinRoll - cosRoll * cosPitchSinYaw) / 4096;
+			matrix->m[2][1] = (sinPitch * cosRoll + sinRoll * cosPitchSinYaw) / 4096;
+			matrix->m[2][2] = cosPitch * cosYaw / 4096;
 
 			return matrix;
 		}

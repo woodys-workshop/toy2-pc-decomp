@@ -33,7 +33,8 @@ namespace Nu3D
 		void MultiplyMatrix3x4(D3DMATRIX* output, D3DMATRIX* left, D3DMATRIX* right);
 		void FullMatrixMultiply(D3DMATRIX* output, D3DMATRIX* left, D3DMATRIX* right);
 		void InvertAffineMatrix(D3DMATRIX* output, D3DMATRIX* input);
-		Matrix3x3I16* EulerToRotationMatrix(AnglesWithRoll* angles, Matrix3x3I16* matrix);
+		Matrix3I16* MulMatrix0(Matrix3I16* input, Matrix3I16* transform, Matrix3I16* output);
+		Matrix3I16* EulerToRotationMatrix(Vector3I16* angles, Matrix3I16* matrix);
 		D3DMATRIX* SetRotationYFromU16AngleLUT(D3DMATRIX* matrix, int32_t angle);
 		int32_t CartesianToFixedAngle(int32_t x, int32_t y);
 		float Abs(float value);

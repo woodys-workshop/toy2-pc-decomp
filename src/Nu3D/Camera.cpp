@@ -158,16 +158,13 @@ namespace Nu3D
 		D3DMATRIX g_invViewProjScreenMatrix;
 
 		// GLOBAL: TOY2 0x00547EE0
-		Angles g_cameraAngles;
-
-		// GLOBAL: TOY2 0x00547EE4
-		int16_t g_cameraRollCopy;
+		Vector3I16PSX g_cameraAngles;
 
 		// GLOBAL: TOY2 0x0054F630
 		Vector3IPSX g_prevCameraPos;
 
 		// GLOBAL: TOY2 0x0054E058
-		MatrixTransform g_prevCameraMatrix;
+		Matrix3I16 g_prevCameraMatrix;
 
 		// GLOBAL: TOY2 0x005546B4
 		int32_t g_cameraUnk_5546B4;
@@ -182,16 +179,13 @@ namespace Nu3D
 		int32_t g_cameraUnk_554DC0;
 
 		// GLOBAL: TOY2 0x0054DEA8
-		Angles g_cameraEuler;
-
-		// GLOBAL: TOY2 0x0054DEAC
-		uint32_t g_cameraEulerRoll;
+		Vector3I16PSX g_cameraEuler;
 
 		// GLOBAL: TOY2 0x0054DD68
 		int32_t g_cameraViewDirty;
 
 		// GLOBAL: TOY2 0x0054C100
-		MatrixTransform g_cameraViewMatrix;
+		Matrix3I16 g_cameraViewMatrix;
 
 		// GLOBAL: TOY2 0x00882798
 		int32_t g_viewportWidth;
@@ -266,19 +260,19 @@ namespace Nu3D
 		int16_t g_unk556FA0;
 
 		// GLOBAL: TOY2 0x0054BEF8
-		AnglesWithRoll g_swayAngleHistory[64];
+		Vector3I16PSX g_swayAngleHistory[64];
 
 		// GLOBAL: TOY2 0x00557AB0
-		Matrix3x3I16 g_swayMat0;
+		Matrix3I16 g_swayMat0;
 
 		// GLOBAL: TOY2 0x00557AD0
-		Matrix3x3I16 g_swayMat1;
+		Matrix3I16 g_swayMat1;
 
 		// GLOBAL: TOY2 0x00557AF0
-		Matrix3x3I16 g_swayMat2;
+		Matrix3I16 g_swayMat2;
 
 		// GLOBAL: TOY2 0x00557B10
-		Matrix3x3I16 g_swayMat3;
+		Matrix3I16 g_swayMat3;
 
 		// FUNCTION: TOY2 0x004A1BB0 [MATCHED]
 		void SetTint(uint8_t blue, uint8_t green, uint8_t red, uint8_t fadeSpeed)
@@ -883,18 +877,18 @@ namespace Nu3D
 		void SetSkewPhase(int32_t skewPhase) { g_cameraSkewPhase += skewPhase; }
 
 		// FUNCTION: TOY2 0x004507F0
-		void SetObjectViewMatrix(Matrix3x3I16* matrix)
+		void SetObjectViewMatrix(Matrix3I16* matrix)
 		{
 			// the 3x3 matrix is stored as three rows of four dwords (the last dword of every row is unused)
-			g_objectViewMatrix[0] = matrix->m00;
-			g_objectViewMatrix[1] = matrix->m01;
-			g_objectViewMatrix[2] = matrix->m02;
-			g_objectViewMatrix[4] = matrix->m10;
-			g_objectViewMatrix[5] = matrix->m11;
-			g_objectViewMatrix[6] = matrix->m12;
-			g_objectViewMatrix[8] = matrix->m20;
-			g_objectViewMatrix[9] = matrix->m21;
-			g_objectViewMatrix[10] = matrix->m22;
+			g_objectViewMatrix[0] = matrix->m[0][0];
+			g_objectViewMatrix[1] = matrix->m[0][1];
+			g_objectViewMatrix[2] = matrix->m[0][2];
+			g_objectViewMatrix[4] = matrix->m[1][0];
+			g_objectViewMatrix[5] = matrix->m[1][1];
+			g_objectViewMatrix[6] = matrix->m[1][2];
+			g_objectViewMatrix[8] = matrix->m[2][0];
+			g_objectViewMatrix[9] = matrix->m[2][1];
+			g_objectViewMatrix[10] = matrix->m[2][2];
 		}
 
 		// FUNCTION: TOY2 0x00446FC0
@@ -902,49 +896,47 @@ namespace Nu3D
 		{
 			// TODO: Cleanup method
 
-			Matrix3x3I16* scratchMatrix = &Toy2::Collision::g_mathScratch.view.rotation;
+			Matrix3I16* scratchMatrix = &Toy2::Collision::g_mathScratch.view;
 
-			AnglesWithRoll euler;
-			euler.unkRoll = 0;
+			Vector3I16PSX euler;
 
-			g_cameraAngles.pitch = camTransform->angles.pitch;
+			g_cameraAngles.x = camTransform->angles.x;
 
-			uint16_t negYaw = -camTransform->angles.yaw & 0xFFF;
-			euler.angles.pitch = g_cameraAngles.pitch;
+			uint16_t negYaw = -camTransform->angles.y & 0xFFF;
+			euler.x = g_cameraAngles.x;
 
-			g_cameraAngles.yaw = negYaw;
+			g_cameraAngles.y = negYaw;
 
-			int16_t roll = camTransform->roll;
-			euler.angles.yaw = negYaw;
+			int16_t roll = camTransform->angles.z;
+			euler.y = negYaw;
 
 			// remember last frame's camera before overwriting it
 			g_prevCameraPos = Toy2::Collision::g_mathScratch.cameraPos;
 
 			g_prevCameraMatrix = Toy2::Collision::g_mathScratch.view;
 
-			g_cameraRollCopy = roll;
-			euler.roll = roll;
+			g_cameraAngles.z = roll;
+			euler.z = roll;
 
 			g_cameraUnk_5546B4 = 0;
 			g_cameraUnk_553028 = 0;
 			g_cameraUnk_55302C = 0;
 			g_cameraUnk_554DC0 = 0;
 
-			g_cameraEuler = euler.angles;
-			g_cameraEulerRoll = *(uint32_t*)&euler.roll;
+			g_cameraEuler = euler;
 
 			g_cameraViewDirty = 1;
 
-			Math::EulerToRotationMatrix(&euler, &g_cameraViewMatrix.rotation);
+			Math::EulerToRotationMatrix(&euler, &g_cameraViewMatrix);
 
 			if (D3DApp::g_renderMode == RENDERMODE_SOFTWARE)
 			{
-				g_cameraViewMatrix.rotation.m00 = (g_viewportWidth * g_cameraViewMatrix.rotation.m00) / 320;
-				g_cameraViewMatrix.rotation.m01 = (g_viewportWidth * g_cameraViewMatrix.rotation.m01) / 320;
-				g_cameraViewMatrix.rotation.m02 = (g_viewportWidth * g_cameraViewMatrix.rotation.m02) / 320;
-				g_cameraViewMatrix.rotation.m10 = (g_viewportHeight * g_cameraViewMatrix.rotation.m10) / 240;
-				g_cameraViewMatrix.rotation.m11 = (g_viewportHeight * g_cameraViewMatrix.rotation.m11) / 240;
-				g_cameraViewMatrix.rotation.m12 = g_viewportHeight * g_cameraViewMatrix.rotation.m12 / 240;
+				g_cameraViewMatrix.m[0][0] = (g_viewportWidth * g_cameraViewMatrix.m[0][0]) / 320;
+				g_cameraViewMatrix.m[0][1] = (g_viewportWidth * g_cameraViewMatrix.m[0][1]) / 320;
+				g_cameraViewMatrix.m[0][2] = (g_viewportWidth * g_cameraViewMatrix.m[0][2]) / 320;
+				g_cameraViewMatrix.m[1][0] = (g_viewportHeight * g_cameraViewMatrix.m[1][0]) / 240;
+				g_cameraViewMatrix.m[1][1] = (g_viewportHeight * g_cameraViewMatrix.m[1][1]) / 240;
+				g_cameraViewMatrix.m[1][2] = g_viewportHeight * g_cameraViewMatrix.m[1][2] / 240;
 			}
 
 			Toy2::Collision::g_mathScratch.cameraPos.x = camTransform->pos.x;
@@ -977,19 +969,19 @@ namespace Nu3D
 			int32_t curIndex = newIndex & 0x3F;
 			g_swayHistory[curIndex] = prevHistory + velocity;
 			int32_t phaseCIndex = (phaseC >> 5) & 0x7F;
-			AnglesWithRoll* swayAngles = &g_swayAngleHistory[curIndex];
+			Vector3I16PSX* swayAngles = &g_swayAngleHistory[curIndex];
 			int16_t swayRoll;
 			if ((prevHistory + velocity) < 0)
 			{
-				swayAngles->angles.pitch = Numerics::g_sinCosLUT[phaseB & 0xFFF] / 1024 - Numerics::g_sinCosLUT[(phaseCIndex + 1024) & 0xFFF] / 512;
+				swayAngles->x = Numerics::g_sinCosLUT[phaseB & 0xFFF] / 1024 - Numerics::g_sinCosLUT[(phaseCIndex + 1024) & 0xFFF] / 512;
 				swayRoll = Numerics::g_sinCosLUT[(phaseB + 1024) & 0xFFF] / 1024 - Numerics::g_sinCosLUT[phaseCIndex] / 512;
 			}
 			else
 			{
-				swayAngles->angles.pitch = Numerics::g_sinCosLUT[phaseB & 0xFFF] / 1024 + Numerics::g_sinCosLUT[(phaseCIndex + 1024) & 0xFFF] / 512;
+				swayAngles->x = Numerics::g_sinCosLUT[phaseB & 0xFFF] / 1024 + Numerics::g_sinCosLUT[(phaseCIndex + 1024) & 0xFFF] / 512;
 				swayRoll = Numerics::g_sinCosLUT[phaseCIndex] / 512 + Numerics::g_sinCosLUT[(phaseB + 1024) & 0xFFF] / 1024;
 			}
-			swayAngles->roll = swayRoll;
+			swayAngles->z = swayRoll;
 			if (abs(sinA / 16 + g_swayTarget - *prevHistoryPtr) < 128)
 			{
 				int16_t randValue = *g_randDatBufferPtr++;
@@ -1000,65 +992,65 @@ namespace Nu3D
 			Math::EulerToRotationMatrix(swayAngles, &g_swayMat0);
 			int32_t blend0 = abs(g_swayHistory[g_swayHistoryIndex & 0x3F]);
 			int32_t row0Scale0 = g_swayHistory[(g_swayHistoryIndex + 16) & 0x3F] / 16 + 3968;
-			g_swayMat0.m00 = row0Scale0 * (blend0 * g_swayMat0.m00 / 4096 - blend0 + 4096) / 4096;
-			g_swayMat0.m01 = row0Scale0 * (blend0 * g_swayMat0.m01 / 4096) / 4096;
-			g_swayMat0.m02 = row0Scale0 * (blend0 * g_swayMat0.m02 / 4096) / 4096;
-			g_swayMat0.m10 = blend0 * g_swayMat0.m10 / 4096;
+			g_swayMat0.m[0][0] = row0Scale0 * (blend0 * g_swayMat0.m[0][0] / 4096 - blend0 + 4096) / 4096;
+			g_swayMat0.m[0][1] = row0Scale0 * (blend0 * g_swayMat0.m[0][1] / 4096) / 4096;
+			g_swayMat0.m[0][2] = row0Scale0 * (blend0 * g_swayMat0.m[0][2] / 4096) / 4096;
+			g_swayMat0.m[1][0] = blend0 * g_swayMat0.m[1][0] / 4096;
 			int32_t row2Scale0 = g_swayHistory[g_swayHistoryIndex & 0x3F] / 16 + 3968;
-			g_swayMat0.m11 = blend0 * g_swayMat0.m11 / 4096 - blend0 + 4096;
-			g_swayMat0.m12 = blend0 * g_swayMat0.m12 / 4096;
-			g_swayMat0.m20 = row2Scale0 * (blend0 * g_swayMat0.m20 / 4096) / 4096;
-			g_swayMat0.m21 = row2Scale0 * (blend0 * g_swayMat0.m21 / 4096) / 4096;
-			g_swayMat0.m22 = row2Scale0 * (blend0 * g_swayMat0.m22 / 4096 - blend0 + 4096) / 4096;
-			ViewMatrix::Helper1(scratchMatrix, &g_swayMat0, &g_swayMat0);
+			g_swayMat0.m[1][1] = blend0 * g_swayMat0.m[1][1] / 4096 - blend0 + 4096;
+			g_swayMat0.m[1][2] = blend0 * g_swayMat0.m[1][2] / 4096;
+			g_swayMat0.m[2][0] = row2Scale0 * (blend0 * g_swayMat0.m[2][0] / 4096) / 4096;
+			g_swayMat0.m[2][1] = row2Scale0 * (blend0 * g_swayMat0.m[2][1] / 4096) / 4096;
+			g_swayMat0.m[2][2] = row2Scale0 * (blend0 * g_swayMat0.m[2][2] / 4096 - blend0 + 4096) / 4096;
+			Math::MulMatrix0(scratchMatrix, &g_swayMat0, &g_swayMat0);
 
 			// Sway matrix 1 (history slot -16)
 			Math::EulerToRotationMatrix(&g_swayAngleHistory[(g_swayHistoryIndex - 16) & 0x3F], &g_swayMat1);
 			int32_t blend1 = abs(g_swayHistory[(g_swayHistoryIndex - 16) & 0x3F]);
 			int32_t row0Scale1 = g_swayHistory[g_swayHistoryIndex & 0x3F] / 16 + 3968;
 			int32_t row2Scale1 = g_swayHistory[(g_swayHistoryIndex - 16) & 0x3F] / 16 + 3968;
-			g_swayMat1.m00 = row0Scale1 * (blend1 * g_swayMat1.m00 / 4096 - blend1 + 4096) / 4096;
-			g_swayMat1.m01 = row0Scale1 * (blend1 * g_swayMat1.m01 / 4096) / 4096;
-			g_swayMat1.m02 = row0Scale1 * (blend1 * g_swayMat1.m02 / 4096) / 4096;
-			g_swayMat1.m10 = blend1 * g_swayMat1.m10 / 4096;
-			g_swayMat1.m11 = blend1 * g_swayMat1.m11 / 4096 - blend1 + 4096;
-			g_swayMat1.m12 = blend1 * g_swayMat1.m12 / 4096;
-			g_swayMat1.m20 = row2Scale1 * (blend1 * g_swayMat1.m20 / 4096) / 4096;
-			g_swayMat1.m21 = row2Scale1 * (blend1 * g_swayMat1.m21 / 4096) / 4096;
-			g_swayMat1.m22 = row2Scale1 * (blend1 * g_swayMat1.m22 / 4096 - blend1 + 4096) / 4096;
-			ViewMatrix::Helper1(scratchMatrix, &g_swayMat1, &g_swayMat1);
+			g_swayMat1.m[0][0] = row0Scale1 * (blend1 * g_swayMat1.m[0][0] / 4096 - blend1 + 4096) / 4096;
+			g_swayMat1.m[0][1] = row0Scale1 * (blend1 * g_swayMat1.m[0][1] / 4096) / 4096;
+			g_swayMat1.m[0][2] = row0Scale1 * (blend1 * g_swayMat1.m[0][2] / 4096) / 4096;
+			g_swayMat1.m[1][0] = blend1 * g_swayMat1.m[1][0] / 4096;
+			g_swayMat1.m[1][1] = blend1 * g_swayMat1.m[1][1] / 4096 - blend1 + 4096;
+			g_swayMat1.m[1][2] = blend1 * g_swayMat1.m[1][2] / 4096;
+			g_swayMat1.m[2][0] = row2Scale1 * (blend1 * g_swayMat1.m[2][0] / 4096) / 4096;
+			g_swayMat1.m[2][1] = row2Scale1 * (blend1 * g_swayMat1.m[2][1] / 4096) / 4096;
+			g_swayMat1.m[2][2] = row2Scale1 * (blend1 * g_swayMat1.m[2][2] / 4096 - blend1 + 4096) / 4096;
+			Math::MulMatrix0(scratchMatrix, &g_swayMat1, &g_swayMat1);
 
 			// Sway matrix 2 (history slot -32)
 			Math::EulerToRotationMatrix(&g_swayAngleHistory[(g_swayHistoryIndex - 32) & 0x3F], &g_swayMat2);
 			int32_t blend2 = abs(g_swayHistory[(g_swayHistoryIndex - 32) & 0x3F]);
 			int32_t row0Scale2 = g_swayHistory[(g_swayHistoryIndex - 16) & 0x3F] / 16 + 3968;
-			g_swayMat2.m00 = row0Scale2 * (blend2 * g_swayMat2.m00 / 4096 - blend2 + 4096) / 4096;
+			g_swayMat2.m[0][0] = row0Scale2 * (blend2 * g_swayMat2.m[0][0] / 4096 - blend2 + 4096) / 4096;
 			int32_t row2Scale2 = g_swayHistory[(g_swayHistoryIndex - 32) & 0x3F] / 16 + 3968;
-			g_swayMat2.m01 = row0Scale2 * (blend2 * g_swayMat2.m01 / 4096) / 4096;
-			g_swayMat2.m02 = row0Scale2 * (blend2 * g_swayMat2.m02 / 4096) / 4096;
-			g_swayMat2.m10 = blend2 * g_swayMat2.m10 / 4096;
-			g_swayMat2.m11 = blend2 * g_swayMat2.m11 / 4096 - blend2 + 4096;
-			g_swayMat2.m12 = blend2 * g_swayMat2.m12 / 4096;
-			g_swayMat2.m20 = row2Scale2 * (blend2 * g_swayMat2.m20 / 4096) / 4096;
-			g_swayMat2.m21 = row2Scale2 * (blend2 * g_swayMat2.m21 / 4096) / 4096;
-			g_swayMat2.m22 = row2Scale2 * (blend2 * g_swayMat2.m22 / 4096 - blend2 + 4096) / 4096;
-			ViewMatrix::Helper1(scratchMatrix, &g_swayMat2, &g_swayMat2);
+			g_swayMat2.m[0][1] = row0Scale2 * (blend2 * g_swayMat2.m[0][1] / 4096) / 4096;
+			g_swayMat2.m[0][2] = row0Scale2 * (blend2 * g_swayMat2.m[0][2] / 4096) / 4096;
+			g_swayMat2.m[1][0] = blend2 * g_swayMat2.m[1][0] / 4096;
+			g_swayMat2.m[1][1] = blend2 * g_swayMat2.m[1][1] / 4096 - blend2 + 4096;
+			g_swayMat2.m[1][2] = blend2 * g_swayMat2.m[1][2] / 4096;
+			g_swayMat2.m[2][0] = row2Scale2 * (blend2 * g_swayMat2.m[2][0] / 4096) / 4096;
+			g_swayMat2.m[2][1] = row2Scale2 * (blend2 * g_swayMat2.m[2][1] / 4096) / 4096;
+			g_swayMat2.m[2][2] = row2Scale2 * (blend2 * g_swayMat2.m[2][2] / 4096 - blend2 + 4096) / 4096;
+			Math::MulMatrix0(scratchMatrix, &g_swayMat2, &g_swayMat2);
 
 			// Sway matrix 3 (history slot +16)
 			Math::EulerToRotationMatrix(&g_swayAngleHistory[(g_swayHistoryIndex + 16) & 0x3F], &g_swayMat3);
 			int32_t blend3 = abs(g_swayHistory[(g_swayHistoryIndex + 16) & 0x3F]);
 			int32_t row0Scale3 = g_swayHistory[(g_swayHistoryIndex - 32) & 0x3F] / 16 + 3968;
-			g_swayMat3.m00 = row0Scale3 * (blend3 * g_swayMat3.m00 / 4096 - blend3 + 4096) / 4096;
-			g_swayMat3.m01 = row0Scale3 * (blend3 * g_swayMat3.m01 / 4096) / 4096;
-			g_swayMat3.m02 = row0Scale3 * (blend3 * g_swayMat3.m02 / 4096) / 4096;
-			g_swayMat3.m10 = blend3 * g_swayMat3.m10 / 4096;
+			g_swayMat3.m[0][0] = row0Scale3 * (blend3 * g_swayMat3.m[0][0] / 4096 - blend3 + 4096) / 4096;
+			g_swayMat3.m[0][1] = row0Scale3 * (blend3 * g_swayMat3.m[0][1] / 4096) / 4096;
+			g_swayMat3.m[0][2] = row0Scale3 * (blend3 * g_swayMat3.m[0][2] / 4096) / 4096;
+			g_swayMat3.m[1][0] = blend3 * g_swayMat3.m[1][0] / 4096;
 			int32_t row2Scale3 = g_swayHistory[(g_swayHistoryIndex + 16) & 0x3F] / 16 + 3968;
-			g_swayMat3.m11 = blend3 * g_swayMat3.m11 / 4096 - blend3 + 4096;
-			g_swayMat3.m12 = blend3 * g_swayMat3.m12 / 4096;
-			g_swayMat3.m20 = row2Scale3 * (blend3 * g_swayMat3.m20 / 4096) / 4096;
-			g_swayMat3.m21 = row2Scale3 * (blend3 * g_swayMat3.m21 / 4096) / 4096;
-			g_swayMat3.m22 = row2Scale3 * (blend3 * g_swayMat3.m22 / 4096 - blend3 + 4096) / 4096;
-			ViewMatrix::Helper1(scratchMatrix, &g_swayMat3, &g_swayMat3);
+			g_swayMat3.m[1][1] = blend3 * g_swayMat3.m[1][1] / 4096 - blend3 + 4096;
+			g_swayMat3.m[1][2] = blend3 * g_swayMat3.m[1][2] / 4096;
+			g_swayMat3.m[2][0] = row2Scale3 * (blend3 * g_swayMat3.m[2][0] / 4096) / 4096;
+			g_swayMat3.m[2][1] = row2Scale3 * (blend3 * g_swayMat3.m[2][1] / 4096) / 4096;
+			g_swayMat3.m[2][2] = row2Scale3 * (blend3 * g_swayMat3.m[2][2] / 4096 - blend3 + 4096) / 4096;
+			Math::MulMatrix0(scratchMatrix, &g_swayMat3, &g_swayMat3);
 		}
 
 		// FUNCTION: TOY2 0x004CE050 [MATCHED]
@@ -1092,9 +1084,9 @@ namespace Nu3D
 
 			g_lastCameraTransform = *camera;
 
-			g_cameraPitch = -camera->angles.pitch * 16;
-			g_cameraYaw = camera->angles.yaw << 4;
-			g_cameraRoll = camera->roll << 4;
+			g_cameraPitch = -camera->angles.x * 16;
+			g_cameraYaw = camera->angles.y << 4;
+			g_cameraRoll = camera->angles.z << 4;
 
 			Math::ApplyRotateXFromLut(&g_primaryCamera->matrix, g_cameraPitch);
 			Math::RotateYFromLut(&g_primaryCamera->matrix, g_cameraYaw);
@@ -1157,17 +1149,17 @@ namespace Nu3D
 
 				int32_t boundingSphereRadius = actor->boundingSphereRadius;
 
-				int32_t depth = (x * g_cameraViewMatrix.rotation.m20 + y * g_cameraViewMatrix.rotation.m21 + z * g_cameraViewMatrix.rotation.m22) / 0x20000;
+				int32_t depth = (x * g_cameraViewMatrix.m[2][0] + y * g_cameraViewMatrix.m[2][1] + z * g_cameraViewMatrix.m[2][2]) / 0x20000;
 
 				if (depth > -boundingSphereRadius)
 				{
 					int32_t scaledDepth = (depth << 8) / g_screenCenterX;
 
 					if (scaledDepth
-							> (abs((x * g_cameraViewMatrix.rotation.m00 + y * g_cameraViewMatrix.rotation.m01 + z * g_cameraViewMatrix.rotation.m02) / 0x20000)
+							> (abs((x * g_cameraViewMatrix.m[0][0] + y * g_cameraViewMatrix.m[0][1] + z * g_cameraViewMatrix.m[0][2]) / 0x20000)
 							   - boundingSphereRadius)
 						&& scaledDepth
-							> (abs((x * g_cameraViewMatrix.rotation.m10 + y * g_cameraViewMatrix.rotation.m11 + z * g_cameraViewMatrix.rotation.m12) / 0x20000)
+							> (abs((x * g_cameraViewMatrix.m[1][0] + y * g_cameraViewMatrix.m[1][1] + z * g_cameraViewMatrix.m[1][2]) / 0x20000)
 							   - boundingSphereRadius))
 					{
 						return 1;
@@ -1182,11 +1174,11 @@ namespace Nu3D
 		void EnableCameraSkew() { Nu3D::Camera::ToggleCameraSkew(1); }
 
 		// FUNCTION: TOY2 0x00450850
-		int32_t SetObjectViewPosition(MatrixTransform* a1)
+		int32_t SetObjectViewPosition(Matrix3I16* a1)
 		{
-			g_unk5D2B10 = a1->translation.x;
-			g_unk5D2B14 = a1->translation.y;
-			g_unk5D2B18 = a1->translation.z;
+			g_unk5D2B10 = a1->t[0];
+			g_unk5D2B14 = a1->t[1];
+			g_unk5D2B18 = a1->t[2];
 
 			return g_unk5D2B18;
 		}
@@ -1298,35 +1290,6 @@ namespace Nu3D
 			}
 
 			Renderer::SetAdditionalRenderFlags(oldFlags);
-		}
-	}
-
-	namespace ViewMatrix
-	{
-		// TODO: Find a better place for this
-		// FUNCTION: TOY2 0x00450AC0
-		Matrix3x3I16* Helper1(Matrix3x3I16* input, Matrix3x3I16* transform, Matrix3x3I16* output)
-		{
-			// multiplies the 3x3 matrix in "input" by "transform" (12-bit fixed point), every result
-			// is computed before anything is written, so output is allowed to alias transform
-			Matrix3x3I16 result;
-
-			int16_t* in = (int16_t*)input;
-			int16_t* out = (int16_t*)&result;
-
-			for (int32_t row = 0; row < 3; row++)
-			{
-				int32_t x = in[row * 3 + 0];
-				int32_t y = in[row * 3 + 1];
-				int32_t z = in[row * 3 + 2];
-
-				out[row * 3 + 0] = (z * transform->m20 + y * transform->m10 + x * transform->m00) >> 12;
-				out[row * 3 + 1] = (z * transform->m21 + y * transform->m11 + x * transform->m01) >> 12;
-				out[row * 3 + 2] = (z * transform->m22 + y * transform->m12 + x * transform->m02) >> 12;
-			}
-
-			*output = result;
-			return output;
 		}
 	}
 }

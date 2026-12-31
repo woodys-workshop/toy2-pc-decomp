@@ -36,15 +36,6 @@ namespace Toy2
 		// GLOBAL: TOY2 0x0052B7E8
 		ScriptedCameraState g_scriptedCameraState;
 
-		// GLOBAL: TOY2 0x0052B810
-		int16_t g_scriptedCameraRoll;
-
-		// GLOBAL: TOY2 0x0052B814
-		int16_t g_cameraFadeState;
-
-		// GLOBAL: TOY2 0x0052B816
-		int16_t g_inCutscene;
-
 		// GLOBAL: TOY2 0x0050A13C
 		int32_t g_cameraState;
 
@@ -196,7 +187,7 @@ namespace Toy2
 			int32_t y = (g_scriptedCameraState.focusPos.y - g_scriptedCameraState.pos.y) >> 5;
 			int32_t z = (g_scriptedCameraState.focusPos.z - g_scriptedCameraState.pos.z) >> 5;
 
-			g_scriptedCameraState.angles.yaw = Nu3D::Math::CartesianToFixedAngle(x, z);
+			g_scriptedCameraState.angles.y = Nu3D::Math::CartesianToFixedAngle(x, z);
 
 			int16_t angle;
 
@@ -205,9 +196,8 @@ namespace Toy2
 			else
 				angle = Nu3D::Math::CartesianToFixedAngle(-(y * y), z * z + x * x);
 
-			g_scriptedCameraRoll = 0;
-
-			g_scriptedCameraState.angles.pitch = -angle;
+			g_scriptedCameraState.angles.z = 0;
+			g_scriptedCameraState.angles.x = -angle;
 		}
 
 		// FUNCTION: TOY2 0x004020F0
@@ -244,7 +234,7 @@ namespace Toy2
 				Nu3D::Link::SetScaleFromFixedOffsets(47, 0, 0, 0);
 			}
 
-			g_inCutscene |= 1;
+			g_scriptedCameraState.inCutscene |= 1;
 			g_buzzActor.actorFlags |= Actor::ACTOR_LOCKED_MOVE;
 			InputManager::g_directionInputState &= 0x309;
 			g_cameraBlendTimer = 64;
@@ -300,7 +290,7 @@ namespace Toy2
 				Nu3D::Link::SetScaleFromFixedOffsets(47, 0, 0, 0);
 			}
 
-			g_inCutscene |= 1;
+			g_scriptedCameraState.inCutscene |= 1;
 			g_buzzActor.actorFlags |= Actor::ACTOR_LOCKED_MOVE;
 			InputManager::g_directionInputState &= DIR_SECRET_MENU | DIR_MENU | DIR_CAMERA_LEFT | DIR_CAMERA_RIGHT;
 
@@ -327,22 +317,9 @@ namespace Toy2
 		// FUNCTION: TOY2 0x00403450
 		void InitGameplayCamera(Toy2::Camera::GameplayCameraState* cameraState, Toy2::BuzzActor* buzzActor)
 		{
-			g_activeCameraTransform.pos.x = 0;
-			g_activeCameraTransform.pos.y = 0;
-			g_activeCameraTransform.pos.z = 0;
-			g_activeCameraTransform.angles.pitch = 0;
-			g_activeCameraTransform.angles.yaw = 0;
-
-			g_activeCameraTransform.roll = 0;
-			g_activeCameraTransform.unkShort = 0;
-
+			memset(&g_activeCameraTransform, 0, sizeof(g_activeCameraTransform));
 			memset(cameraState, 0, sizeof(GameplayCameraState));
-
-			// the original clears 48 bytes here, the 8 bytes after the scripted camera state are the roll, fade state and cutscene flags
 			memset(&g_scriptedCameraState, 0, sizeof(ScriptedCameraState));
-			g_scriptedCameraRoll = 0;
-			g_cameraFadeState = 0;
-			g_inCutscene = 0;
 
 			cameraState->distance = 1200;
 
@@ -600,26 +577,26 @@ namespace Toy2
 			deltaZ = (cameraState->focusPos.z - cameraState->eyePos.z) >> 5;
 
 			yawDelta = Nu3D::Math::CartesianToFixedAngle(deltaX, deltaZ);
-			yawDelta = (yawDelta - cameraState->angles.yaw) & 0xFFF;
+			yawDelta = (yawDelta - cameraState->angles.y) & 0xFFF;
 
 			if (yawDelta >= 2048)
 				yawDelta -= 4096;
 
-			cameraState->angles.yaw += yawDelta >> 2;
-			cameraState->angles.yaw &= 0xFFF;
+			cameraState->angles.y += yawDelta >> 2;
+			cameraState->angles.y &= 0xFFF;
 
 			if (deltaY < 0)
 				pitchRaw = -Nu3D::Math::CartesianToFixedAngle(deltaY * deltaY, deltaX * deltaX + deltaZ * deltaZ);
 			else
 				pitchRaw = -Nu3D::Math::CartesianToFixedAngle(-(deltaY * deltaY), deltaX * deltaX + deltaZ * deltaZ);
 
-			pitchDelta = (pitchRaw - cameraState->angles.pitch) & 0xFFF;
+			pitchDelta = (pitchRaw - cameraState->angles.x) & 0xFFF;
 
 			if (pitchDelta >= 2048)
 				pitchDelta -= 4096;
 
-			cameraState->angles.pitch += pitchDelta >> 2;
-			cameraState->angles.pitch &= 0xFFF;
+			cameraState->angles.x += pitchDelta >> 2;
+			cameraState->angles.x &= 0xFFF;
 		}
 
 		// FUNCTION: TOY2 0x00403730
@@ -2020,23 +1997,23 @@ namespace Toy2
 		// FUNCTION: TOY2 0x00405860
 		void UpdateActiveTransform()
 		{
-			switch (g_cameraFadeState)
+			switch (g_scriptedCameraState.fadeState)
 			{
 				case 1:
 					if (! Nu3D::Camera::g_cameraTintBlue)
 					{
 						Nu3D::Camera::SetTint(128, 128, 128, 16);
-						g_inCutscene |= 1;
-						g_cameraFadeState = 0;
+						g_scriptedCameraState.inCutscene |= 1;
+						g_scriptedCameraState.fadeState = 0;
 					}
 
 					break;
 
 				case 2:
 					Nu3D::Camera::SetTint(0, 0, 0, 16);
-					g_cameraFadeState = 1;
+					g_scriptedCameraState.fadeState = 1;
 
-					if (g_inCutscene & 2)
+					if (g_scriptedCameraState.inCutscene & 2)
 						g_buzzActor.actorFlags |= Actor::ACTOR_LOCKED_MOVE;
 
 					break;
@@ -2045,10 +2022,10 @@ namespace Toy2
 					if (! Nu3D::Camera::g_cameraTintBlue)
 					{
 						Nu3D::Camera::SetTint(128, 128, 128, 16);
-						g_inCutscene &= ~1;
-						g_cameraFadeState = 0;
+						g_scriptedCameraState.inCutscene &= ~1;
+						g_scriptedCameraState.fadeState = 0;
 
-						if (g_inCutscene & 2)
+						if (g_scriptedCameraState.inCutscene & 2)
 							g_buzzActor.actorFlags &= ~Actor::ACTOR_LOCKED_MOVE;
 					}
 
@@ -2056,7 +2033,7 @@ namespace Toy2
 
 				case 4:
 					Nu3D::Camera::SetTint(0, 0, 0, 16);
-					g_cameraFadeState = 3;
+					g_scriptedCameraState.fadeState = 3;
 					break;
 
 				default:
@@ -2071,7 +2048,7 @@ namespace Toy2
 			int16_t roll;
 			int16_t yaw;
 
-			if ((g_inCutscene & 1) == 0)
+			if ((g_scriptedCameraState.inCutscene & 1) == 0)
 			{
 				if (g_cutsceneFrameTimer > 0)
 				{
@@ -2093,9 +2070,9 @@ namespace Toy2
 					g_activeCameraTransform.pos.x = g_gameplayCameraState.pos.x;
 					g_activeCameraTransform.pos.y = g_gameplayCameraState.pos.y;
 					g_activeCameraTransform.pos.z = g_gameplayCameraState.pos.z;
-					g_activeCameraTransform.angles.pitch = g_gameplayCameraState.angles.pitch;
-					g_activeCameraTransform.angles.yaw = g_gameplayCameraState.angles.yaw;
-					g_activeCameraTransform.roll = g_gameplayCameraState.roll;
+					g_activeCameraTransform.angles.x = g_gameplayCameraState.angles.pitch;
+					g_activeCameraTransform.angles.y = g_gameplayCameraState.angles.yaw;
+					g_activeCameraTransform.angles.z = g_gameplayCameraState.roll;
 					return;
 				}
 
@@ -2106,23 +2083,23 @@ namespace Toy2
 				g_activeCameraTransform.pos.z =
 					g_gameplayCameraState.pos.z + ((blendTimer * (g_activeCameraTransform.pos.z - g_gameplayCameraState.pos.z)) >> 6);
 
-				pitchDelta = (g_activeCameraTransform.angles.pitch - g_gameplayCameraState.angles.pitch) & 0xFFF;
+				pitchDelta = (g_activeCameraTransform.angles.x - g_gameplayCameraState.angles.pitch) & 0xFFF;
 
 				if (pitchDelta >= 2048)
 					pitchDelta -= 4096;
 
-				yawDelta = (g_activeCameraTransform.angles.yaw - g_gameplayCameraState.angles.yaw) & 0xFFF;
+				yawDelta = (g_activeCameraTransform.angles.y - g_gameplayCameraState.angles.yaw) & 0xFFF;
 
 				if (yawDelta >= 2048)
 					yawDelta -= 4096;
 
 				roll = g_gameplayCameraState.roll;
-				rollDelta = (g_activeCameraTransform.roll - roll) & 0xFFF;
+				rollDelta = (g_activeCameraTransform.angles.z - roll) & 0xFFF;
 
 				if (rollDelta >= 2048)
 					rollDelta -= 4096;
 
-				g_activeCameraTransform.angles.pitch = (g_gameplayCameraState.angles.pitch + ((pitchDelta * blendTimer) >> 6)) & 0xFFF;
+				g_activeCameraTransform.angles.x = (g_gameplayCameraState.angles.pitch + ((pitchDelta * blendTimer) >> 6)) & 0xFFF;
 				yaw = g_gameplayCameraState.angles.yaw + ((yawDelta * blendTimer) >> 6);
 			}
 			else
@@ -2145,9 +2122,9 @@ namespace Toy2
 					g_activeCameraTransform.pos.x = g_scriptedCameraState.pos.x;
 					g_activeCameraTransform.pos.y = g_scriptedCameraState.pos.y;
 					g_activeCameraTransform.pos.z = g_scriptedCameraState.pos.z;
-					g_activeCameraTransform.angles.pitch = g_scriptedCameraState.angles.pitch;
-					g_activeCameraTransform.angles.yaw = g_scriptedCameraState.angles.yaw;
-					g_activeCameraTransform.roll = g_scriptedCameraRoll;
+					g_activeCameraTransform.angles.x = g_scriptedCameraState.angles.x;
+					g_activeCameraTransform.angles.y = g_scriptedCameraState.angles.y;
+					g_activeCameraTransform.angles.z = g_scriptedCameraState.angles.z;
 					return;
 				}
 
@@ -2158,28 +2135,28 @@ namespace Toy2
 				g_activeCameraTransform.pos.z =
 					g_scriptedCameraState.pos.z + ((blendTimer * (g_activeCameraTransform.pos.z - g_scriptedCameraState.pos.z)) >> 6);
 
-				pitchDelta = (g_activeCameraTransform.angles.pitch - g_scriptedCameraState.angles.pitch) & 0xFFF;
+				pitchDelta = (g_activeCameraTransform.angles.x - g_scriptedCameraState.angles.x) & 0xFFF;
 
 				if (pitchDelta >= 2048)
 					pitchDelta -= 4096;
 
-				yawDelta = (g_activeCameraTransform.angles.yaw - g_scriptedCameraState.angles.yaw) & 0xFFF;
+				yawDelta = (g_activeCameraTransform.angles.y - g_scriptedCameraState.angles.y) & 0xFFF;
 
 				if (yawDelta >= 2048)
 					yawDelta -= 4096;
 
-				roll = g_scriptedCameraRoll;
-				rollDelta = (g_activeCameraTransform.roll - roll) & 0xFFF;
+				roll = g_scriptedCameraState.angles.z;
+				rollDelta = (g_activeCameraTransform.angles.z - roll) & 0xFFF;
 
 				if (rollDelta >= 2048)
 					rollDelta -= 4096;
 
-				g_activeCameraTransform.angles.pitch = (g_scriptedCameraState.angles.pitch + ((pitchDelta * blendTimer) >> 6)) & 0xFFF;
-				yaw = g_scriptedCameraState.angles.yaw + ((yawDelta * blendTimer) >> 6);
+				g_activeCameraTransform.angles.x = (g_scriptedCameraState.angles.x + ((pitchDelta * blendTimer) >> 6)) & 0xFFF;
+				yaw = g_scriptedCameraState.angles.y + ((yawDelta * blendTimer) >> 6);
 			}
 
-			g_activeCameraTransform.angles.yaw = yaw & 0xFFF;
-			g_activeCameraTransform.roll = (roll + ((rollDelta * blendTimer) >> 6)) & 0xFFF;
+			g_activeCameraTransform.angles.y = yaw & 0xFFF;
+			g_activeCameraTransform.angles.z = (roll + ((rollDelta * blendTimer) >> 6)) & 0xFFF;
 			g_cameraBlendTimer = blendTimer - Renderer::g_frameDelta;
 		}
 

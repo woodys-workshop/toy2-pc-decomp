@@ -36,8 +36,8 @@ namespace Toy2
 		// FUNCTION: TOY2 0x00410540
 		Nu3D::Particles::ParticleInstance* SpawnBurstRingAtPoint(Vector3I* pos, uint8_t r, uint8_t g, uint8_t b, int32_t yOffset)
 		{
-			int32_t zFactor = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.yaw & 0xFFF];
-			int32_t xFactor = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.yaw + 1024) & 0xFFF];
+			int32_t zFactor = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.y & 0xFFF];
+			int32_t xFactor = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.y + 1024) & 0xFFF];
 			int16_t flags = 0;
 			int32_t lutIdx = 0;
 
@@ -69,8 +69,8 @@ namespace Toy2
 		// FUNCTION: TOY2 0x004106C0
 		void SpawnBurstRingAtActor(Toy2::CreatureActor* actor, uint8_t r, uint8_t g, uint8_t b, int32_t yOffset)
 		{
-			int32_t zFactor = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.yaw & 0xFFF];
-			int32_t xFactor = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.yaw + 1024) & 0xFFF];
+			int32_t zFactor = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.y & 0xFFF];
+			int32_t xFactor = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.y + 1024) & 0xFFF];
 
 			for (int32_t lutIdx = 0; lutIdx < 4095; lutIdx += 819)
 			{

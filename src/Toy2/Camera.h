@@ -33,12 +33,13 @@ namespace Toy2
 			Vector3I pos;
 			Vector3I focusPos;
 			Vector3I eyePos;
-			Angles angles;
+			Vector3I16PSX angles;
+			int16_t fadeState;
+			int16_t inCutscene;
 		};
 
 		extern Nu3D::Camera::ActiveCameraTransform g_activeCameraTransform;
 		extern GameplayCameraState g_gameplayCameraState;
-		extern int16_t g_inCutscene;
 		extern int32_t g_cameraState;
 		extern int32_t g_freezeBuzz;
 		extern int32_t g_cutsceneFrameTimer;
@@ -79,6 +80,6 @@ namespace Toy2
 		int32_t SweepSegmentVsActors(Transform* startPos, Transform* displacement, int32_t damageMode);
 
 		STATIC_ASSERT(sizeof(GameplayCameraState) == 0x34);
-		STATIC_ASSERT(sizeof(ScriptedCameraState) == 0x28);
+		STATIC_ASSERT(sizeof(ScriptedCameraState) == 0x30);
 	}
 }

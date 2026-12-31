@@ -27,7 +27,7 @@ namespace Toy2
 
 				if (Camera::g_cutsceneTimer <= 0)
 				{
-					Camera::g_inCutscene &= ~1;
+					Camera::g_scriptedCameraState.inCutscene &= ~1;
 					g_buzzActor.actorFlags &= ~Actor::ACTOR_LOCKED_MOVE;
 					Camera::g_cutsceneTimer = 0;
 					Camera::g_cameraBlendTimer = 64;
@@ -50,7 +50,7 @@ namespace Toy2
 				if (Renderer::g_enableCinematicBars >= 10)
 					reward = Renderer::g_enableCinematicBars - 9;
 
-				Camera::g_inCutscene &= ~1;
+				Camera::g_scriptedCameraState.inCutscene &= ~1;
 				g_buzzActor.actorFlags &= ~Actor::ACTOR_LOCKED_MOVE;
 				Renderer::g_enableCinematicBars = 0;
 				Camera::g_cameraBlendTimer = 64;
@@ -224,7 +224,7 @@ namespace Toy2
 							int32_t x = (Camera::g_scriptedCameraState.focusPos.x - Camera::g_scriptedCameraState.eyePos.x) >> 5;
 							int16_t pitch;
 
-							Camera::g_scriptedCameraState.angles.yaw = Nu3D::Math::CartesianToFixedAngle(x, z);
+							Camera::g_scriptedCameraState.angles.y = Nu3D::Math::CartesianToFixedAngle(x, z);
 
 							if (y >= 0)
 								pitch = Nu3D::Math::CartesianToFixedAngle(-(y * y), x * x + z * z);
@@ -234,7 +234,7 @@ namespace Toy2
 							eyeIdx = Camera::g_cutsceneEyeIdx;
 							focusIdx = Camera::g_cutsceneFocusIdx;
 							script = Camera::g_cutsceneScriptPtr + 1;
-							Camera::g_scriptedCameraState.angles.pitch = -pitch;
+							Camera::g_scriptedCameraState.angles.x = -pitch;
 							Camera::g_cutsceneScriptPtr += 1;
 						}
 

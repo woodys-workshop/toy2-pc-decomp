@@ -21,9 +21,7 @@ namespace Nu3D
 		struct ActiveCameraTransform
 		{
 			Vector3I pos;
-			Angles angles;
-			int16_t roll;
-			int16_t unkShort;
+			Vector3I16PSX angles;
 		};
 
 		struct CameraInstance
@@ -80,8 +78,7 @@ namespace Nu3D
 		extern int32_t g_viewportCenterY;
 		extern int32_t g_viewportRightFixed10;
 		extern int32_t g_viewportLeftFixed10;
-		extern Angles g_cameraAngles;
-		extern int16_t g_cameraRollCopy;
+		extern Vector3I16PSX g_cameraAngles;
 		extern int32_t g_cameraUnk_5546B4;
 		extern int32_t g_cameraUnk_553028;
 		extern int32_t g_cameraUnk_55302C;
@@ -101,7 +98,7 @@ namespace Nu3D
 		void ApplyTransformToCamera(ActiveCameraTransform* camera);
 		void ToggleCameraSkew(int32_t effect);
 		void SetSkewPhase(int32_t skewPhase);
-		void SetObjectViewMatrix(Matrix3x3I16* matrix);
+		void SetObjectViewMatrix(Matrix3I16* matrix);
 		void RebuildTransformPipeline();
 		D3DMATRIX* GetProjectionMatrix();
 		void TransformPointProjective(Vector3F* outPoints, Vector3F* inPoints, int32_t count, D3DMATRIX* localMatrix);
@@ -110,7 +107,7 @@ namespace Nu3D
 		void WorldToView(Vector3I16PSX* point, Vector3I* out, int32_t* flag);
 		BOOL LineOfSightCheck(Nu3D::Camera::ActiveCameraTransform* cam, Toy2::CreatureActor* actor);
 		void EnableCameraSkew();
-		int32_t SetObjectViewPosition(MatrixTransform* a1);
+		int32_t SetObjectViewPosition(Matrix3I16* a1);
 		int32_t ProjectQuad(
 			Vector3I16PSX* a1,
 			Vector3I16PSX* a2,
@@ -127,10 +124,5 @@ namespace Nu3D
 		STATIC_ASSERT(sizeof(ActiveCameraTransform) == 0x14);
 		STATIC_ASSERT(sizeof(CameraInstance) == 0x64);
 		STATIC_ASSERT(sizeof(VectorState) == 0x20);
-	}
-
-	namespace ViewMatrix
-	{
-		Matrix3x3I16* Helper1(Matrix3x3I16* input, Matrix3x3I16* transform, Matrix3x3I16* output);
 	}
 }

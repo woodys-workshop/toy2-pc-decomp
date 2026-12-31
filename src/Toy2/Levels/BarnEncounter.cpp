@@ -229,7 +229,7 @@ namespace Toy2
 				v6 = g_unk52FBC8;
 				v7 = g_unk52FBC4;
 
-				if ((Camera::g_inCutscene & 1) != 0)
+				if ((Camera::g_scriptedCameraState.inCutscene & 1) != 0)
 				{
 					v8 = g_unk52FBC8;
 					g_levelActors[v8].velX = 0;

@@ -2634,14 +2634,14 @@ namespace AudioManager
 	{
 		// the camera position and the first two rows of the view matrix are kept in the scratch memory
 		Vector3IPSX* cameraPos = &Toy2::Collision::g_mathScratch.cameraPos;
-		Matrix3x3I16* matrix = &Toy2::Collision::g_mathScratch.view.rotation;
+		Matrix3I16* matrix = &Toy2::Collision::g_mathScratch.view;
 
 		int32_t z = worldPos->z - cameraPos->z;
 		int32_t y = worldPos->y - cameraPos->y;
 		int32_t x = worldPos->x - cameraPos->x;
 
-		int32_t forward = (z * matrix->m02 + y * matrix->m01 + x * matrix->m00) / 0x20000;
-		int32_t side = (z * matrix->m22 + y * matrix->m21 + x * matrix->m20) / 0x20000;
+		int32_t forward = (z * matrix->m[0][2] + y * matrix->m[0][1] + x * matrix->m[0][0]) / 0x20000;
+		int32_t side = (z * matrix->m[2][2] + y * matrix->m[2][1] + x * matrix->m[2][0]) / 0x20000;
 
 		int32_t sideSquared = side / 2 * (side / 2);
 
@@ -2916,14 +2916,14 @@ namespace AudioManager
 		if (pos != 0)
 		{
 			Vector3IPSX* cameraPos = &Toy2::Collision::g_mathScratch.cameraPos;
-			Matrix3x3I16* matrix = &Toy2::Collision::g_mathScratch.view.rotation;
+			Matrix3I16* matrix = &Toy2::Collision::g_mathScratch.view;
 
 			int32_t z = (pos->z >> 9) - (cameraPos->z >> 9);
 			int32_t y = (pos->y >> 9) - (cameraPos->y >> 9);
 			int32_t x = (pos->x >> 9) - (cameraPos->x >> 9);
 
-			int32_t forward = (z * matrix->m02 + y * matrix->m01 + x * matrix->m00) / 4096;
-			int32_t side = (z * matrix->m22 + y * matrix->m21 + x * matrix->m20) / 4096;
+			int32_t forward = (z * matrix->m[0][2] + y * matrix->m[0][1] + x * matrix->m[0][0]) / 4096;
+			int32_t side = (z * matrix->m[2][2] + y * matrix->m[2][1] + x * matrix->m[2][0]) / 4096;
 
 			int32_t sideSquared = side / 2 * (side / 2);
 

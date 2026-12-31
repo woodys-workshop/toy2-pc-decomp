@@ -546,8 +546,8 @@ namespace Toy2
 
 			if (g_tickState[8])
 			{
-				int32_t yawSin = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.yaw];
-				int32_t yawCos = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.yaw + 1024) & 0xFFF];
+				int32_t yawSin = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.y];
+				int32_t yawCos = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.y + 1024) & 0xFFF];
 
 				int32_t randOffset = (*g_randDatBufferPtr - 128) << 8;
 
@@ -571,7 +571,7 @@ namespace Toy2
 					int32_t randAngle = *g_randDatBufferPtr;
 					g_flashSoundDelay = randDist;
 
-					int32_t angle = (Camera::g_activeCameraTransform.angles.yaw + randAngle - 128) & 0xFFF;
+					int32_t angle = (Camera::g_activeCameraTransform.angles.y + randAngle - 128) & 0xFFF;
 					++g_randDatBufferPtr;
 
 					g_flashSoundPos.x = Camera::g_activeCameraTransform.pos.x + ((randDist * Numerics::g_sinCosLUT[angle]) >> 5);

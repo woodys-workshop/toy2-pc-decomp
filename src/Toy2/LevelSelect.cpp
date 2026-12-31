@@ -156,7 +156,7 @@ namespace Toy2
 			int32_t x = levelSelectCam->lookDir.x;
 			int32_t y = levelSelectCam->lookDir.y;
 
-			int16_t yaw = levelSelectCam->angles.yaw;
+			int16_t yaw = levelSelectCam->angles.y;
 			int32_t yawDelta = (Nu3D::Math::CartesianToFixedAngle(x, z) - yaw) & 0xFFF;
 
 			if (yawDelta < 2048)
@@ -178,9 +178,9 @@ namespace Toy2
 					yaw -= turnRate * Renderer::g_frameDelta;
 			}
 
-			levelSelectCam->angles.yaw = yaw;
+			levelSelectCam->angles.y = yaw;
 
-			int16_t pitch = levelSelectCam->angles.pitch;
+			int16_t pitch = levelSelectCam->angles.x;
 			int32_t pitchAngle;
 
 			if (y < 0)
@@ -209,7 +209,7 @@ namespace Toy2
 					pitch -= turnRate * Renderer::g_frameDelta;
 			}
 
-			levelSelectCam->angles.pitch = pitch;
+			levelSelectCam->angles.x = pitch;
 		}
 
 		// FUNCTION: TOY2 0x00438790
@@ -439,10 +439,9 @@ namespace Toy2
 			int32_t maxLevel = maxUnlockedLevel + 1;
 
 			LevelSelectCamera levelSelectCam;
-			levelSelectCam.angles.pitch = 0;
-			levelSelectCam.angles.yaw = 0;
-
-			int16_t cameraRoll = 0;
+			levelSelectCam.angles.x = 0;
+			levelSelectCam.angles.y = 0;
+			levelSelectCam.angles.z = 0;
 
 			int32_t pendingLevel = curLevel;
 			int32_t maxLevelCursor = maxLevel;
@@ -656,9 +655,11 @@ namespace Toy2
 
 				cameraTransform.pos.x += (levelSelectCam.pos.x - cameraTransform.pos.x) >> 1;
 				cameraTransform.pos.y += (levelSelectCam.pos.y - cameraTransform.pos.y) >> 1;
-				cameraTransform.angles = levelSelectCam.angles;
 				cameraTransform.pos.z += (levelSelectCam.pos.z - cameraTransform.pos.z) >> 1;
-				cameraTransform.roll = cameraRoll;
+				
+				cameraTransform.angles.x = levelSelectCam.angles.x;
+				cameraTransform.angles.y = levelSelectCam.angles.y;
+				cameraTransform.angles.z = levelSelectCam.angles.z;
 
 				Nu3D::Camera::ApplyTransformToCamera(&cameraTransform);
 				Nu3D::Camera::FadeToTargetTint();

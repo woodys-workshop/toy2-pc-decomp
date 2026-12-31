@@ -466,7 +466,7 @@ namespace Toy2
 				else
 					Renderer::g_enableCinematicBars = cinematicState + 10;
 
-				Camera::g_inCutscene |= 1;
+				Camera::g_scriptedCameraState.inCutscene |= 1;
 				Camera::g_unk50A4D0 = 0;
 				Camera::g_cutsceneScriptPtr = g_dialogueScript;
 				Camera::g_unk50A134 = 0;

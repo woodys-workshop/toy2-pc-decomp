@@ -1599,64 +1599,64 @@ namespace Toy2
 				&CharacterLoader::g_boneTransforms[boneIndex + *(int16_t*)(CharacterLoader::g_unk547CD4[actor->creatureId] + 4)];
 
 			// the scratch space holds the angles first and the rotation matrix built from them after that
-			AnglesWithRoll* angles = &Collision::g_mathScratch.matrixA.angles;
-			Matrix3x3I16* matrix = &Collision::g_mathScratch.matrixA.rotation;
+			Vector3I16PSX* angles = (Vector3I16PSX*)&Collision::g_mathScratch.matrixA;
+			Matrix3I16* matrix = &Collision::g_mathScratch.matrixA;
 
-			angles->angles.pitch = actor->transform.angles.pitch;
-			angles->angles.yaw = actor->transform.angles.yaw + 2048;
-			angles->roll = actor->rollAngle;
+			angles->x = actor->transform.angles.pitch;
+			angles->y = actor->transform.angles.yaw + 2048;
+			angles->z = actor->rollAngle;
 			Nu3D::Math::EulerToRotationMatrix(angles, matrix);
 
 			int32_t scaledM02;
 
 			if (actor->scaleControl)
 			{
-				matrix->m00 = matrix->m00 * actor->scale.x / 4096;
-				matrix->m10 = matrix->m10 * actor->scale.x / 4096;
-				matrix->m20 = matrix->m20 * actor->scale.x / 4096;
-				matrix->m01 = matrix->m01 * actor->scale.y / 4096;
-				matrix->m11 = matrix->m11 * actor->scale.y / 4096;
-				matrix->m21 = matrix->m21 * actor->scale.y / 4096;
+				matrix->m[0][0] = matrix->m[0][0] * actor->scale.x / 4096;
+				matrix->m[1][0] = matrix->m[1][0] * actor->scale.x / 4096;
+				matrix->m[2][0] = matrix->m[2][0] * actor->scale.x / 4096;
+				matrix->m[0][1] = matrix->m[0][1] * actor->scale.y / 4096;
+				matrix->m[1][1] = matrix->m[1][1] * actor->scale.y / 4096;
+				matrix->m[2][1] = matrix->m[2][1] * actor->scale.y / 4096;
 
-				scaledM02 = matrix->m02 * actor->scale.z / 4096;
-				matrix->m02 = scaledM02;
+				scaledM02 = matrix->m[0][2] * actor->scale.z / 4096;
+				matrix->m[0][2] = scaledM02;
 
-				matrix->m12 = matrix->m12 * actor->scale.z / 4096;
-				matrix->m22 = matrix->m22 * actor->scale.z / 4096;
+				matrix->m[1][2] = matrix->m[1][2] * actor->scale.z / 4096;
+				matrix->m[2][2] = matrix->m[2][2] * actor->scale.z / 4096;
 			}
 			else
 			{
-				scaledM02 = matrix->m02;
+				scaledM02 = matrix->m[0][2];
 			}
 
 			int32_t boneY = bone->translation.y;
 			int32_t boneZ = bone->translation.z;
 
-			int32_t posX = actor->transform.pos.x + (boneZ * matrix->m02 + boneY * matrix->m01 + bone->translation.x * matrix->m00) / 128;
-			int32_t posY = actor->transform.pos.y + (boneZ * matrix->m12 + boneY * matrix->m11 + bone->translation.x * matrix->m10) / 128;
-			int32_t posZ = actor->transform.pos.z + (boneZ * matrix->m22 + boneY * matrix->m21 + bone->translation.x * matrix->m20) / 128;
+			int32_t posX = actor->transform.pos.x + (boneZ * matrix->m[0][2] + boneY * matrix->m[0][1] + bone->translation.x * matrix->m[0][0]) / 128;
+			int32_t posY = actor->transform.pos.y + (boneZ * matrix->m[1][2] + boneY * matrix->m[1][1] + bone->translation.x * matrix->m[1][0]) / 128;
+			int32_t posZ = actor->transform.pos.z + (boneZ * matrix->m[2][2] + boneY * matrix->m[2][1] + bone->translation.x * matrix->m[2][0]) / 128;
 
-			Nu3D::ViewMatrix::Helper1(matrix, &bone->rotation, matrix);
+			Nu3D::Math::MulMatrix0(matrix, (Matrix3I16*)bone->rotation, matrix);
 
 			if (bone->unkByte1 == 1)
 			{
-				matrix->m00 = matrix->m00 * bone->unkInt7 / 4096;
-				matrix->m10 = matrix->m10 * bone->unkInt7 / 4096;
-				matrix->m20 = matrix->m20 * bone->unkInt7 / 4096;
-				matrix->m01 = matrix->m01 * bone->unkInt7_ / 4096;
-				matrix->m11 = matrix->m11 * bone->unkInt7_ / 4096;
-				matrix->m21 = matrix->m21 * bone->unkInt7_ / 4096;
-				matrix->m02 = matrix->m02 * bone->unkInt8 / 4096;
-				matrix->m12 = matrix->m12 * bone->unkInt8 / 4096;
-				matrix->m22 = matrix->m22 * bone->unkInt8 / 4096;
+				matrix->m[0][0] = matrix->m[0][0] * bone->unkInt7 / 4096;
+				matrix->m[1][0] = matrix->m[1][0] * bone->unkInt7 / 4096;
+				matrix->m[2][0] = matrix->m[2][0] * bone->unkInt7 / 4096;
+				matrix->m[0][1] = matrix->m[0][1] * bone->unkInt7_ / 4096;
+				matrix->m[1][1] = matrix->m[1][1] * bone->unkInt7_ / 4096;
+				matrix->m[2][1] = matrix->m[2][1] * bone->unkInt7_ / 4096;
+				matrix->m[0][2] = matrix->m[0][2] * bone->unkInt8 / 4096;
+				matrix->m[1][2] = matrix->m[1][2] * bone->unkInt8 / 4096;
+				matrix->m[2][2] = matrix->m[2][2] * bone->unkInt8 / 4096;
 			}
 
 			int32_t z = localOffset->z;
 
-			int32_t y = (z * matrix->m12 + localOffset->y * matrix->m11 + localOffset->x * matrix->m10) / 128 + posY;
-			int32_t zSum = localOffset->y * matrix->m21 + z * matrix->m22 + localOffset->x * matrix->m20;
+			int32_t y = (z * matrix->m[1][2] + localOffset->y * matrix->m[1][1] + localOffset->x * matrix->m[1][0]) / 128 + posY;
+			int32_t zSum = localOffset->y * matrix->m[2][1] + z * matrix->m[2][2] + localOffset->x * matrix->m[2][0];
 
-			localOffset->x = (z * matrix->m02 + localOffset->y * matrix->m01 + localOffset->x * matrix->m00) / 128 + posX;
+			localOffset->x = (z * matrix->m[0][2] + localOffset->y * matrix->m[0][1] + localOffset->x * matrix->m[0][0]) / 128 + posX;
 			localOffset->y = y;
 			localOffset->z = zSum / 128 + posZ;
 
@@ -1684,7 +1684,7 @@ namespace Toy2
 			int32_t* state = &Collectables::g_pickupSlots[pickupSlotIdx].state;
 
 			// the actor reminds Buzz of the quest from time to time
-			if (! *state && (g_levelActors[actorIdx].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_inCutscene & 1) == 0)
+			if (! *state && (g_levelActors[actorIdx].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_scriptedCameraState.inCutscene & 1) == 0)
 			{
 				Gadget::g_questRewardSoundTimer -= Renderer::g_frameDelta;
 
@@ -1753,7 +1753,7 @@ namespace Toy2
 			if (Gadget::g_nextHintIdx == -1 && (g_levelActors[actorIdx].actorFlags & ACTOR_CUTSCENE_MOVE) != 0)
 				Gadget::g_nextHintIdx = *g_randDatBufferPtr++ & 3;
 
-			if ((g_levelActors[actorIdx].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_inCutscene & 1) == 0)
+			if ((g_levelActors[actorIdx].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_scriptedCameraState.inCutscene & 1) == 0)
 			{
 				Gadget::g_rotatingHintSoundTimer -= Renderer::g_frameDelta;
 
@@ -1834,7 +1834,7 @@ namespace Toy2
 			int32_t camAngleValue,
 			int32_t camAngle)
 		{
-			if ((g_levelActors[actorIdx].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_inCutscene & 1) == 0)
+			if ((g_levelActors[actorIdx].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_scriptedCameraState.inCutscene & 1) == 0)
 			{
 				Gadget::g_itemReturnSoundTimer -= Renderer::g_frameDelta;
 
@@ -1942,7 +1942,7 @@ namespace Toy2
 				return;
 			}
 
-			if ((g_levelActors[actorId].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_inCutscene & 1) == 0)
+			if ((g_levelActors[actorId].actorFlags & ACTOR_VISIBLE_ACTIVE) != 0 && (Camera::g_scriptedCameraState.inCutscene & 1) == 0)
 			{
 				Gadget::g_periodicHintSoundTimer -= Renderer::g_frameDelta;
 

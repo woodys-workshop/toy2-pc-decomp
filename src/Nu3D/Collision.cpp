@@ -136,7 +136,7 @@ namespace Nu3D
 			Toy2::Collision::CollisionMeshInstance* mesh;
 			Toy2::Collision::CollisionTreeNode* node;
 			Toy2::Collision::CollisionTriangle* triangle;
-			Matrix3x3I16* rotation;
+			Matrix3I16* rotation;
 			int16_t* meshList = Toy2::Collision::g_mathScratch.meshList;
 			int32_t cellX = 0;
 			int32_t cellZ = 0;
@@ -339,7 +339,7 @@ namespace Nu3D
 			for (j = 0; j < Toy2::Collision::g_unk7284A2; j++)
 				meshList[j] = Toy2::Collision::g_collisionMeshList[Toy2::Collision::g_unk7284A0 + j];
 
-			rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
+			rotation = &Toy2::Collision::g_mathScratch.matrixA;
 
 			for (i = 0; i < Toy2::Collision::g_unk7284A2; i++)
 			{
@@ -351,18 +351,20 @@ namespace Nu3D
 					// the position is moved into the space of the rotated platform
 					Vector3I16* rotAngle = &Toy2::Platform::g_platformDescriptors[mesh->platformIdx].rotAngle;
 
-					Toy2::Collision::g_mathScratch.matrixB.angles.angles.pitch = rotAngle->x >> 2;
-					Toy2::Collision::g_mathScratch.matrixB.angles.angles.yaw = rotAngle->y >> 2;
-					Toy2::Collision::g_mathScratch.matrixB.angles.roll = rotAngle->z >> 2;
+					Vector3I16PSX* angles = (Vector3I16PSX*)&Toy2::Collision::g_mathScratch.matrixB;
 
-					Math::EulerToRotationMatrix(&Toy2::Collision::g_mathScratch.matrixB.angles, rotation);
+					angles->x = rotAngle->x >> 2;
+					angles->y = rotAngle->y >> 2;
+					angles->z = rotAngle->z >> 2;
+
+					Math::EulerToRotationMatrix(angles, rotation);
 
 					dy = y - mesh->origin.y;
 					dx = x - mesh->origin.x;
 					dz = z - mesh->origin.z;
 
-					px = (rotation->m00 * dx + rotation->m10 * dy + rotation->m20 * dz) / 4096 + mesh->origin.x + 4096;
-					pz = (rotation->m22 * dz + rotation->m02 * dx + rotation->m12 * dy) / 4096 + mesh->origin.z + 4096;
+					px = (rotation->m[0][0] * dx + rotation->m[1][0] * dy + rotation->m[2][0] * dz) / 4096 + mesh->origin.x + 4096;
+					pz = (rotation->m[2][2] * dz + rotation->m[0][2] * dx + rotation->m[1][2] * dy) / 4096 + mesh->origin.z + 4096;
 				}
 				else
 				{
@@ -448,8 +450,8 @@ namespace Nu3D
 		// FUNCTION: TOY2 0x00486520
 		int32_t ResolveGroundCeiling(Transform* transform, int32_t headRoom)
 		{
-			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
-			AnglesWithRoll angles;
+			Matrix3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA;
+			Vector3I16PSX angles;
 			int16_t* triangle;
 			int16_t* surfaceNormal;
 			int16_t rotatedNormal[3];
@@ -498,9 +500,9 @@ namespace Nu3D
 						{
 							Vector3I16* rotAngle = &Toy2::Platform::g_platformDescriptors[mesh->platformIdx].rotAngle;
 
-							angles.angles.pitch = rotAngle->x >> 2;
-							angles.angles.yaw = rotAngle->y >> 2;
-							angles.roll = rotAngle->z >> 2;
+							angles.x = rotAngle->x >> 2;
+							angles.y = rotAngle->y >> 2;
+							angles.z = rotAngle->z >> 2;
 
 							Math::EulerToRotationMatrix(&angles, rotation);
 
@@ -518,19 +520,19 @@ namespace Nu3D
 
 				if (rotated == 1)
 				{
-					n1x = (rotation->m02 * triangle[18] + rotation->m01 * triangle[17] + rotation->m00 * triangle[16]) / 4096;
-					n1y = (rotation->m12 * triangle[18] + rotation->m11 * triangle[17] + rotation->m10 * triangle[16]) / 4096;
-					n1z = (rotation->m22 * triangle[18] + rotation->m21 * triangle[17] + rotation->m20 * triangle[16]) / 4096;
+					n1x = (rotation->m[0][2] * triangle[18] + rotation->m[0][1] * triangle[17] + rotation->m[0][0] * triangle[16]) / 4096;
+					n1y = (rotation->m[1][2] * triangle[18] + rotation->m[1][1] * triangle[17] + rotation->m[1][0] * triangle[16]) / 4096;
+					n1z = (rotation->m[2][2] * triangle[18] + rotation->m[2][1] * triangle[17] + rotation->m[2][0] * triangle[16]) / 4096;
 
-					v0x = (rotation->m02 * triangle[6] + rotation->m01 * triangle[5] + rotation->m00 * triangle[4]) / 4096;
-					v0y = (rotation->m12 * triangle[6] + rotation->m11 * triangle[5] + rotation->m10 * triangle[4]) / 4096;
-					v0z = (rotation->m22 * triangle[6] + rotation->m21 * triangle[5] + rotation->m20 * triangle[4]) / 4096;
+					v0x = (rotation->m[0][2] * triangle[6] + rotation->m[0][1] * triangle[5] + rotation->m[0][0] * triangle[4]) / 4096;
+					v0y = (rotation->m[1][2] * triangle[6] + rotation->m[1][1] * triangle[5] + rotation->m[1][0] * triangle[4]) / 4096;
+					v0z = (rotation->m[2][2] * triangle[6] + rotation->m[2][1] * triangle[5] + rotation->m[2][0] * triangle[4]) / 4096;
 
-					e1x = (rotation->m02 * triangle[9] + rotation->m01 * triangle[8] + rotation->m00 * triangle[7]) / 4096;
-					e1z = (rotation->m22 * triangle[9] + rotation->m21 * triangle[8] + rotation->m20 * triangle[7]) / 4096;
+					e1x = (rotation->m[0][2] * triangle[9] + rotation->m[0][1] * triangle[8] + rotation->m[0][0] * triangle[7]) / 4096;
+					e1z = (rotation->m[2][2] * triangle[9] + rotation->m[2][1] * triangle[8] + rotation->m[2][0] * triangle[7]) / 4096;
 
-					e2x = (rotation->m02 * triangle[12] + rotation->m01 * triangle[11] + rotation->m00 * triangle[10]) / 4096;
-					e2z = (rotation->m22 * triangle[12] + rotation->m21 * triangle[11] + rotation->m20 * triangle[10]) / 4096;
+					e2x = (rotation->m[0][2] * triangle[12] + rotation->m[0][1] * triangle[11] + rotation->m[0][0] * triangle[10]) / 4096;
+					e2z = (rotation->m[2][2] * triangle[12] + rotation->m[2][1] * triangle[11] + rotation->m[2][0] * triangle[10]) / 4096;
 
 					if (triangle[20] == 0x7FFF)
 					{
@@ -566,13 +568,13 @@ namespace Nu3D
 					else
 					{
 						// a quad, two triangles
-						n2x = (rotation->m02 * triangle[21] + rotation->m01 * triangle[20] + rotation->m00 * triangle[19]) / 4096;
-						n2y = (rotation->m12 * triangle[21] + rotation->m11 * triangle[20] + rotation->m10 * triangle[19]) / 4096;
-						n2z = (rotation->m22 * triangle[21] + rotation->m21 * triangle[20] + rotation->m20 * triangle[19]) / 4096;
+						n2x = (rotation->m[0][2] * triangle[21] + rotation->m[0][1] * triangle[20] + rotation->m[0][0] * triangle[19]) / 4096;
+						n2y = (rotation->m[1][2] * triangle[21] + rotation->m[1][1] * triangle[20] + rotation->m[1][0] * triangle[19]) / 4096;
+						n2z = (rotation->m[2][2] * triangle[21] + rotation->m[2][1] * triangle[20] + rotation->m[2][0] * triangle[19]) / 4096;
 
-						e3x = (rotation->m02 * triangle[15] + rotation->m01 * triangle[14] + rotation->m00 * triangle[13]) / 4096;
-						e3y = (rotation->m12 * triangle[15] + rotation->m11 * triangle[14] + rotation->m10 * triangle[13]) / 4096;
-						e3z = (rotation->m22 * triangle[15] + rotation->m21 * triangle[14] + rotation->m20 * triangle[13]) / 4096;
+						e3x = (rotation->m[0][2] * triangle[15] + rotation->m[0][1] * triangle[14] + rotation->m[0][0] * triangle[13]) / 4096;
+						e3y = (rotation->m[1][2] * triangle[15] + rotation->m[1][1] * triangle[14] + rotation->m[1][0] * triangle[13]) / 4096;
+						e3z = (rotation->m[2][2] * triangle[15] + rotation->m[2][1] * triangle[14] + rotation->m[2][0] * triangle[13]) / 4096;
 
 						if ((int16_t)n1y >= 0)
 						{
@@ -1066,7 +1068,7 @@ namespace Nu3D
 		{
 			Toy2::Collision::CollisionTriangle* triangle;
 			Toy2::Collision::CollisionMeshInstance* mesh;
-			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
+			Matrix3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA;
 			Vector3I16 angles;
 			int32_t hitCount = 0;
 			int32_t candidates = 0;
@@ -1121,23 +1123,23 @@ namespace Nu3D
 							angles.y = Toy2::Platform::g_platformDescriptors[platformIdx].rotAngle.y >> 2;
 							angles.z = Toy2::Platform::g_platformDescriptors[platformIdx].rotAngle.z >> 2;
 
-							Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+							Math::EulerToRotationMatrix(&angles, rotation);
 
 							localX = position[0] - mesh->origin.x;
 							localY = position[1] - mesh->origin.y;
 							localZ = position[2] - mesh->origin.z;
 
-							startX = (localX * rotation->m00 + localY * rotation->m10 + localZ * rotation->m20) / 4096;
-							startY = (localZ * rotation->m21 + localX * rotation->m01 + localY * rotation->m11) / 4096;
-							startZ = (localX * rotation->m02 + localY * rotation->m12 + localZ * rotation->m22) / 4096;
+							startX = (localX * rotation->m[0][0] + localY * rotation->m[1][0] + localZ * rotation->m[2][0]) / 4096;
+							startY = (localZ * rotation->m[2][1] + localX * rotation->m[0][1] + localY * rotation->m[1][1]) / 4096;
+							startZ = (localX * rotation->m[0][2] + localY * rotation->m[1][2] + localZ * rotation->m[2][2]) / 4096;
 
 							localZ = displacement[2] - mesh->origin.z + position[2];
 							localY = position[1] + displacement[1] - mesh->origin.y;
 							localX = position[0] + displacement[0] - mesh->origin.x;
 
-							endX = (localX * rotation->m00 + localY * rotation->m10 + localZ * rotation->m20) / 4096;
-							endY = (localZ * rotation->m21 + localX * rotation->m01 + localY * rotation->m11) / 4096;
-							endZ = (localX * rotation->m02 + localY * rotation->m12 + localZ * rotation->m22) / 4096;
+							endX = (localX * rotation->m[0][0] + localY * rotation->m[1][0] + localZ * rotation->m[2][0]) / 4096;
+							endY = (localZ * rotation->m[2][1] + localX * rotation->m[0][1] + localY * rotation->m[1][1]) / 4096;
+							endZ = (localX * rotation->m[0][2] + localY * rotation->m[1][2] + localZ * rotation->m[2][2]) / 4096;
 						}
 						else
 						{
@@ -1282,7 +1284,7 @@ namespace Nu3D
 		{
 			Toy2::Collision::CollisionTriangle* triangle;
 			Toy2::Collision::CollisionMeshInstance* mesh;
-			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
+			Matrix3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA;
 			Vector3I16 angles;
 			int32_t hitCount = 0;
 			int32_t result = 0;
@@ -1331,23 +1333,23 @@ namespace Nu3D
 							angles.y = Toy2::Platform::g_platformDescriptors[platformIdx].rotAngle.y >> 2;
 							angles.z = Toy2::Platform::g_platformDescriptors[platformIdx].rotAngle.z >> 2;
 
-							Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+							Math::EulerToRotationMatrix(&angles, rotation);
 
 							localX = position[0] - mesh->origin.x;
 							localY = position[1] - mesh->origin.y;
 							localZ = position[2] - mesh->origin.z;
 
-							startX = (localX * rotation->m00 + localY * rotation->m10 + localZ * rotation->m20) / 4096;
-							startY = (localX * rotation->m01 + localY * rotation->m11 + localZ * rotation->m21) / 4096;
-							startZ = (localX * rotation->m02 + localY * rotation->m12 + localZ * rotation->m22) / 4096;
+							startX = (localX * rotation->m[0][0] + localY * rotation->m[1][0] + localZ * rotation->m[2][0]) / 4096;
+							startY = (localX * rotation->m[0][1] + localY * rotation->m[1][1] + localZ * rotation->m[2][1]) / 4096;
+							startZ = (localX * rotation->m[0][2] + localY * rotation->m[1][2] + localZ * rotation->m[2][2]) / 4096;
 
 							localZ = position[2] + direction[2] - mesh->origin.z;
 							localY = position[1] + direction[1] - mesh->origin.y;
 							localX = position[0] + direction[0] - mesh->origin.x;
 
-							endX = (localX * rotation->m00 + localY * rotation->m10 + localZ * rotation->m20) / 4096;
-							endY = (localX * rotation->m01 + localY * rotation->m11 + localZ * rotation->m21) / 4096;
-							endZ = (localY * rotation->m12 + localZ * rotation->m22 + localX * rotation->m02) / 4096;
+							endX = (localX * rotation->m[0][0] + localY * rotation->m[1][0] + localZ * rotation->m[2][0]) / 4096;
+							endY = (localX * rotation->m[0][1] + localY * rotation->m[1][1] + localZ * rotation->m[2][1]) / 4096;
+							endZ = (localY * rotation->m[1][2] + localZ * rotation->m[2][2] + localX * rotation->m[0][2]) / 4096;
 						}
 						else
 						{
@@ -1493,7 +1495,7 @@ namespace Nu3D
 			Toy2::Collision::CollisionMeshInstance* mesh;
 			Toy2::Collision::CollisionTreeNode* node;
 			Toy2::Collision::CollisionTriangle* triangle;
-			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
+			Matrix3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA;
 			int16_t* meshList = Toy2::Collision::g_mathScratch.meshList;
 			Vector3I16 angles;
 			Transform result;
@@ -1764,7 +1766,7 @@ namespace Nu3D
 						angles.y = Toy2::Platform::g_platformDescriptors[platformIdx].rotAngle.y >> 2;
 						angles.z = Toy2::Platform::g_platformDescriptors[platformIdx].rotAngle.z >> 2;
 
-						Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+						Math::EulerToRotationMatrix(&angles, rotation);
 
 						originZ = mesh->origin.z;
 						originY = mesh->origin.y;
@@ -1774,9 +1776,10 @@ namespace Nu3D
 						localZ = startPos->pos.z - originZ;
 						localX = startPos->pos.x - mesh->origin.x;
 
-						platformX = platformReach + mesh->origin.x + (localZ * rotation->m20 + localY * rotation->m10 + localX * rotation->m00) / 4096;
-						platformY = platformReach + originY + (localZ * rotation->m21 + localY * rotation->m11 + localX * rotation->m01) / 4096;
-						platformZ = originZ + (localZ * rotation->m22 + localY * rotation->m12 + localX * rotation->m02) / 4096;
+						platformX =
+							platformReach + mesh->origin.x + (localZ * rotation->m[2][0] + localY * rotation->m[1][0] + localX * rotation->m[0][0]) / 4096;
+						platformY = platformReach + originY + (localZ * rotation->m[2][1] + localY * rotation->m[1][1] + localX * rotation->m[0][1]) / 4096;
+						platformZ = originZ + (localZ * rotation->m[2][2] + localY * rotation->m[1][2] + localX * rotation->m[0][2]) / 4096;
 					}
 					else
 					{
@@ -1931,7 +1934,7 @@ namespace Nu3D
 			Toy2::Collision::CollisionMeshInstance* mesh;
 			Toy2::Collision::CollisionTreeNode* node;
 			Toy2::Collision::CollisionTriangle* triangle;
-			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
+			Matrix3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA;
 			int16_t* meshList = Toy2::Collision::g_mathScratch.meshList;
 			Vector3I16 angles;
 			int32_t query[4];
@@ -2191,7 +2194,7 @@ namespace Nu3D
 						angles.y = Toy2::Platform::g_platformDescriptors[platformIdx].rotAngle.y >> 2;
 						angles.z = Toy2::Platform::g_platformDescriptors[platformIdx].rotAngle.z >> 2;
 
-						Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+						Math::EulerToRotationMatrix(&angles, rotation);
 
 						originZ = mesh->origin.z;
 						originY = mesh->origin.y;
@@ -2200,9 +2203,10 @@ namespace Nu3D
 						localZ = a1[2] - originZ;
 						localX = a1[0] - mesh->origin.x;
 
-						platformX = platformReach + mesh->origin.x + (localZ * rotation->m20 + localY * rotation->m10 + localX * rotation->m00) / 4096;
-						platformY = platformReach + originY + (localZ * rotation->m21 + localY * rotation->m11 + localX * rotation->m01) / 4096;
-						platformZ = originZ + (localZ * rotation->m22 + localY * rotation->m12 + localX * rotation->m02) / 4096;
+						platformX =
+							platformReach + mesh->origin.x + (localZ * rotation->m[2][0] + localY * rotation->m[1][0] + localX * rotation->m[0][0]) / 4096;
+						platformY = platformReach + originY + (localZ * rotation->m[2][1] + localY * rotation->m[1][1] + localX * rotation->m[0][1]) / 4096;
+						platformZ = originZ + (localZ * rotation->m[2][2] + localY * rotation->m[1][2] + localX * rotation->m[0][2]) / 4096;
 					}
 					else
 					{

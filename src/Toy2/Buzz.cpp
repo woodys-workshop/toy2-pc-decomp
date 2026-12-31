@@ -405,7 +405,7 @@ namespace Toy2
 									{
 										g_idleSoundTimer = 1800;
 
-										if (g_fireChargeTimer <= 0 && ! g_spinCharge && ! g_spinTimer && (Camera::g_inCutscene & 1) == 0)
+										if (g_fireChargeTimer <= 0 && ! g_spinCharge && ! g_spinTimer && (Camera::g_scriptedCameraState.inCutscene & 1) == 0)
 										{
 											g_idleSoundIndex = (g_idleSoundIndex != 207) + 206;
 											AudioManager::Preset::PlayOneShotSound(g_idleSoundIndex, (CreatureActor*)&g_buzzActor);
@@ -460,7 +460,7 @@ namespace Toy2
 							}
 						}
 
-						if ((Camera::g_inCutscene & 1) != 0)
+						if ((Camera::g_scriptedCameraState.inCutscene & 1) != 0)
 						{
 							animationState = 1;
 							g_idleAnimState = 1;
@@ -749,7 +749,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x004071E0 [MATCHED]
 		void HandleDamage(int32_t hitAngle, int32_t hitType)
 		{
-			if (g_buzzActor.health < 0 || (Camera::g_inCutscene & 1) != 0)
+			if (g_buzzActor.health < 0 || (Camera::g_scriptedCameraState.inCutscene & 1) != 0)
 				return;
 
 			if (Camera::g_cameraState)
@@ -1291,7 +1291,7 @@ namespace Toy2
 					if (angleDiff > 2048)
 						angleDiff -= 4095;
 
-					if ((Camera::g_inCutscene & 1) == 0)
+					if ((Camera::g_scriptedCameraState.inCutscene & 1) == 0)
 						buzzActor->facingAngle = (g_turnStartYaw - (angleDiff * g_turnTimer) / 16) & 0xFFF;
 
 					g_turnTimer = -1;
@@ -2667,7 +2667,7 @@ namespace Toy2
 			Collision::ResolvedVelocity resolvedVelocity;
 			Transform vectorAngles;
 			int16_t stepCount;
-			Matrix3x3I16* rotation = &Collision::g_mathScratch.matrixA.rotation;
+			Matrix3I16* rotation = &Collision::g_mathScratch.matrixA;
 
 			savedIndex = index;
 			buzzActor->transform.pos.y += -192 - Collision::g_buzzCollisionStates[index].floorOffset;
@@ -2777,21 +2777,21 @@ namespace Toy2
 			angles16.y = platform->rotAngle.y >> 2;
 			angles16.z = platform->rotAngle.z >> 2;
 
-			Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles16, rotation);
+			Nu3D::Math::EulerToRotationMatrix(&angles16, rotation);
 
 			surfaceData = (int16_t*)Collision::g_buzzCollisionStates[index].contactSurfaceData;
 
 			if ((Collision::g_buzzCollisionStates[index].contactSurfaceIndex & 0x4000) != 0)
 			{
-				rotatedX = (surfaceData[20] * rotation->m01 + rotation->m00 * surfaceData[19] + rotation->m02 * surfaceData[21]) / 4096;
-				rotatedY = (surfaceData[20] * rotation->m11 + rotation->m10 * surfaceData[19] + rotation->m12 * surfaceData[21]) / 4096;
-				rotatedZ = (surfaceData[20] * rotation->m21 + rotation->m20 * surfaceData[19] + rotation->m22 * surfaceData[21]) / 4096;
+				rotatedX = (surfaceData[20] * rotation->m[0][1] + rotation->m[0][0] * surfaceData[19] + rotation->m[0][2] * surfaceData[21]) / 4096;
+				rotatedY = (surfaceData[20] * rotation->m[1][1] + rotation->m[1][0] * surfaceData[19] + rotation->m[1][2] * surfaceData[21]) / 4096;
+				rotatedZ = (surfaceData[20] * rotation->m[2][1] + rotation->m[2][0] * surfaceData[19] + rotation->m[2][2] * surfaceData[21]) / 4096;
 			}
 			else
 			{
-				rotatedX = (rotation->m00 * surfaceData[16] + rotation->m02 * surfaceData[18] + rotation->m01 * surfaceData[17]) / 4096;
-				rotatedY = (rotation->m10 * surfaceData[16] + rotation->m12 * surfaceData[18] + rotation->m11 * surfaceData[17]) / 4096;
-				rotatedZ = (rotation->m20 * surfaceData[16] + rotation->m22 * surfaceData[18] + rotation->m21 * surfaceData[17]) / 4096;
+				rotatedX = (rotation->m[0][0] * surfaceData[16] + rotation->m[0][2] * surfaceData[18] + rotation->m[0][1] * surfaceData[17]) / 4096;
+				rotatedY = (rotation->m[1][0] * surfaceData[16] + rotation->m[1][2] * surfaceData[18] + rotation->m[1][1] * surfaceData[17]) / 4096;
+				rotatedZ = (rotation->m[2][0] * surfaceData[16] + rotation->m[2][2] * surfaceData[18] + rotation->m[2][1] * surfaceData[17]) / 4096;
 			}
 
 			if (rotatedY > -12000)
@@ -2936,15 +2936,15 @@ namespace Toy2
 						angles16.y = platform->rotAngle.y >> 2;
 						angles16.z = platform->rotAngle.z >> 2;
 
-						Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles16, rotation);
+						Nu3D::Math::EulerToRotationMatrix(&angles16, rotation);
 
 						localY = (buzzActor->transform.pos.y - mesh->origin.y) >> 5;
 						localX = (buzzActor->transform.pos.x - mesh->origin.x) >> 5;
 						localZ = (buzzActor->transform.pos.z - mesh->origin.z) >> 5;
 
-						platformX = radius + mesh->origin.x + (localZ * rotation->m20 + localY * rotation->m10 + localX * rotation->m00) / 128;
-						platformY = radius + mesh->origin.y + (localZ * rotation->m21 + localY * rotation->m11 + localX * rotation->m01) / 128;
-						platformZ = radius + mesh->origin.z + (localZ * rotation->m22 + localY * rotation->m12 + localX * rotation->m02) / 128;
+						platformX = radius + mesh->origin.x + (localZ * rotation->m[2][0] + localY * rotation->m[1][0] + localX * rotation->m[0][0]) / 128;
+						platformY = radius + mesh->origin.y + (localZ * rotation->m[2][1] + localY * rotation->m[1][1] + localX * rotation->m[0][1]) / 128;
+						platformZ = radius + mesh->origin.z + (localZ * rotation->m[2][2] + localY * rotation->m[1][2] + localX * rotation->m[0][2]) / 128;
 					}
 					else
 					{

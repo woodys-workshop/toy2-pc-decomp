@@ -1662,7 +1662,7 @@ namespace Toy2
 			}
 		LABEL_107:
 
-			if ((Camera::g_inCutscene & 1) != 0)
+			if ((Camera::g_scriptedCameraState.inCutscene & 1) != 0)
 				g_unk52FD8C = 0;
 
 			if (g_curSectorCopy1 == 2)

@@ -93,11 +93,11 @@ namespace Toy2
 
 						int32_t random = *g_randDatBufferPtr++;
 						int16_t angle = 8 * random - 1024;
-						int32_t radius = *g_randDatBufferPtr++ + Numerics::g_sinCosLUT[(3 * Nu3D::Camera::g_cameraAngles.pitch + 1024) & 0xFFF] / 512;
+						int32_t radius = *g_randDatBufferPtr++ + Numerics::g_sinCosLUT[(3 * Nu3D::Camera::g_cameraAngles.x + 1024) & 0xFFF] / 512;
 
 						// the drop is spawned in a ring around the camera, above it
 						*(int32_t*)(16 * *freeEnd + base) = Collision::g_mathScratch.cameraPos.x + 32 * (*g_randDatBufferPtr - 128)
-							- ((radius * Numerics::g_sinCosLUT[(angle + Nu3D::Camera::g_cameraAngles.yaw) & 0xFFF]) >> 5);
+							- ((radius * Numerics::g_sinCosLUT[(angle + Nu3D::Camera::g_cameraAngles.y) & 0xFFF]) >> 5);
 
 						int32_t entryOffset = 16 * *freeEnd;
 
@@ -105,7 +105,7 @@ namespace Toy2
 						*(int32_t*)(entryOffset + g_weatherBasePointer + 4) = Collision::g_mathScratch.cameraPos.y - 81920;
 
 						*(int32_t*)(16 * *freeEnd + g_weatherBasePointer + 8) =
-							((radius * Numerics::g_sinCosLUT[(Nu3D::Camera::g_cameraAngles.yaw + angle + 1024) & 0xFFF]) >> 5)
+							((radius * Numerics::g_sinCosLUT[(Nu3D::Camera::g_cameraAngles.y + angle + 1024) & 0xFFF]) >> 5)
 							+ Collision::g_mathScratch.cameraPos.z + 32 * (*g_randDatBufferPtr++ - 128);
 
 						// the sector 3 has a floor for the drops

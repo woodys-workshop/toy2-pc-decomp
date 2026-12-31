@@ -186,7 +186,7 @@ namespace Toy2
 					union
 					{
 						Vector3IPSX maxDir;
-						AnglesWithRoll angles;
+						Vector3I16PSX angles;
 					};
 				} sector;
 
@@ -206,9 +206,9 @@ namespace Toy2
 			Vector3IPSX cameraPos;
 			Vector3IPSX cameraPosScaled; // cameraPos / 32
 
-			MatrixTransform view;
-			MatrixTransform matrixA;
-			MatrixTransform matrixB;
+			Matrix3I16 view;
+			Matrix3I16 matrixA;
+			Matrix3I16 matrixB;
 
 			uint8_t unused[12];
 		};

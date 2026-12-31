@@ -440,24 +440,24 @@ namespace Toy2
 					Collision::g_mathScratch.activeSector.packedNormal.z = (int16_t)Collision::g_mathScratch.activeSector.normal.z;
 
 					// where the path of Buzz crosses the plane
-					Collision::g_mathScratch.matrixA.translation.x =
+					Collision::g_mathScratch.matrixA.t[0] =
 						((Sector::g_unk54D920.x + sidePrevious * (g_buzzActor.transform.pos.x - Sector::g_unk54D920.x) / (sidePrevious - sideNow)) >> 7)
 						- ((Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx])->p0x;
 
-					Collision::g_mathScratch.matrixA.translation.y =
+					Collision::g_mathScratch.matrixA.t[1] =
 						((Sector::g_unk54D920.y + sidePrevious * (g_buzzActor.transform.pos.y - Sector::g_unk54D920.y) / (sidePrevious - sideNow)) >> 7)
 						- ((Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx])->p0y;
 
-					Collision::g_mathScratch.matrixA.translation.z =
+					Collision::g_mathScratch.matrixA.t[2] =
 						((Sector::g_unk54D920.z + sidePrevious * (g_buzzActor.transform.pos.z - Sector::g_unk54D920.z) / (sidePrevious - sideNow)) >> 7)
 						- ((Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx])->p0z;
 
 					quad = (Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx];
 
 					if (Nu3D::Math::PointIntersectsTriangle(
-							Collision::g_mathScratch.matrixA.translation.x,
-							Collision::g_mathScratch.matrixA.translation.y,
-							Collision::g_mathScratch.matrixA.translation.z,
+							Collision::g_mathScratch.matrixA.t[0],
+							Collision::g_mathScratch.matrixA.t[1],
+							Collision::g_mathScratch.matrixA.t[2],
 							quad->p1x - quad->p0x,
 							quad->p1y - quad->p0y,
 							quad->p1z - quad->p0z,
@@ -468,9 +468,9 @@ namespace Toy2
 							400)
 						|| (quad = (Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx],
 							Nu3D::Math::PointIntersectsTriangle(
-								Collision::g_mathScratch.matrixA.translation.x,
-								Collision::g_mathScratch.matrixA.translation.y,
-								Collision::g_mathScratch.matrixA.translation.z,
+								Collision::g_mathScratch.matrixA.t[0],
+								Collision::g_mathScratch.matrixA.t[1],
+								Collision::g_mathScratch.matrixA.t[2],
 								quad->p2x - quad->p0x,
 								quad->p2y - quad->p0y,
 								quad->p2z - quad->p0z,

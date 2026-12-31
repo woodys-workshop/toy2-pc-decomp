@@ -948,8 +948,8 @@ namespace Toy2
 
 			if (g_tickState[8])
 			{
-				v9 = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.yaw];
-				v10 = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.yaw + 1024) & 0xFFF];
+				v9 = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.y];
+				v10 = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.y + 1024) & 0xFFF];
 
 				p_v2.x = v9 + Camera::g_activeCameraTransform.pos.x + 2 * v9 + ((*g_randDatBufferPtr++ - 128) << 8);
 				p_v2.y = Camera::g_activeCameraTransform.pos.y - 0x8000;
@@ -976,7 +976,7 @@ namespace Toy2
 					v15 = *g_randDatBufferPtr;
 					g_unk52FFB0 = v14;
 
-					v16 = (Camera::g_activeCameraTransform.angles.yaw + v15 - 128) & 0xFFF;
+					v16 = (Camera::g_activeCameraTransform.angles.y + v15 - 128) & 0xFFF;
 					v17 = ++g_randDatBufferPtr;
 					v18 = v14 * Numerics::g_sinCosLUT[v16];
 					v19 = v14 * Numerics::g_sinCosLUT[(v16 + 1024) & 0xFFF];

@@ -180,7 +180,7 @@ namespace Toy2
 			uint16_t unkShort6;
 			uint16_t unkShort7;
 			uint16_t unkShort8;
-			MatrixTransform matrix;
+			Matrix3I16 matrix;
 		};
 
 		extern RecordData* g_recordData[RECORD_DATA_SIZE];

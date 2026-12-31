@@ -31,7 +31,7 @@ namespace CharacterLoader
 		int32_t unkInt20;
 		int32_t unkInt21;
 		int32_t unkInt22;
-		Matrix3x3I16 rotation;
+		int16_t rotation[3][3]; // only the rotation of a Matrix3I16, there is no room for the translation
 		int16_t unkInt27_;
 	};
 

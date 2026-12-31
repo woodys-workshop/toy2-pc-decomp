@@ -545,8 +545,7 @@ namespace Toy2
 							typeData->animPtr += reinterpret_cast<int32_t>(g_levelDataBase);
 						}
 
-						Nu3D::Math::EulerToRotationMatrix(
-							reinterpret_cast<AnglesWithRoll*>(&typeData->rotation), reinterpret_cast<Matrix3x3I16*>(sectionStorage));
+						Nu3D::Math::EulerToRotationMatrix(&typeData->rotation, reinterpret_cast<Matrix3I16*>(sectionStorage));
 
 						int32_t mat_21 = sectionStorage->mat_21;
 						sectionStorage->mat_11 = typeData->scaleX * sectionStorage->mat_11 / 4096;
@@ -587,8 +586,7 @@ namespace Toy2
 							typeData2->unk11 += reinterpret_cast<int32_t>(g_levelDataBase);
 						}
 
-						Nu3D::Math::EulerToRotationMatrix(
-							reinterpret_cast<AnglesWithRoll*>(&typeData2->rotation), reinterpret_cast<Matrix3x3I16*>(sectionStorage));
+						Nu3D::Math::EulerToRotationMatrix(&typeData2->rotation, reinterpret_cast<Matrix3I16*>(sectionStorage));
 
 						sectionStorage->modelPtr = typeData2;
 						sectionStorage->unk11 = 0;
@@ -639,8 +637,7 @@ namespace Toy2
 							modelA2->animPtr += reinterpret_cast<int32_t>(g_levelDataBase);
 						}
 
-						Nu3D::Math::EulerToRotationMatrix(
-							reinterpret_cast<AnglesWithRoll*>(&modelA2->rotation), reinterpret_cast<Matrix3x3I16*>(sectionStorage));
+						Nu3D::Math::EulerToRotationMatrix(&modelA2->rotation, reinterpret_cast<Matrix3I16*>(sectionStorage));
 
 						int32_t secMat21 = sectionStorage->mat_21;
 						sectionStorage->mat_11 = modelA2->scaleX * sectionStorage->mat_11 / 4096;
@@ -678,8 +675,7 @@ namespace Toy2
 							modelB2->unk11 += reinterpret_cast<int32_t>(g_levelDataBase);
 						}
 
-						Nu3D::Math::EulerToRotationMatrix(
-							reinterpret_cast<AnglesWithRoll*>(&modelB2->rotation), reinterpret_cast<Matrix3x3I16*>(sectionStorage));
+						Nu3D::Math::EulerToRotationMatrix(&modelB2->rotation, reinterpret_cast<Matrix3I16*>(sectionStorage));
 
 						sectionStorage->modelPtr = modelB2;
 						sectionStorage->unk11 = 0;

@@ -191,7 +191,7 @@ namespace Toy2
 
 				if (! g_soundCooldown && Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &slimeMan->transform.pos, 400))
 				{
-					int32_t cameraYawDelta = (g_lastCameraYaw - Camera::g_activeCameraTransform.angles.yaw) & 0xFFF;
+					int32_t cameraYawDelta = (g_lastCameraYaw - Camera::g_activeCameraTransform.angles.y) & 0xFFF;
 
 					if (cameraYawDelta > 0x800)
 						cameraYawDelta -= 4096;
@@ -210,7 +210,7 @@ namespace Toy2
 						g_soundCooldown = 0;
 				}
 
-				g_lastCameraYaw = Camera::g_activeCameraTransform.angles.yaw;
+				g_lastCameraYaw = Camera::g_activeCameraTransform.angles.y;
 			}
 
 			if (g_slimeManState == 1)

@@ -53,13 +53,6 @@ struct Angles
 	int16_t yaw;
 };
 
-struct AnglesWithRoll
-{
-	Angles angles;
-	int16_t roll;
-	int16_t unkRoll;
-};
-
 struct Transform
 {
 	Vector3I pos;
@@ -92,32 +85,14 @@ struct Plane
 	float distance;
 };
 
-struct Matrix3x3I16
+// the PSX SDK's MATRIX, a 3x3 rotation in 4.12 fixed point and a translation
+struct Matrix3I16
 {
-	int16_t m00;
-	int16_t m01;
-	int16_t m02;
-	int16_t m10;
-	int16_t m11;
-	int16_t m12;
-	int16_t m20;
-	int16_t m21;
-	int16_t m22;
+	int16_t m[3][3];
+	int32_t t[3];
 };
 
-// a rotation with its translation, the same layout as the MATRIX of the PlayStation SDK
-struct MatrixTransform
-{
-	union
-	{
-		Matrix3x3I16 rotation;
-		AnglesWithRoll angles; // some functions write the angles here and then build the rotation over them
-	};
-
-	Vector3I translation;
-};
-
-STATIC_ASSERT(sizeof(MatrixTransform) == 0x20);
+STATIC_ASSERT(sizeof(Matrix3I16) == 0x20);
 
 namespace Numerics
 {

@@ -2799,12 +2799,12 @@ namespace Toy2
 		void RCCar_Method1(Toy2::CreatureActor* a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
 		{
 			int32_t boneIndex = *(int16_t*)(CharacterLoader::g_unk547CD4[a1->creatureId] + 4) + a2;
-			AnglesWithRoll* angles = &Collision::g_mathScratch.matrixA.angles;
+			Vector3I16PSX* angles = (Vector3I16PSX*)&Collision::g_mathScratch.matrixA;
 
-			angles->angles.pitch = (uint16_t)a3;
-			angles->angles.yaw = (uint16_t)a4;
-			angles->roll = (int16_t)a5;
-			Nu3D::Math::EulerToRotationMatrix(angles, &CharacterLoader::g_boneTransforms[boneIndex].rotation);
+			angles->x = (uint16_t)a3;
+			angles->y = (uint16_t)a4;
+			angles->z = (int16_t)a5;
+			Nu3D::Math::EulerToRotationMatrix(angles, (Matrix3I16*)CharacterLoader::g_boneTransforms[boneIndex].rotation);
 			Actor::SetNodeAngle(a1, a2, a3, a4, a5);
 		}
 	}

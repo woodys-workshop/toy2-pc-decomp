@@ -434,9 +434,9 @@ namespace Toy2
 			CharacterLoader::BoneTransform* bone =
 				&CharacterLoader::g_boneTransforms[boneIndex + *(int16_t*)(CharacterLoader::g_unk547CD4[actor->creatureId] + 4)];
 
-			int32_t newX = (bone->rotation.m00 * x + bone->rotation.m01 * y + bone->rotation.m02 * z) / 4096;
-			int32_t newY = (bone->rotation.m10 * x + bone->rotation.m11 * y + bone->rotation.m12 * z) / 4096;
-			int32_t newZ = (bone->rotation.m20 * x + bone->rotation.m21 * y + bone->rotation.m22 * z) / 4096;
+			int32_t newX = (bone->rotation[0][0] * x + bone->rotation[0][1] * y + bone->rotation[0][2] * z) / 4096;
+			int32_t newY = (bone->rotation[1][0] * x + bone->rotation[1][1] * y + bone->rotation[1][2] * z) / 4096;
+			int32_t newZ = (bone->rotation[2][0] * x + bone->rotation[2][1] * y + bone->rotation[2][2] * z) / 4096;
 
 			point->x = bone->translation.x + newX;
 			point->y = bone->translation.y + newY;
@@ -520,34 +520,34 @@ namespace Toy2
 							a = keyA[2] >> 2;
 							boneTransform->translation.z = a + ((frac * ((keyB[2] >> 2) - a)) >> 16);
 
-							AnglesWithRoll* anglesA = &Collision::g_mathScratch.matrixA.angles;
-							AnglesWithRoll* anglesB = &Collision::g_mathScratch.matrixB.angles;
-							Matrix3x3I16* matA = &Collision::g_mathScratch.matrixA.rotation;
-							Matrix3x3I16* matB = &Collision::g_mathScratch.matrixB.rotation;
+							Vector3I16PSX* anglesA = (Vector3I16PSX*)&Collision::g_mathScratch.matrixA;
+							Vector3I16PSX* anglesB = (Vector3I16PSX*)&Collision::g_mathScratch.matrixB;
+							Matrix3I16* matA = &Collision::g_mathScratch.matrixA;
+							Matrix3I16* matB = &Collision::g_mathScratch.matrixB;
 
 							int32_t packed = (uint16_t)keyA[3] + ((uint16_t)keyA[4] << 16);
-							anglesA->angles.pitch = (keyA[0] & 3) | ((packed >> 18) & 0xFFC);
-							anglesA->angles.yaw = (keyA[1] & 3) | ((packed >> 8) & 0xFFC);
-							anglesA->roll = (keyA[2] & 3) | (4 * (packed & 0x3FF));
+							anglesA->x = (keyA[0] & 3) | ((packed >> 18) & 0xFFC);
+							anglesA->y = (keyA[1] & 3) | ((packed >> 8) & 0xFFC);
+							anglesA->z = (keyA[2] & 3) | (4 * (packed & 0x3FF));
 							Nu3D::Math::EulerToRotationMatrix(anglesA, matA);
 
 							packed = (uint16_t)keyB[3] + ((uint16_t)keyB[4] << 16);
-							anglesB->angles.pitch = (keyB[0] & 3) | ((packed >> 18) & 0xFFC);
-							anglesB->angles.yaw = (keyB[1] & 3) | ((packed >> 8) & 0xFFC);
-							anglesB->roll = (keyB[2] & 3) | (4 * (packed & 0x3FF));
+							anglesB->x = (keyB[0] & 3) | ((packed >> 18) & 0xFFC);
+							anglesB->y = (keyB[1] & 3) | ((packed >> 8) & 0xFFC);
+							anglesB->z = (keyB[2] & 3) | (4 * (packed & 0x3FF));
 							Nu3D::Math::EulerToRotationMatrix(anglesB, matB);
 
-							boneTransform->rotation.m00 = matA->m00 + ((frac * (matB->m00 - matA->m00)) >> 16);
-							boneTransform->rotation.m01 = matA->m01 + ((frac * (matB->m01 - matA->m01)) >> 16);
-							boneTransform->rotation.m02 = matA->m02 + ((frac * (matB->m02 - matA->m02)) >> 16);
+							boneTransform->rotation[0][0] = matA->m[0][0] + ((frac * (matB->m[0][0] - matA->m[0][0])) >> 16);
+							boneTransform->rotation[0][1] = matA->m[0][1] + ((frac * (matB->m[0][1] - matA->m[0][1])) >> 16);
+							boneTransform->rotation[0][2] = matA->m[0][2] + ((frac * (matB->m[0][2] - matA->m[0][2])) >> 16);
 
-							boneTransform->rotation.m10 = matA->m10 + ((frac * (matB->m10 - matA->m10)) >> 16);
-							boneTransform->rotation.m11 = matA->m11 + ((frac * (matB->m11 - matA->m11)) >> 16);
-							boneTransform->rotation.m12 = matA->m12 + ((frac * (matB->m12 - matA->m12)) >> 16);
+							boneTransform->rotation[1][0] = matA->m[1][0] + ((frac * (matB->m[1][0] - matA->m[1][0])) >> 16);
+							boneTransform->rotation[1][1] = matA->m[1][1] + ((frac * (matB->m[1][1] - matA->m[1][1])) >> 16);
+							boneTransform->rotation[1][2] = matA->m[1][2] + ((frac * (matB->m[1][2] - matA->m[1][2])) >> 16);
 
-							boneTransform->rotation.m20 = matA->m20 + ((frac * (matB->m20 - matA->m20)) >> 16);
-							boneTransform->rotation.m21 = matA->m21 + ((frac * (matB->m21 - matA->m21)) >> 16);
-							boneTransform->rotation.m22 = matA->m22 + ((frac * (matB->m22 - matA->m22)) >> 16);
+							boneTransform->rotation[2][0] = matA->m[2][0] + ((frac * (matB->m[2][0] - matA->m[2][0])) >> 16);
+							boneTransform->rotation[2][1] = matA->m[2][1] + ((frac * (matB->m[2][1] - matA->m[2][1])) >> 16);
+							boneTransform->rotation[2][2] = matA->m[2][2] + ((frac * (matB->m[2][2] - matA->m[2][2])) >> 16);
 						}
 						else
 						{
@@ -561,7 +561,7 @@ namespace Toy2
 							boneTransform->unkVec4.y = (keyA[1] & 3) | ((packed >> 8) & 0xFFC);
 							boneTransform->unkVec4.z = (keyA[2] & 3) | (4 * (packed & 0x3FF));
 
-							Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&boneTransform->unkVec4, &boneTransform->rotation);
+							Nu3D::Math::EulerToRotationMatrix(&boneTransform->unkVec4, (Matrix3I16*)boneTransform->rotation);
 						}
 
 						if (CharacterLoader::g_unk53E4C0 && clipHeader[7] == (int16_t)baseBone)

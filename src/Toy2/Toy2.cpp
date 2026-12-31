@@ -906,15 +906,15 @@ namespace Toy2
 			}
 
 		LBL_ORBIT_PAUSED_CAMERA:
-			if ((Camera::g_inCutscene & 1) == 0 && ! Camera::g_cameraState)
+			if ((Camera::g_scriptedCameraState.inCutscene & 1) == 0 && ! Camera::g_cameraState)
 			{
 				startPos.pos.x = g_buzzActor.transform.pos.x;
-				Camera::g_activeCameraTransform.angles.yaw = (Camera::g_activeCameraTransform.angles.yaw + 8 * frameDelta) & 0xFFF;
+				Camera::g_activeCameraTransform.angles.y = (Camera::g_activeCameraTransform.angles.y + 8 * frameDelta) & 0xFFF;
 				startPos.pos.y = g_buzzActor.transform.pos.y - 0x4000;
 				startPos.pos.z = g_buzzActor.transform.pos.z;
 
-				displacement.pos.x = -2 * Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.yaw];
-				displacement.pos.z = -2 * Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.yaw + 1024) & 0xFFF];
+				displacement.pos.x = -2 * Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.y];
+				displacement.pos.z = -2 * Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.y + 1024) & 0xFFF];
 				g_devCamState = 0;
 				displacement.pos.y = 0;
 
@@ -937,8 +937,8 @@ namespace Toy2
 			y = g_pauseCameraTransform.pos.y;
 			z = g_pauseCameraTransform.pos.z;
 
-			Camera::g_activeCameraTransform.angles.yaw &= 0xFFF;
-			angleDiff = (Camera::g_activeCameraTransform.angles.yaw - g_pauseCameraTransform.angles.yaw) & 0xFFF;
+			Camera::g_activeCameraTransform.angles.y &= 0xFFF;
+			angleDiff = (Camera::g_activeCameraTransform.angles.y - g_pauseCameraTransform.angles.y) & 0xFFF;
 
 			startPos.pos.x = g_pauseCameraTransform.pos.x;
 			startPos.pos.y = g_pauseCameraTransform.pos.y;
@@ -947,7 +947,7 @@ namespace Toy2
 			if (angleDiff > 0x800)
 				angleDiff -= 4096;
 
-			Camera::g_activeCameraTransform.angles.yaw += (angleDiff * frameDelta) / -16;
+			Camera::g_activeCameraTransform.angles.y += (angleDiff * frameDelta) / -16;
 
 		LBL_MOVE_PAUSED_CAMERA:
 			Camera::g_activeCameraTransform.pos.x += frameDelta * (Camera::g_activeCameraTransform.pos.x - x) / -16;
@@ -2003,10 +2003,8 @@ namespace Toy2
 
 			// TODO: NOTE: the original hands this an uninitialised stack variable, which can't be intentional.
 			// Sector::UpdateLighting sets it to the camera view matrix, so do the same here.
-			Nu3D::Camera::SetObjectViewMatrix(&Collision::g_mathScratch.view.rotation);
-
+			Nu3D::Camera::SetObjectViewMatrix(&Collision::g_mathScratch.view);
 			Nu3D::Scene::RenderWorldGeometry(sectorIndex, layerFlags);
-
 			Nu3D::Scene::RenderActors(Actor::g_activeActorArray);
 
 			if (fullRender)
@@ -6690,7 +6688,7 @@ namespace Toy2
 	{
 		if (! g_isPaused)
 		{
-			if (g_hudWidgetTimers[widgetIndex] && (Camera::g_inCutscene & 1) == 0)
+			if (g_hudWidgetTimers[widgetIndex] && (Camera::g_scriptedCameraState.inCutscene & 1) == 0)
 			{
 				if (g_hudWidgetPositions[widgetIndex] < 1024)
 				{
@@ -6820,7 +6818,7 @@ namespace Toy2
 				}
 				else
 				{
-					Camera::g_inCutscene &= ~1;
+					Camera::g_scriptedCameraState.inCutscene &= ~1;
 					g_buzzActor.actorFlags &= ~4;
 					g_tokenCollectState = 0;
 					Camera::g_cutsceneTimer = 0;

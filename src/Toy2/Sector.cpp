@@ -21,8 +21,8 @@ namespace Toy2
 		// FUNCTION: TOY2 0x004402B0
 		void UpdateLighting()
 		{
-			Matrix3x3I16* viewMatrix = &Collision::g_mathScratch.view.rotation;
-			Matrix3x3I16* cameraMatrix = &Collision::g_mathScratch.matrixB.rotation;
+			Matrix3I16* viewMatrix = &Collision::g_mathScratch.view;
+			Matrix3I16* cameraMatrix = &Collision::g_mathScratch.matrixB;
 
 			g_buzzActor.transform.pos.y -= 0x2000;
 
@@ -155,9 +155,9 @@ namespace Toy2
 
 			g_unk54DD74 = 0;
 
-			Collision::g_mathScratch.view.translation.x = -((viewMatrix->m00 * cameraX + viewMatrix->m01 * cameraY + viewMatrix->m02 * cameraZ) / 16384);
-			Collision::g_mathScratch.view.translation.y = -((viewMatrix->m10 * cameraX + viewMatrix->m11 * cameraY + viewMatrix->m12 * cameraZ) / 16384);
-			Collision::g_mathScratch.view.translation.z = -((viewMatrix->m20 * cameraX + viewMatrix->m21 * cameraY + viewMatrix->m22 * cameraZ) / 16384);
+			Collision::g_mathScratch.view.t[0] = -((viewMatrix->m[0][0] * cameraX + viewMatrix->m[0][1] * cameraY + viewMatrix->m[0][2] * cameraZ) / 16384);
+			Collision::g_mathScratch.view.t[1] = -((viewMatrix->m[1][0] * cameraX + viewMatrix->m[1][1] * cameraY + viewMatrix->m[1][2] * cameraZ) / 16384);
+			Collision::g_mathScratch.view.t[2] = -((viewMatrix->m[2][0] * cameraX + viewMatrix->m[2][1] * cameraY + viewMatrix->m[2][2] * cameraZ) / 16384);
 
 			Nu3D::Camera::SetObjectViewPosition(&Collision::g_mathScratch.view);
 			Nu3D::Camera::SetObjectViewMatrix(viewMatrix);
@@ -166,14 +166,7 @@ namespace Toy2
 		}
 
 		LABEL_33:
-			// the original passes the camera angles and the roll copy that follows them in memory
-			AnglesWithRoll cameraAngles;
-
-			cameraAngles.angles = Nu3D::Camera::g_cameraAngles;
-			cameraAngles.roll = Nu3D::Camera::g_cameraRollCopy;
-			cameraAngles.unkRoll = 0;
-
-			Nu3D::Math::EulerToRotationMatrix(&cameraAngles, cameraMatrix);
+			Nu3D::Math::EulerToRotationMatrix(&Nu3D::Camera::g_cameraAngles, cameraMatrix);
 
 			int32_t index = 0;
 
@@ -208,33 +201,33 @@ namespace Toy2
 							Collision::g_mathScratch.sector.minDir.y = sumY;
 							Collision::g_mathScratch.sector.minDir.z = sumZ;
 
-							int32_t rotatedX = (cameraMatrix->m20 * sumZ + cameraMatrix->m10 * sumY + cameraMatrix->m00 * sumX) / 4096;
-							int32_t rotatedY = (cameraMatrix->m11 * sumY + cameraMatrix->m21 * sumZ + cameraMatrix->m01 * sumX) / 4096;
-							int32_t rotatedZ = (cameraMatrix->m12 * sumY + cameraMatrix->m22 * sumZ + cameraMatrix->m02 * sumX) / 4096;
+							int32_t rotatedX = (cameraMatrix->m[2][0] * sumZ + cameraMatrix->m[1][0] * sumY + cameraMatrix->m[0][0] * sumX) / 4096;
+							int32_t rotatedY = (cameraMatrix->m[1][1] * sumY + cameraMatrix->m[2][1] * sumZ + cameraMatrix->m[0][1] * sumX) / 4096;
+							int32_t rotatedZ = (cameraMatrix->m[1][2] * sumY + cameraMatrix->m[2][2] * sumZ + cameraMatrix->m[0][2] * sumX) / 4096;
 
-							Collision::g_mathScratch.matrixB.translation.y = rotatedY;
-							Collision::g_mathScratch.matrixB.translation.x = rotatedX;
-							Collision::g_mathScratch.matrixA.translation.x = rotatedX;
-							Collision::g_mathScratch.matrixB.translation.z = rotatedZ;
+							Collision::g_mathScratch.matrixB.t[1] = rotatedY;
+							Collision::g_mathScratch.matrixB.t[0] = rotatedX;
+							Collision::g_mathScratch.matrixA.t[0] = rotatedX;
+							Collision::g_mathScratch.matrixB.t[2] = rotatedZ;
 
-							Collision::g_mathScratch.matrixA.translation.y = rotatedY;
-							Collision::g_mathScratch.matrixA.translation.z = rotatedZ;
+							Collision::g_mathScratch.matrixA.t[1] = rotatedY;
+							Collision::g_mathScratch.matrixA.t[2] = rotatedZ;
 
-							Collision::g_mathScratch.sector.angles.roll = 0;
+							Collision::g_mathScratch.sector.angles.z = 0;
 
 							int16_t yaw = -Nu3D::Math::CartesianToFixedAngle(rotatedX, rotatedZ);
-							Collision::g_mathScratch.sector.angles.angles.yaw = yaw;
+							Collision::g_mathScratch.sector.angles.y = yaw;
 
 							int32_t sine = Numerics::g_sinCosLUT[yaw & 0xFFF];
 							int32_t cosine = Numerics::g_sinCosLUT[(yaw + 1024) & 0xFFF];
 
-							int32_t rotated = cosine * Collision::g_mathScratch.matrixA.translation.x + sine * Collision::g_mathScratch.matrixA.translation.z;
-							Collision::g_mathScratch.matrixA.translation.z =
-								(cosine * Collision::g_mathScratch.matrixA.translation.z - sine * Collision::g_mathScratch.matrixA.translation.x) >> 14;
-							Collision::g_mathScratch.matrixA.translation.x = rotated >> 14;
+							int32_t rotated = cosine * Collision::g_mathScratch.matrixA.t[0] + sine * Collision::g_mathScratch.matrixA.t[2];
+							Collision::g_mathScratch.matrixA.t[2] =
+								(cosine * Collision::g_mathScratch.matrixA.t[2] - sine * Collision::g_mathScratch.matrixA.t[0]) >> 14;
+							Collision::g_mathScratch.matrixA.t[0] = rotated >> 14;
 
-							Collision::g_mathScratch.sector.angles.angles.pitch = Nu3D::Math::CartesianToFixedAngle(
-								Collision::g_mathScratch.matrixA.translation.y, Collision::g_mathScratch.matrixA.translation.z);
+							Collision::g_mathScratch.sector.angles.x =
+								Nu3D::Math::CartesianToFixedAngle(Collision::g_mathScratch.matrixA.t[1], Collision::g_mathScratch.matrixA.t[2]);
 
 							int16_t angleA;
 							int16_t angleB;
@@ -257,7 +250,7 @@ namespace Toy2
 							contents->unkShort6 = ((int16_t)contents->unkShort6 << 7) / 160;
 							contents->unkByte4 = 1;
 
-							Nu3D::Math::EulerToRotationMatrix(&Collision::g_mathScratch.sector.angles, &contents->matrix.rotation);
+							Nu3D::Math::EulerToRotationMatrix(&Collision::g_mathScratch.sector.angles, &contents->matrix);
 						}
 						else
 						{

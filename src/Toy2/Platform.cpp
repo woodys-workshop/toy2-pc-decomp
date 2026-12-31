@@ -236,8 +236,8 @@ namespace Toy2
 		char UpdateBuzzPlatformMotion(int32_t a1, int32_t a2)
 		{
 			PlatformDescriptor* descriptor;
-			Matrix3x3I16* rotation = &Collision::g_mathScratch.matrixA.rotation;
-			Matrix3x3I16* nextRotation = &Collision::g_mathScratch.matrixB.rotation;
+			Matrix3I16* rotation = &Collision::g_mathScratch.matrixA;
+			Matrix3I16* nextRotation = &Collision::g_mathScratch.matrixB;
 			Vector3I16 angles;
 			uint8_t* cache;
 			int32_t result;
@@ -357,43 +357,43 @@ namespace Toy2
 									angles.y = descriptor->rotAngle.y >> 2;
 									angles.z = descriptor->rotAngle.z >> 2;
 
-									Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+									Nu3D::Math::EulerToRotationMatrix(&angles, rotation);
 
 									angles.x = (descriptor->angVel.x + descriptor->rotAngle.x) >> 2;
 									angles.y = (descriptor->angVel.y + descriptor->rotAngle.y) >> 2;
 									angles.z = (descriptor->angVel.z + descriptor->rotAngle.z) >> 2;
 
-									Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, nextRotation);
+									Nu3D::Math::EulerToRotationMatrix(&angles, nextRotation);
 
 									originZ = Collision::g_collisionMeshInstances[descriptor->meshInstanceId].origin.z;
 									originY = Collision::g_collisionMeshInstances[descriptor->meshInstanceId].origin.y;
 									originX = Collision::g_collisionMeshInstances[descriptor->meshInstanceId].origin.x;
 
-									localX = (Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m20
-										+ (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m10
-										+ (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m00;
-									localY = (Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m21
-										+ (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m11
-										+ (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m01;
-									localZ = (Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m22
-										+ (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m12
-										+ (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m02;
+									localX = (Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m[2][0]
+										+ (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m[1][0]
+										+ (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m[0][0];
+									localY = (Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m[2][1]
+										+ (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m[1][1]
+										+ (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m[0][1];
+									localZ = (Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m[2][2]
+										+ (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m[1][2]
+										+ (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m[0][2];
 
 									lowZ = localZ & 0xFFF;
 									lowY = localY & 0xFFF;
 									lowX = localX & 0xFFF;
 
 									Toy2::g_buzzActor.transform.pos.x = originX
-										+ (localZ / 4096 * nextRotation->m02 + localY / 4096 * nextRotation->m01 + localX / 4096 * nextRotation->m00
-										   + lowZ * nextRotation->m02 / 4096 + lowY * nextRotation->m01 / 4096 + lowX * nextRotation->m00 / 4096)
+										+ (localZ / 4096 * nextRotation->m[0][2] + localY / 4096 * nextRotation->m[0][1] + localX / 4096 * nextRotation->m[0][0]
+										   + lowZ * nextRotation->m[0][2] / 4096 + lowY * nextRotation->m[0][1] / 4096 + lowX * nextRotation->m[0][0] / 4096)
 											/ 4096;
 									Toy2::g_buzzActor.transform.pos.y = originY
-										+ (localZ / 4096 * nextRotation->m12 + localY / 4096 * nextRotation->m11 + localX / 4096 * nextRotation->m10
-										   + lowZ * nextRotation->m12 / 4096 + lowY * nextRotation->m11 / 4096 + lowX * nextRotation->m10 / 4096)
+										+ (localZ / 4096 * nextRotation->m[1][2] + localY / 4096 * nextRotation->m[1][1] + localX / 4096 * nextRotation->m[1][0]
+										   + lowZ * nextRotation->m[1][2] / 4096 + lowY * nextRotation->m[1][1] / 4096 + lowX * nextRotation->m[1][0] / 4096)
 											/ 4096;
 
-									velY = localZ / 4096 * nextRotation->m22 + localY / 4096 * nextRotation->m21 + localX / 4096 * nextRotation->m20
-										+ lowZ * nextRotation->m22 / 4096 + lowY * nextRotation->m21 / 4096 + lowX * nextRotation->m20 / 4096;
+									velY = localZ / 4096 * nextRotation->m[2][2] + localY / 4096 * nextRotation->m[2][1] + localX / 4096 * nextRotation->m[2][0]
+										+ lowZ * nextRotation->m[2][2] / 4096 + lowY * nextRotation->m[2][1] / 4096 + lowX * nextRotation->m[2][0] / 4096;
 
 									descriptor->rotAngle.x += descriptor->angVel.x;
 									descriptor->rotAngle.y += descriptor->angVel.y;
@@ -420,13 +420,13 @@ namespace Toy2
 						angles.y = descriptor->rotAngle.y >> 2;
 						angles.z = descriptor->rotAngle.z >> 2;
 
-						Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+						Nu3D::Math::EulerToRotationMatrix(&angles, rotation);
 
 						angles.x = (descriptor->prevAngVel.x + descriptor->rotAngle.x) >> 2;
 						angles.y = (descriptor->rotAngle.y + descriptor->prevAngVel.y) >> 2;
 						angles.z = (descriptor->rotAngle.z + descriptor->prevAngVel.z) >> 2;
 
-						Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, nextRotation);
+						Nu3D::Math::EulerToRotationMatrix(&angles, nextRotation);
 
 						z = Toy2::g_buzzActor.transform.pos.z;
 						meshInstanceId = descriptor->meshInstanceId;
@@ -435,18 +435,18 @@ namespace Toy2
 						localY = Toy2::g_buzzActor.transform.pos.y - Collision::g_collisionMeshInstances[meshInstanceId].origin.y;
 						localX = Toy2::g_buzzActor.transform.pos.x - Collision::g_collisionMeshInstances[meshInstanceId].origin.x;
 
-						highX = (localZ * rotation->m20 + localY * rotation->m10 + localX * rotation->m00) / 4096;
-						highY = (localZ * rotation->m21 + localY * rotation->m11 + localX * rotation->m01) / 4096;
-						highZ = (localZ * rotation->m22 + localY * rotation->m12 + localX * rotation->m02) / 4096;
+						highX = (localZ * rotation->m[2][0] + localY * rotation->m[1][0] + localX * rotation->m[0][0]) / 4096;
+						highY = (localZ * rotation->m[2][1] + localY * rotation->m[1][1] + localX * rotation->m[0][1]) / 4096;
+						highZ = (localZ * rotation->m[2][2] + localY * rotation->m[1][2] + localX * rotation->m[0][2]) / 4096;
 
 						Collision::g_buzzCollisionStates[0].pushbackVel.x += (uint16_t)Collision::g_collisionMeshInstances[meshInstanceId].origin.x
-							+ (highX * nextRotation->m00 + highY * nextRotation->m01 + highZ * nextRotation->m02) / 4096
+							+ (highX * nextRotation->m[0][0] + highY * nextRotation->m[0][1] + highZ * nextRotation->m[0][2]) / 4096
 							- (uint16_t)Toy2::g_buzzActor.transform.pos.x;
 						Collision::g_buzzCollisionStates[0].pushbackVel.y += (uint16_t)Collision::g_collisionMeshInstances[meshInstanceId].origin.y
-							+ (highX * nextRotation->m10 + highY * nextRotation->m11 + highZ * nextRotation->m12) / 4096
+							+ (highX * nextRotation->m[1][0] + highY * nextRotation->m[1][1] + highZ * nextRotation->m[1][2]) / 4096
 							- (uint16_t)Toy2::g_buzzActor.transform.pos.y;
 						Collision::g_buzzCollisionStates[0].pushbackVel.z += (uint16_t)Collision::g_collisionMeshInstances[meshInstanceId].origin.z
-							+ (highX * nextRotation->m20 + highY * nextRotation->m21 + highZ * nextRotation->m22) / 4096
+							+ (highX * nextRotation->m[2][0] + highY * nextRotation->m[2][1] + highZ * nextRotation->m[2][2]) / 4096
 							- (uint16_t)Toy2::g_buzzActor.transform.pos.z;
 					}
 
@@ -484,34 +484,40 @@ namespace Toy2
 						angles.y = descriptor->rotAngle.y >> 2;
 						angles.z = descriptor->rotAngle.z >> 2;
 
-						Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, rotation);
+						Nu3D::Math::EulerToRotationMatrix(&angles, rotation);
 
 						angles.x = (descriptor->angVel.x + descriptor->rotAngle.x) >> 2;
 						angles.y = (descriptor->angVel.y + descriptor->rotAngle.y) >> 2;
 						angles.z = (descriptor->angVel.z + descriptor->rotAngle.z) >> 2;
 
-						Nu3D::Math::EulerToRotationMatrix((AnglesWithRoll*)&angles, nextRotation);
+						Nu3D::Math::EulerToRotationMatrix(&angles, nextRotation);
 
 						meshInstanceId = descriptor->meshInstanceId;
 						originZ = Collision::g_collisionMeshInstances[meshInstanceId].origin.z;
 						originX = Collision::g_collisionMeshInstances[meshInstanceId].origin.x;
 						originY = Collision::g_collisionMeshInstances[meshInstanceId].origin.y;
 
-						highX = ((Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m20 + (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m10
-								 + (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m00)
+						highX =
+							((Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m[2][0]
+							 + (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m[1][0]
+							 + (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m[0][0])
 							/ 4096;
-						highY = ((Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m21 + (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m11
-								 + (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m01)
+						highY =
+							((Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m[2][1]
+							 + (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m[1][1]
+							 + (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m[0][1])
 							/ 4096;
-						highZ = ((Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m22 + (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m12
-								 + (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m02)
+						highZ =
+							((Toy2::g_buzzActor.transform.pos.z - originZ) * rotation->m[2][2]
+							 + (Toy2::g_buzzActor.transform.pos.y - originY) * rotation->m[1][2]
+							 + (Toy2::g_buzzActor.transform.pos.x - originX) * rotation->m[0][2])
 							/ 4096;
 
-						localX = originX + (highX * nextRotation->m00 + highY * nextRotation->m01 + highZ * nextRotation->m02) / 4096;
+						localX = originX + (highX * nextRotation->m[0][0] + highY * nextRotation->m[0][1] + highZ * nextRotation->m[0][2]) / 4096;
 						Toy2::g_buzzActor.transform.pos.x += (localX - Toy2::g_buzzActor.transform.pos.x) / 2;
-						localY = originY + (highX * nextRotation->m10 + highY * nextRotation->m11 + highZ * nextRotation->m12) / 4096;
+						localY = originY + (highX * nextRotation->m[1][0] + highY * nextRotation->m[1][1] + highZ * nextRotation->m[1][2]) / 4096;
 						Toy2::g_buzzActor.transform.pos.y += (localY - Toy2::g_buzzActor.transform.pos.y) / 2;
-						localZ = (highX * nextRotation->m20 + highY * nextRotation->m21 + highZ * nextRotation->m22) / 4096 + originZ;
+						localZ = (highX * nextRotation->m[2][0] + highY * nextRotation->m[2][1] + highZ * nextRotation->m[2][2]) / 4096 + originZ;
 						Toy2::g_buzzActor.transform.pos.z += (localZ - Toy2::g_buzzActor.transform.pos.z) / 2;
 						Toy2::g_buzzActor.velX += (localX - Toy2::g_buzzActor.transform.pos.x) / 2;
 						Toy2::g_buzzActor.gravityVel += (localY - Toy2::g_buzzActor.transform.pos.y) / 2;

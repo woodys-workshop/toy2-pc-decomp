@@ -1257,9 +1257,9 @@ namespace Toy2
 
 			if (g_tickState[8] && (Buzz::g_currentFluidType != 1 || Buzz::g_underwaterYLevel - Camera::g_activeCameraTransform.pos.y >= 0))
 			{
-				v43 = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.yaw];
+				v43 = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.y];
 				a2.x = v43 + Camera::g_activeCameraTransform.pos.x + 2 * v43 + ((*g_randDatBufferPtr - 128) << 8);
-				v44 = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.yaw + 1024) & 0xFFF];
+				v44 = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.y + 1024) & 0xFFF];
 
 				a2.y = Camera::g_activeCameraTransform.pos.y - 0x8000;
 				a2.z = v44 + Camera::g_activeCameraTransform.pos.z + 2 * v44 + ((*++g_randDatBufferPtr - 128) << 8);

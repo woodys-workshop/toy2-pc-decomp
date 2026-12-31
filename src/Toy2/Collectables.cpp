@@ -306,7 +306,7 @@ namespace Toy2
 					++index;
 				} while (entry < &g_tokenTable[10]);
 
-				Camera::g_inCutscene |= 1;
+				Camera::g_scriptedCameraState.inCutscene |= 1;
 				Renderer::g_enableCinematicBars = 1;
 
 				Camera::g_unk50A4D0 = 0;
@@ -961,7 +961,7 @@ namespace Toy2
 					{
 						Camera::g_cutsceneTimer = 1000;
 						uint16_t yaw = g_buzzActor.transform.angles.yaw;
-						int32_t yawDelta = (Camera::g_activeCameraTransform.angles.yaw - g_buzzActor.transform.angles.yaw - 2048) & 0xFFF;
+						int32_t yawDelta = (Camera::g_activeCameraTransform.angles.y - g_buzzActor.transform.angles.yaw - 2048) & 0xFFF;
 
 						if (yawDelta >= 0x800)
 							yawDelta -= 4096;
@@ -983,7 +983,7 @@ namespace Toy2
 							}
 
 							uint16_t yaw = g_buzzActor.transform.angles.yaw;
-							int32_t yawDelta = (Camera::g_activeCameraTransform.angles.yaw - g_buzzActor.transform.angles.yaw - 2048) & 0xFFF;
+							int32_t yawDelta = (Camera::g_activeCameraTransform.angles.y - g_buzzActor.transform.angles.yaw - 2048) & 0xFFF;
 
 							if (yawDelta >= 0x800)
 								yawDelta -= 4096;
