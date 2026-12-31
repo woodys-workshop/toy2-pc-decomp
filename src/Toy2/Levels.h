@@ -24,7 +24,7 @@ namespace Toy2
 		struct Type63Properties
 		{
 			uint8_t linkId;
-			uint8_t flags;
+			int8_t flags;
 			int16_t floorPos;
 		};
 
