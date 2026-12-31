@@ -260,14 +260,14 @@ namespace Toy2
 			}
 		}
 
-		// FUNCTION: TOY2 0x0042C8A0
+		// FUNCTION: TOY2 0x0042C8A0 [MATCHED]
 		void InitHiddenCollectibles()
 		{
 			int32_t i;
 			Levels::Type63* entry;
 
 			i = 0;
-			if (Levels::g_recordData[63]->recordCount)
+			if (Levels::g_recordData[63]->recordCount > 0)
 			{
 				entry = (Levels::Type63*)Levels::g_recordData[63]->data;
 				do

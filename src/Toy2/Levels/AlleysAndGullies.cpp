@@ -224,14 +224,14 @@ namespace Toy2
 			Nu3D::Link::SetPositionRawAndCommit(renderLinkId, l_origin.x >> 5, l_origin.y >> 5, l_origin.z >> 5);
 		}
 
-		// FUNCTION: TOY2 0x0041E300
+		// FUNCTION: TOY2 0x0041E300 [MATCHED]
 		void InitHiddenCollectibles()
 		{
 			int32_t i;
 			Levels::Type63* entry;
 
 			i = 0;
-			if (Levels::g_recordData[63]->recordCount)
+			if (Levels::g_recordData[63]->recordCount > 0)
 			{
 				entry = (Levels::Type63*)Levels::g_recordData[63]->data;
 				do

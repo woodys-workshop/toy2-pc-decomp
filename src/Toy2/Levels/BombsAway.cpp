@@ -90,7 +90,7 @@ namespace Toy2
 		// GLOBAL: TOY2 0x0052F738
 		Vector3I g_flashSoundPos;
 
-		// FUNCTION: TOY2 0x0041A8A0
+		// FUNCTION: TOY2 0x0041A8A0 [MATCHED]
 		void Initialize()
 		{
 			MoveableObject::InitTable(0);
@@ -105,7 +105,6 @@ namespace Toy2
 			g_tauntTimer = 180;
 			g_prevCutsceneTimer = Camera::g_cutsceneTimer;
 
-			g_levelActors[0].actorFlags |= 0x800u;
 			g_levelActors[0].transform.angles.yaw = 2048;
 			g_levelActors[0].targetYaw = 2048;
 
@@ -126,6 +125,7 @@ namespace Toy2
 
 			g_levelActors[0].unkShort4 = 0;
 			g_levelActors[0].transform.pos.z += 0x10000;
+			g_levelActors[0].actorFlags |= 0x800u;
 			g_levelActors[0].actorTint.r = 0x2000;
 			g_levelActors[0].actorTint.g = 0x2000;
 			g_levelActors[0].actorTint.b = 0x2000;
@@ -258,10 +258,11 @@ namespace Toy2
 
 									Camera::BeginScriptedCutsceneAtPoint(&g_levelActors[0].transform.pos, 420, 16);
 
-									g_levelActors[0].actorFlags &= 0xFE7Fu;
-									g_buzzActor.transform.pos.z -= 10000;
-									g_levelActors[0].transform.pos.y += 11000;
 									g_buzzActor.transform.pos.x -= 10000;
+									g_buzzActor.transform.pos.z -= 10000;
+									
+									g_levelActors[0].transform.pos.y += 11000;
+									g_levelActors[0].actorFlags &= 0xFE7Fu;
 
 									g_dropY = g_levelActors[0].transform.pos.y - 12000;
 									SaveManager::g_save0Data.tokens[g_levelFileIndex] = 128;
@@ -530,34 +531,26 @@ namespace Toy2
 
 			Nu3D::Math::NormalizeToFixedPoint(&transform.pos, &transform.pos);
 
-			int32_t lightIdx = g_levelFileIndex;
-
-			LEVEL_LIGHTS[lightIdx].offset.x = transform.pos.x >> 2;
-			LEVEL_LIGHTS[lightIdx].offset.y = transform.pos.y >> 2;
-			LEVEL_LIGHTS[lightIdx].offset.z = transform.pos.z >> 2;
-
 			transform.pos.x >>= 2;
 			transform.pos.y >>= 2;
 			transform.pos.z >>= 2;
 
-			LEVEL_LIGHTS[lightIdx].packedColor = 0xC0C000;
+			LEVEL_LIGHTS[g_levelFileIndex].offset.x = transform.pos.x;
+			LEVEL_LIGHTS[g_levelFileIndex].offset.y = transform.pos.y;
+			LEVEL_LIGHTS[g_levelFileIndex].offset.z = transform.pos.z;
+			LEVEL_LIGHTS[g_levelFileIndex].packedColor = 0xC0C000;
 
 			Weather::StepPrecipitation(256, 4096, 50);
 
 			if (g_tickState[8])
 			{
-				int32_t yawSin = Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.y];
-				int32_t yawCos = Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.y + 1024) & 0xFFF];
-
-				int32_t randOffset = (*g_randDatBufferPtr - 128) << 8;
-
+				int32_t z = Camera::g_activeCameraTransform.pos.z + 3 * Numerics::g_sinCosLUT[(Camera::g_activeCameraTransform.angles.y + 1024) & 0xFFF]
+					+ ((*g_randDatBufferPtr - 128) << 8);
+				int32_t x = Camera::g_activeCameraTransform.pos.x + 3 * Numerics::g_sinCosLUT[Camera::g_activeCameraTransform.angles.y]
+					+ ((*g_randDatBufferPtr - 128) << 8);
 				g_randDatBufferPtr += 2;
-				Nu3D::Particles::SpawnFromPreset(
-					randOffset + Camera::g_activeCameraTransform.pos.x + 2 * yawSin + yawSin,
-					0,
-					randOffset + Camera::g_activeCameraTransform.pos.z + 2 * yawCos + yawCos,
-					27,
-					2);
+
+				Nu3D::Particles::SpawnFromPreset(x, 0, z, 27, 2);
 			}
 
 			int32_t prevTimer = g_flashTimer;
@@ -567,16 +560,13 @@ namespace Toy2
 			{
 				if (prevTimer >= 32)
 				{
-					int32_t randDist = *g_randDatBufferPtr++;
-					int32_t randAngle = *g_randDatBufferPtr;
-					g_flashSoundDelay = randDist;
+					int32_t dist = *g_randDatBufferPtr++;
+					int32_t angle = (Camera::g_activeCameraTransform.angles.y + *g_randDatBufferPtr++ - 128) & 0xFFF;
 
-					int32_t angle = (Camera::g_activeCameraTransform.angles.y + randAngle - 128) & 0xFFF;
-					++g_randDatBufferPtr;
-
-					g_flashSoundPos.x = Camera::g_activeCameraTransform.pos.x + ((randDist * Numerics::g_sinCosLUT[angle]) >> 5);
+					g_flashSoundPos.x = Camera::g_activeCameraTransform.pos.x + ((dist * Numerics::g_sinCosLUT[angle]) >> 5);
 					g_flashSoundPos.y = Camera::g_activeCameraTransform.pos.y;
-					g_flashSoundPos.z = Camera::g_activeCameraTransform.pos.z + ((randDist * Numerics::g_sinCosLUT[(angle + 1024) & 0xFFF]) >> 5);
+					g_flashSoundPos.z = Camera::g_activeCameraTransform.pos.z + ((dist * Numerics::g_sinCosLUT[(angle + 1024) & 0xFFF]) >> 5);
+					g_flashSoundDelay = dist;
 				}
 
 				if (Nu3D::Camera::g_targetTintFadeSpeed)

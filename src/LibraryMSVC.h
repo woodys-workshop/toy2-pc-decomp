@@ -1,5 +1,3 @@
-#if 0
-
 // The game has a statically linked single threaded CRT
 // The names of a lot of these are probably wrong and will need to be changed over time
 
@@ -1090,5 +1088,3 @@
 
 // GLOBAL: TOY2 0x00E4ED30
 // ___onexitbegin
-
-#endif
