@@ -451,10 +451,11 @@ namespace SoftwareRenderer
 		g_channelScaleTable = g_redScaleTable + 65536;
 
 		int32_t index = 0;
+		int32_t row;
 
 		if (! g_pixelMode)
 		{
-			for (int32_t row = 0; row < 256; ++row)
+			for (row = 0; row < 256; ++row)
 			{
 				for (int32_t column = 0; column < 256; ++column)
 				{
