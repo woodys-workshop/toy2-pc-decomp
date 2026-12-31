@@ -58,6 +58,7 @@ namespace Toy2
 		int32_t targetYaw;
 
 		int8_t areaIndex;
+		uint8_t unusedByte6D;
 		uint8_t groundAnimSpeed;
 		uint8_t airAnimSpeed;
 

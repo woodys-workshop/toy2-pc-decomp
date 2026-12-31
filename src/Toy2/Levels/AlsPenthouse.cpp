@@ -1233,7 +1233,7 @@ namespace Toy2
 
 			if (g_waterLevel < g_targetWaterLevel)
 			{
-				AudioManager::PlaySoundEffect(149, (Vector3I*)1);
+				AudioManager::PlaySoundEffect(149, SOUND_NO_POSITION);
 				v1 = g_targetWaterLevel;
 				g_waterLevel += (int32_t)Renderer::g_frameDelta << 9;
 
@@ -1246,7 +1246,7 @@ namespace Toy2
 
 			if (g_waterLevel > g_targetWaterLevel)
 			{
-				AudioManager::PlaySoundEffect(149, (Vector3I*)1);
+				AudioManager::PlaySoundEffect(149, SOUND_NO_POSITION);
 				v1 = g_targetWaterLevel;
 				g_waterLevel += -64 * (int32_t)Renderer::g_frameDelta;
 

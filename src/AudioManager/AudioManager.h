@@ -7,6 +7,9 @@
 
 #include <WINDOWS.H>
 
+// PlaySoundEffect plays the sound without 3D positioning
+#define SOUND_NO_POSITION ((Vector3I*)1)
+
 namespace AudioManager
 {
 	struct SoundEffectPreset

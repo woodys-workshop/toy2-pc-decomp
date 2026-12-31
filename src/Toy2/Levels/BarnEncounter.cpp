@@ -464,7 +464,7 @@ namespace Toy2
 
 					if (g_unk52FBF8 <= 0)
 					{
-						AudioManager::PlaySoundEffect(213, (Vector3I*)1);
+						AudioManager::PlaySoundEffect(213, SOUND_NO_POSITION);
 						v32 = g_unk52FBD4;
 					}
 				}

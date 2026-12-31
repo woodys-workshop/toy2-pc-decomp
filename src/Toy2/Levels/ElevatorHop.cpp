@@ -1683,7 +1683,7 @@ namespace Toy2
 			if (g_hudWidgetTimers[7] && v109)
 			{
 				AudioManager::g_pitchArray[0] = v109 + 1024;
-				AudioManager::PlaySoundEffect(140, (Vector3I*)1);
+				AudioManager::PlaySoundEffect(140, SOUND_NO_POSITION);
 				v108 = g_bossState;
 			}
 

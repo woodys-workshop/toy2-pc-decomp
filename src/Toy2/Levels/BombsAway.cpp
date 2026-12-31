@@ -145,7 +145,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0041AA10
 		void Interactions()
 		{
-			AudioManager::PlaySoundEffect(111, (Vector3I*)1);
+			AudioManager::PlaySoundEffect(111, SOUND_NO_POSITION);
 			AudioManager::PlaySoundEffect(103, 0);
 
 			int32_t spawnParticles = 0;
