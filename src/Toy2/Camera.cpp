@@ -429,7 +429,7 @@ namespace Toy2
 			Collision::CollisionMeshInstance* mesh;
 			Collision::CollisionTreeNode* node;
 			Collision::CollisionTriangle* triangle;
-			int16_t* meshList = (int16_t*)Collision::g_mathScratch;
+			int16_t* meshList = Collision::g_mathScratch.meshList;
 			int32_t minX;
 			int32_t minY;
 			int32_t minZ;
@@ -697,7 +697,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x004038E0
 		void VisorMode(Toy2::Camera::GameplayCameraState* state)
 		{
-			Vector3I lockOnPoint;
+			Vector3IPSX lockOnPoint;
 			Transform startPos;
 			Transform displacement;
 			int32_t targetIdx;
@@ -2525,7 +2525,7 @@ namespace Toy2
 			Toy2::CreatureActor* actor = Actor::g_activeActors[0];
 			Toy2::CreatureActor* hitActor = 0;
 			int32_t hit = 0;
-			Vector3I dir;
+			Vector3IPSX dir;
 
 			if (! actor)
 				return hit;

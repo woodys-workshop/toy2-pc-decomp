@@ -133,8 +133,6 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0043E070
 		void LoaderHelper()
 		{
-			uint32_t* mathScratch = (uint32_t*)Collision::g_mathScratch;
-
 			int32_t foundIndex = Levels::g_currentType64Region;
 			int32_t index = 0;
 			int32_t previousRegion = Levels::g_currentType64Region;
@@ -147,9 +145,10 @@ namespace Toy2
 
 				do
 				{
-					if (region->unkVar6 < bestVar6 && (int32_t)mathScratch[225] >= region->unkVar0.x && (int32_t)mathScratch[226] >= region->unkVar0.y
-						&& (int32_t)mathScratch[227] >= region->unkVar0.z && (int32_t)mathScratch[225] <= region->unkVar3.x
-						&& (int32_t)mathScratch[226] <= region->unkVar3.y && (int32_t)mathScratch[227] <= region->unkVar3.z)
+					if (region->unkVar6 < bestVar6 && Collision::g_mathScratch.cameraPosScaled.x >= region->unkVar0.x
+						&& Collision::g_mathScratch.cameraPosScaled.y >= region->unkVar0.y && Collision::g_mathScratch.cameraPosScaled.z >= region->unkVar0.z
+						&& Collision::g_mathScratch.cameraPosScaled.x <= region->unkVar3.x && Collision::g_mathScratch.cameraPosScaled.y <= region->unkVar3.y
+						&& Collision::g_mathScratch.cameraPosScaled.z <= region->unkVar3.z)
 					{
 						foundIndex = index;
 						bestVar6 = region->unkVar6;

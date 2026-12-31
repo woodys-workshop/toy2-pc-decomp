@@ -1870,9 +1870,6 @@ namespace Toy2
 	// FUNCTION: TOY2 0x00440F70
 	void RenderGame(int32_t fullRender)
 	{
-		// the camera data lives in the shared math scratch buffer, treat it as dwords like the original does
-		uint32_t* mathScratch = (uint32_t*)Collision::g_mathScratch;
-
 		// never set to anything but 0
 		if (g_renderGame)
 			return;
@@ -1894,7 +1891,7 @@ namespace Toy2
 
 		Renderer::Glue::ReleaseBackdrop();
 
-		g_curSector = Levels::GetSectorAtPosition((Vector3I*)&mathScratch[221]);
+		g_curSector = Levels::GetSectorAtPosition(&Collision::g_mathScratch.cameraPos);
 		g_curSectorCopy1 = g_curSector;
 		g_curSectorCopy2 = g_curSector;
 
@@ -1911,13 +1908,13 @@ namespace Toy2
 			case 2:
 				if (g_curSectorCopy1 == 3)
 				{
-					if ((int32_t)mathScratch[222] < -104000)
+					if (Collision::g_mathScratch.cameraPos.y < -104000)
 					{
 						layerFlags = Nu3D::Scene::RENDERLAYER_FAR_FORCE_SCAN;
 						sectorIndex = -1;
 					}
 				}
-				else if ((int32_t)mathScratch[222] < -74000)
+				else if (Collision::g_mathScratch.cameraPos.y < -74000)
 				{
 					layerFlags = Nu3D::Scene::RENDERLAYER_FAR_FORCE_SCAN;
 					sectorIndex = -1;
@@ -1942,7 +1939,7 @@ namespace Toy2
 					sectorIndex = 1;
 				}
 
-				Vector3I checkPos;
+				Vector3IPSX checkPos;
 				checkPos.x = 334743;
 				checkPos.y = -66813;
 				checkPos.z = 386446;
@@ -2006,7 +2003,7 @@ namespace Toy2
 
 			// TODO: NOTE: the original hands this an uninitialised stack variable, which can't be intentional.
 			// Sector::UpdateLighting sets it to the camera view matrix, so do the same here.
-			Nu3D::Camera::SetObjectViewMatrix((Matrix3x3I16*)&mathScratch[229]);
+			Nu3D::Camera::SetObjectViewMatrix(&Collision::g_mathScratch.view.rotation);
 
 			Nu3D::Scene::RenderWorldGeometry(sectorIndex, layerFlags);
 
@@ -2163,7 +2160,10 @@ namespace Toy2
 						{
 							if (! g_isPaused)
 							{
-								Vector3I rotation = { 0, 0, 0 };
+								Vector3IPSX rotation;
+								rotation.x = 0;
+								rotation.y = 0;
+								rotation.z = 0;
 
 								Nu3D::Link::GetRotation8Bit(pickup->props.linkId, &rotation);
 								Nu3D::Link::SetRotationAbsolute8bit(
@@ -8161,7 +8161,7 @@ namespace Toy2
 		startPos.pos.y = (beamShot->originPos.y - beamShot->headPos.y) >> 2;
 		startPos.pos.z = (beamShot->originPos.z - beamShot->headPos.z) >> 2;
 
-		Nu3D::Math::NormalizeToFixedPoint((Vector3I*)&startPos, (Vector3I*)&startPos);
+		Nu3D::Math::NormalizeToFixedPoint(&startPos.pos, &startPos.pos);
 
 		beamShot->velocity.y = startPos.pos.y >> 1;
 		beamShot->velocity.z = startPos.pos.z >> 1;

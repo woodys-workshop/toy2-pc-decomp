@@ -299,12 +299,12 @@ namespace Toy2
 				v17 = (v17 + 683) & 0xFFF;
 				pts[i].pos.z = 1450;
 
-				Actor::ResolveBoneAttachmentPos((Vector3I*)&pts[i], &g_levelActors[i], 1);
+				Actor::ResolveBoneAttachmentPos(&pts[i].pos, &g_levelActors[i], 1);
 
 				if (g_levelActors[i].actorPhase == 1)
 				{
 					Nu3D::Collision::GetGroundHeight(&pts[i], 150);
-					if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, (Vector3I*)&pts[i], 75) != 0)
+					if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &pts[i].pos, 75) != 0)
 					{
 						v22 = Nu3D::Math::CartesianToFixedAngle(g_buzzActor.transform.pos.x - pts[i].pos.x, g_buzzActor.transform.pos.z - pts[i].pos.z);
 						Buzz::HandleDamage(v22, 1u);
@@ -551,7 +551,7 @@ namespace Toy2
 							a2.pos.y = 400;
 							a2.pos.z = 1200;
 
-							Actor::ResolveBoneAttachmentPos((Vector3I*)&a2, &g_levelActors[v32], 4);
+							Actor::ResolveBoneAttachmentPos(&a2.pos, &g_levelActors[v32], 4);
 
 							if (g_tickState[4] != 0)
 								Nu3D::Particles::SpawnFromPreset(a2.pos.x, a2.pos.y, a2.pos.z, 17, 2);
@@ -718,7 +718,7 @@ namespace Toy2
 					a2.pos.y = 0;
 					a2.pos.z = -400;
 
-					Actor::ResolveBoneAttachmentPos((Vector3I*)&a2, g_levelActors, 0);
+					Actor::ResolveBoneAttachmentPos(&a2.pos, g_levelActors, 0);
 
 					v58 = g_levelActors[0].transform.angles.yaw;
 					v59 = (Nu3D::Math::CartesianToFixedAngle(g_buzzActor.transform.pos.x - a2.pos.x, g_buzzActor.transform.pos.z - a2.pos.z) - v58) & 0xFFF;
@@ -750,7 +750,7 @@ namespace Toy2
 					a2.pos.y += pts[0].pos.y;
 					a2.pos.z += pts[0].pos.z;
 
-					AudioManager::PlaySoundEffect(135, (Vector3I*)&a2);
+					AudioManager::PlaySoundEffect(135, &a2.pos);
 
 					v62 = 0;
 
@@ -770,7 +770,7 @@ namespace Toy2
 						Lighting::SpawnLight(a2.pos.x, a2.pos.y, a2.pos.z, 49152, 16, -2);
 
 					Renderer::LensFlare::RegisterLight(a2.pos.x, a2.pos.y, a2.pos.z, 0, 128, 0, 64);
-					if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, (Vector3I*)&a2, 30) != 0)
+					if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &a2.pos, 30) != 0)
 					{
 						if (g_buzzActor.stunTimer == 0)
 						{

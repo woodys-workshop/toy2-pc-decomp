@@ -181,7 +181,7 @@ namespace Toy2
 
 			if (levelIdx == 5)
 			{
-				Vector3I position;
+				Vector3IPSX position;
 
 				Levels::g_objectListBase->entries[89]->z_or_coord = -18000;
 				Nu3D::Link::GetCurrentPosFixed(89, &position);
@@ -462,7 +462,7 @@ namespace Toy2
 				g_pickupSlots[slotIdx].state = 1;
 
 				int32_t* yPosPtr = g_pickupSlots[slotIdx].yPosPtr;
-				Vector3I pos;
+				Vector3IPSX pos;
 
 				Nu3D::Link::GetCurrentPosFixed(g_pickupSlots[slotIdx].linkId, &pos);
 				*yPosPtr = pos.y >> 5;
@@ -550,8 +550,8 @@ namespace Toy2
 		// FUNCTION: TOY2 0x004A0F80
 		void Interactions()
 		{
-			Vector3I spawnPos;
-			Vector3I collectPos;
+			Vector3IPSX spawnPos;
+			Vector3IPSX collectPos;
 
 			// the sparkles of the tokens that are not collected yet
 			if (g_tickState[9])

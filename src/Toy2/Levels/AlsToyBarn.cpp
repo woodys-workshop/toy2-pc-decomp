@@ -185,7 +185,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x00421090
 		void Initialize()
 		{
-			Vector3I origin;
+			Vector3IPSX origin;
 
 			Collectables::Init(g_unk4F2A48, 65);
 			Collectables::LoadTokenTable((int32_t*)g_unk4F2A54);
@@ -314,8 +314,8 @@ namespace Toy2
 			char actorFlags;
 			int32_t v20;
 			int32_t v21;
-			Vector3I a2;
-			Vector3I v23;
+			Vector3IPSX a2;
+			Vector3IPSX v23;
 
 			v0 = g_unk52FA24;
 

@@ -48,7 +48,7 @@ namespace Toy2
 
 			l_moveableObject->segHeading = Nu3D::Math::CartesianToFixedAngle(x, z) & 0xFFF;
 
-			Vector3I normalised;
+			Vector3IPSX normalised;
 			normalised.x = x;
 			normalised.y = 0;
 			normalised.z = z;

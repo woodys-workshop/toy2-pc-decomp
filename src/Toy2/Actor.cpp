@@ -1599,8 +1599,8 @@ namespace Toy2
 				&CharacterLoader::g_boneTransforms[boneIndex + *(int16_t*)(CharacterLoader::g_unk547CD4[actor->creatureId] + 4)];
 
 			// the scratch space holds the angles first and the rotation matrix built from them after that
-			AnglesWithRoll* angles = (AnglesWithRoll*)&Collision::g_mathScratch[237 * 4];
-			Matrix3x3I16* matrix = (Matrix3x3I16*)angles;
+			AnglesWithRoll* angles = &Collision::g_mathScratch.matrixA.angles;
+			Matrix3x3I16* matrix = &Collision::g_mathScratch.matrixA.rotation;
 
 			angles->angles.pitch = actor->transform.angles.pitch;
 			angles->angles.yaw = actor->transform.angles.yaw + 2048;

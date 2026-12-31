@@ -350,8 +350,8 @@ namespace Toy2
 			int32_t i;
 			int32_t recordCount;
 			Levels::Type63* entry;
-			Vector3I pos1;
-			Vector3I pos2;
+			Vector3IPSX pos1;
+			Vector3IPSX pos2;
 
 			MoveableObject::InitTable(0);
 			Collectables::Init(g_unk4F4C68, 120);
@@ -440,8 +440,8 @@ namespace Toy2
 			int32_t v20;
 			int32_t v21;
 			int32_t v22;
-			Vector3I p_v2;
-			Vector3I a2;
+			Vector3IPSX p_v2;
+			Vector3IPSX a2;
 
 			Platform::GetRotation(0, &g_unk52FF80);
 			Platform::SetAngularVelocity(0, 0, 4 * (int32_t)Renderer::g_frameDelta, 0);
@@ -563,7 +563,7 @@ namespace Toy2
 		void UpdateHelicopter()
 		{
 			int32_t* v0;
-			Vector3I v1;
+			Vector3IPSX v1;
 
 			Nu3D::Link::GetTargetPosFixed(3, &v1);
 			Nu3D::Link::SetPositionRawAndCommit(3, v1.x >> 5, (v1.y + g_helicopterDescent + Numerics::g_sinCosLUT[g_unk52FFEC & 0xFFF] / 2) >> 5, v1.z >> 5);
@@ -633,7 +633,7 @@ namespace Toy2
 			int32_t v36;
 			int32_t v37;
 			uint32_t recordCount;
-			Vector3I p_v2;
+			Vector3IPSX p_v2;
 
 			AudioManager::PlaySoundEffect(111, 0);
 

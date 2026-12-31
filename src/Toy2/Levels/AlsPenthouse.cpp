@@ -556,8 +556,8 @@ namespace Toy2
 			uint8_t* v11;
 			bool v12;
 			int32_t v13;
-			Vector3I a1;
-			Vector3I p_v1;
+			Vector3IPSX a1;
+			Vector3IPSX p_v1;
 
 			if (g_trainPath)
 			{
@@ -686,7 +686,7 @@ namespace Toy2
 			uint8_t* v2;
 			int32_t v3;
 			int32_t result;
-			Vector3I a2;
+			Vector3IPSX a2;
 
 			v1 = 16;
 			v2 = g_unk4F3FAC;
@@ -731,7 +731,7 @@ namespace Toy2
 			int32_t v1;
 			int32_t v2;
 			int32_t v3;
-			Vector3I v4;
+			Vector3IPSX v4;
 
 			v0 = g_waterFlags;
 			if ((g_waterFlags & 0x10) != 0)
@@ -786,8 +786,8 @@ namespace Toy2
 			int16_t v7;
 			int32_t v8;
 			int32_t v9;
-			Vector3I v10;
-			Vector3I p_v1;
+			Vector3IPSX v10;
+			Vector3IPSX p_v1;
 
 			Nu3D::Link::GetCurrentPosFixed(linkId, &p_v1);
 			if (g_curSectorCopy2 == sector && Nu3D::Math::IsWithinDistance(&p_v1, &g_buzzActor.transform.pos, 1152))
@@ -857,7 +857,7 @@ namespace Toy2
 			int32_t v3;
 			int32_t v4;
 			int32_t v5;
-			Vector3I a2;
+			Vector3IPSX a2;
 
 			v1 = g_cannonLinks[cannonLinkBaseIndex + 3];
 			v2 = g_cannonLinks[cannonLinkBaseIndex + 1];
@@ -894,7 +894,7 @@ namespace Toy2
 			int32_t v6;
 			int32_t v7;
 			int32_t v8;
-			Vector3I p_v1;
+			Vector3IPSX p_v1;
 
 			v0 = &g_unk4F3FB4[2];
 			v1 = g_cannonLinks;
@@ -1099,8 +1099,8 @@ namespace Toy2
 			int32_t v8;
 			int32_t v9;
 			int32_t v10;
-			Vector3I a1;
-			Vector3I v12;
+			Vector3IPSX a1;
+			Vector3IPSX v12;
 
 			Platform::GetOrigin(platformIndex, &a1);
 			if (arg8 >= g_waterLevel)
@@ -1209,8 +1209,8 @@ namespace Toy2
 			int32_t v55;
 			int32_t v56;
 			int32_t v57;
-			Vector3I p_v1;
-			Vector3I v60;
+			Vector3IPSX p_v1;
+			Vector3IPSX v60;
 
 			if (g_buzzActor.inhibitMovementTimer)
 			{

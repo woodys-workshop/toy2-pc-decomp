@@ -128,7 +128,7 @@ namespace Toy2
 		int32_t g_ziplineLength;
 
 		// GLOBAL: TOY2 0x0053C638
-		Vector3I g_ziplineDirection;
+		Vector3IPSX g_ziplineDirection;
 
 		// GLOBAL: TOY2 0x0053C60C
 		int32_t g_footprintTimer;
@@ -1489,7 +1489,7 @@ namespace Toy2
 			direction.pos.y = (g_grappleTargetPos.pos.y - g_armLaserPos.y) >> 2;
 			direction.pos.z = (g_grappleTargetPos.pos.z - g_armLaserPos.z) >> 2;
 
-			Nu3D::Math::NormalizeToFixedPoint((Vector3I*)&direction, (Vector3I*)&direction);
+			Nu3D::Math::NormalizeToFixedPoint(&direction.pos, &direction.pos);
 
 			int32_t dominantVel = direction.pos.x >> 1;
 
@@ -1961,7 +1961,7 @@ namespace Toy2
 			int32_t v2;
 			int32_t v16;
 			Vector3I* data;
-			Vector3I dir;
+			Vector3IPSX dir;
 			int32_t v9;
 			int32_t v24;
 			int32_t v23;
@@ -2667,7 +2667,7 @@ namespace Toy2
 			Collision::ResolvedVelocity resolvedVelocity;
 			Transform vectorAngles;
 			int16_t stepCount;
-			Matrix3x3I16* rotation = (Matrix3x3I16*)&Collision::g_mathScratch[948];
+			Matrix3x3I16* rotation = &Collision::g_mathScratch.matrixA.rotation;
 
 			savedIndex = index;
 			buzzActor->transform.pos.y += -192 - Collision::g_buzzCollisionStates[index].floorOffset;
@@ -2825,7 +2825,7 @@ namespace Toy2
 			posZ = radius + buzzActor->transform.pos.z;
 			posY = radius + buzzActor->transform.pos.y;
 
-			meshList = (int16_t*)Collision::g_mathScratch;
+			meshList = Collision::g_mathScratch.meshList;
 
 			// the meshes of the grid cells that overlap the area
 			for (i = 0; i < Collision::g_unk729120; i++)
@@ -2912,7 +2912,7 @@ namespace Toy2
 			{
 				platformRadius = radius + 1024;
 				platformMeshCount = Collision::g_unk7284A2;
-				platformList = (int16_t*)Collision::g_mathScratch + listCount;
+				platformList = Collision::g_mathScratch.meshList + listCount;
 
 				for (j = 0; j < platformMeshCount; j++)
 					platformList[j] = Collision::g_collisionMeshList[Collision::g_unk7284A0 + j];
@@ -4096,7 +4096,7 @@ namespace Toy2
 			int32_t bubbleIdx;
 			int32_t soundIdx;
 			Nu3D::Particles::ParticleInstance* particle;
-			Vector3I soundPos;
+			Vector3IPSX soundPos;
 
 			inFluid = g_currentFluidType && g_buzzActor.transform.pos.y > g_underwaterYLevel;
 
@@ -4588,7 +4588,7 @@ namespace Toy2
 		void TickCosmicShield()
 		{
 			int32_t scale;
-			Vector3I pos;
+			Vector3IPSX pos;
 
 			if (g_cosmicShieldPickup)
 			{
@@ -4703,7 +4703,7 @@ namespace Toy2
 						direction.pos.x = (g_grappleTargetPos.pos.x - g_buzzActor.transform.pos.x) >> 3;
 						direction.pos.z = (g_grappleTargetPos.pos.z - g_buzzActor.transform.pos.z) >> 3;
 
-						Nu3D::Math::NormalizeToFixedPoint((Vector3I*)&direction, (Vector3I*)&direction);
+						Nu3D::Math::NormalizeToFixedPoint(&direction.pos, &direction.pos);
 
 						if (g_grappleProgress >= 10)
 						{

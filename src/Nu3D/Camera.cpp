@@ -164,13 +164,10 @@ namespace Nu3D
 		int16_t g_cameraRollCopy;
 
 		// GLOBAL: TOY2 0x0054F630
-		Vector3I g_prevCameraPos;
-
-		// GLOBAL: TOY2 0x0054F63C
-		uint32_t g_prevMathScratch224;
+		Vector3IPSX g_prevCameraPos;
 
 		// GLOBAL: TOY2 0x0054E058
-		Matrix3x3I16 g_prevCameraMatrix;
+		MatrixTransform g_prevCameraMatrix;
 
 		// GLOBAL: TOY2 0x005546B4
 		int32_t g_cameraUnk_5546B4;
@@ -194,7 +191,7 @@ namespace Nu3D
 		int32_t g_cameraViewDirty;
 
 		// GLOBAL: TOY2 0x0054C100
-		Matrix3x3I16 g_cameraViewMatrix;
+		MatrixTransform g_cameraViewMatrix;
 
 		// GLOBAL: TOY2 0x00882798
 		int32_t g_viewportWidth;
@@ -905,9 +902,7 @@ namespace Nu3D
 		{
 			// TODO: Cleanup method
 
-			// the original treats the (shared) math scratch buffer as an array of dwords here
-			uint32_t* mathScratch = (uint32_t*)Toy2::Collision::g_mathScratch;
-			Matrix3x3I16* scratchMatrix = (Matrix3x3I16*)&mathScratch[229];
+			Matrix3x3I16* scratchMatrix = &Toy2::Collision::g_mathScratch.view.rotation;
 
 			AnglesWithRoll euler;
 			euler.unkRoll = 0;
@@ -923,12 +918,9 @@ namespace Nu3D
 			euler.angles.yaw = negYaw;
 
 			// remember last frame's camera before overwriting it
-			g_prevCameraPos = *(Vector3I*)&mathScratch[221];
-			g_prevMathScratch224 = mathScratch[224];
+			g_prevCameraPos = Toy2::Collision::g_mathScratch.cameraPos;
 
-			// NOTE: the original copies 32 bytes here (and below), which also drags along 14 bytes of
-			// whatever sits after the matrix; only the 3x3 matrix itself is meaningful
-			memcpy(&g_prevCameraMatrix, scratchMatrix, sizeof(g_prevCameraMatrix));
+			g_prevCameraMatrix = Toy2::Collision::g_mathScratch.view;
 
 			g_cameraRollCopy = roll;
 			euler.roll = roll;
@@ -943,26 +935,28 @@ namespace Nu3D
 
 			g_cameraViewDirty = 1;
 
-			Math::EulerToRotationMatrix(&euler, &g_cameraViewMatrix);
+			Math::EulerToRotationMatrix(&euler, &g_cameraViewMatrix.rotation);
 
 			if (D3DApp::g_renderMode == RENDERMODE_SOFTWARE)
 			{
-				g_cameraViewMatrix.m00 = (g_viewportWidth * g_cameraViewMatrix.m00) / 320;
-				g_cameraViewMatrix.m01 = (g_viewportWidth * g_cameraViewMatrix.m01) / 320;
-				g_cameraViewMatrix.m02 = (g_viewportWidth * g_cameraViewMatrix.m02) / 320;
-				g_cameraViewMatrix.m10 = (g_viewportHeight * g_cameraViewMatrix.m10) / 240;
-				g_cameraViewMatrix.m11 = (g_viewportHeight * g_cameraViewMatrix.m11) / 240;
-				g_cameraViewMatrix.m12 = g_viewportHeight * g_cameraViewMatrix.m12 / 240;
+				g_cameraViewMatrix.rotation.m00 = (g_viewportWidth * g_cameraViewMatrix.rotation.m00) / 320;
+				g_cameraViewMatrix.rotation.m01 = (g_viewportWidth * g_cameraViewMatrix.rotation.m01) / 320;
+				g_cameraViewMatrix.rotation.m02 = (g_viewportWidth * g_cameraViewMatrix.rotation.m02) / 320;
+				g_cameraViewMatrix.rotation.m10 = (g_viewportHeight * g_cameraViewMatrix.rotation.m10) / 240;
+				g_cameraViewMatrix.rotation.m11 = (g_viewportHeight * g_cameraViewMatrix.rotation.m11) / 240;
+				g_cameraViewMatrix.rotation.m12 = g_viewportHeight * g_cameraViewMatrix.rotation.m12 / 240;
 			}
 
-			*(Vector3I*)&mathScratch[221] = camTransform->pos;
-			mathScratch[225] = camTransform->pos.x / 32;
+			Toy2::Collision::g_mathScratch.cameraPos.x = camTransform->pos.x;
+			Toy2::Collision::g_mathScratch.cameraPos.y = camTransform->pos.y;
+			Toy2::Collision::g_mathScratch.cameraPos.z = camTransform->pos.z;
+			Toy2::Collision::g_mathScratch.cameraPosScaled.x = camTransform->pos.x / 32;
 			int16_t phaseB = g_swayPhaseB + 24;
-			mathScratch[226] = camTransform->pos.y / 32;
+			Toy2::Collision::g_mathScratch.cameraPosScaled.y = camTransform->pos.y / 32;
 			int32_t posZ = camTransform->pos.z;
 			g_swayPhaseA += 32;
-			mathScratch[227] = posZ / 32;
-			memcpy(scratchMatrix, &g_cameraViewMatrix, sizeof(g_cameraViewMatrix));
+			Toy2::Collision::g_mathScratch.cameraPosScaled.z = posZ / 32;
+			Toy2::Collision::g_mathScratch.view = g_cameraViewMatrix;
 
 			// camera sway: a 64 entry history of a spring-driven value, plus a wobble angle per entry
 			int32_t sinA = Numerics::g_sinCosLUT[g_swayPhaseA & 0xFFF];
@@ -1133,20 +1127,19 @@ namespace Nu3D
 		}
 
 		// FUNCTION: TOY2 0x0043D9E0
-		void WorldToView(Vector3I* a1, Vector3I* a2)
+		void WorldToView(Vector3I16PSX* point, Vector3I* out, int32_t* flag)
 		{
-			// the position is packed as 3 shorts
-			int32_t pointX = (int16_t)a1->x;
-			int32_t pointY = (int16_t)(a1->x >> 16);
-			int32_t pointZ = (int16_t)a1->y;
+			// the parameters are those of the PSX SDK's RotTrans, flag is never written
+			Vector3I16PSX vertex = *point;
+			Vector3I16PSX view;
 
-			int32_t viewX = (pointX * g_objectViewMatrix[0] + pointY * g_objectViewMatrix[1] + pointZ * g_objectViewMatrix[2]) / 4096 + g_unk5D2B10;
-			int32_t viewY = (pointX * g_objectViewMatrix[4] + pointY * g_objectViewMatrix[5] + pointZ * g_objectViewMatrix[6]) / 4096 + g_unk5D2B14;
-			int32_t viewZ = (pointX * g_objectViewMatrix[8] + pointY * g_objectViewMatrix[9] + pointZ * g_objectViewMatrix[10]) / 4096 + g_unk5D2B18;
+			view.x = (vertex.x * g_objectViewMatrix[0] + vertex.y * g_objectViewMatrix[1] + vertex.z * g_objectViewMatrix[2]) / 4096 + g_unk5D2B10;
+			view.y = (vertex.x * g_objectViewMatrix[4] + vertex.y * g_objectViewMatrix[5] + vertex.z * g_objectViewMatrix[6]) / 4096 + g_unk5D2B14;
+			view.z = (vertex.x * g_objectViewMatrix[8] + vertex.y * g_objectViewMatrix[9] + vertex.z * g_objectViewMatrix[10]) / 4096 + g_unk5D2B18;
 
-			a2->x = (int16_t)viewX;
-			a2->y = (int16_t)viewY;
-			a2->z = (int16_t)viewZ;
+			out->x = view.x;
+			out->y = view.y;
+			out->z = view.z;
 		}
 
 		// FUNCTION: TOY2 0x00448F00
@@ -1164,16 +1157,18 @@ namespace Nu3D
 
 				int32_t boundingSphereRadius = actor->boundingSphereRadius;
 
-				int32_t depth = (x * g_cameraViewMatrix.m20 + y * g_cameraViewMatrix.m21 + z * g_cameraViewMatrix.m22) / 0x20000;
+				int32_t depth = (x * g_cameraViewMatrix.rotation.m20 + y * g_cameraViewMatrix.rotation.m21 + z * g_cameraViewMatrix.rotation.m22) / 0x20000;
 
 				if (depth > -boundingSphereRadius)
 				{
 					int32_t scaledDepth = (depth << 8) / g_screenCenterX;
 
 					if (scaledDepth
-							> (abs((x * g_cameraViewMatrix.m00 + y * g_cameraViewMatrix.m01 + z * g_cameraViewMatrix.m02) / 0x20000) - boundingSphereRadius)
+							> (abs((x * g_cameraViewMatrix.rotation.m00 + y * g_cameraViewMatrix.rotation.m01 + z * g_cameraViewMatrix.rotation.m02) / 0x20000)
+							   - boundingSphereRadius)
 						&& scaledDepth
-							> (abs((x * g_cameraViewMatrix.m10 + y * g_cameraViewMatrix.m11 + z * g_cameraViewMatrix.m12) / 0x20000) - boundingSphereRadius))
+							> (abs((x * g_cameraViewMatrix.rotation.m10 + y * g_cameraViewMatrix.rotation.m11 + z * g_cameraViewMatrix.rotation.m12) / 0x20000)
+							   - boundingSphereRadius))
 					{
 						return 1;
 					}
@@ -1187,59 +1182,94 @@ namespace Nu3D
 		void EnableCameraSkew() { Nu3D::Camera::ToggleCameraSkew(1); }
 
 		// FUNCTION: TOY2 0x00450850
-		int32_t SetObjectViewPosition(Nu3D::Camera::NineWords* a1)
+		int32_t SetObjectViewPosition(MatrixTransform* a1)
 		{
-			g_unk5D2B10 = a1->unkInt1;
-			g_unk5D2B14 = a1->unkInt2;
-			g_unk5D2B18 = a1->unkInt3;
+			g_unk5D2B10 = a1->translation.x;
+			g_unk5D2B14 = a1->translation.y;
+			g_unk5D2B18 = a1->translation.z;
 
 			return g_unk5D2B18;
 		}
 
 		// FUNCTION: TOY2 0x00451280
-		int32_t ProjectQuad(Vector3I* a1, Vector3I* a2, Vector3I* a3, Vector3I* a4, int32_t a5, int32_t a6, int32_t a7, int32_t a8)
+		int32_t ProjectQuad(
+			Vector3I16PSX* a1,
+			Vector3I16PSX* a2,
+			Vector3I16PSX* a3,
+			Vector3I16PSX* a4,
+			int32_t* a5,
+			int32_t* a6,
+			int32_t* a7,
+			int32_t* a8,
+			int32_t* a9,
+			int32_t* flag)
 		{
-			Vector3I* vertices[4];
-			int16_t viewX[4];
-			int16_t viewY[4];
-			int16_t viewZ[4];
-			int16_t screenY[4];
-			int32_t i;
+			// the parameters are those of the PSX SDK's RotTransPers4, a9 and flag are never written
+			Vector3I16PSX vertex0 = *a1;
+			Vector3I16PSX vertex1 = *a2;
+			Vector3I16PSX vertex2 = *a3;
+			Vector3I16PSX vertex3 = *a4;
+			Vector3I16PSX view0;
+			Vector3I16PSX view1;
+			Vector3I16PSX view2;
+			Vector3I16PSX view3;
 
-			vertices[0] = a1;
-			vertices[1] = a2;
-			vertices[2] = a3;
-			vertices[3] = a4;
+			// the vertices are moved by the object view matrix and the position
+			view0.x = (vertex0.x * g_objectViewMatrix[0] + vertex0.y * g_objectViewMatrix[1] + vertex0.z * g_objectViewMatrix[2]) / 4096 + g_unk5D2B10;
+			view0.y = (vertex0.x * g_objectViewMatrix[4] + vertex0.y * g_objectViewMatrix[5] + vertex0.z * g_objectViewMatrix[6]) / 4096 + g_unk5D2B14;
+			view0.z = (vertex0.x * g_objectViewMatrix[8] + vertex0.y * g_objectViewMatrix[9] + vertex0.z * g_objectViewMatrix[10]) / 4096 + g_unk5D2B18;
+			vertex0 = view0;
 
-			// the vertices are packed as 3 shorts, they are moved by the object view matrix and the position
-			for (i = 0; i < 4; i++)
-			{
-				int32_t pointX = (int16_t)vertices[i]->x;
-				int32_t pointY = (int16_t)(vertices[i]->x >> 16);
-				int32_t pointZ = (int16_t)vertices[i]->y;
+			view1.x = (vertex1.x * g_objectViewMatrix[0] + vertex1.y * g_objectViewMatrix[1] + vertex1.z * g_objectViewMatrix[2]) / 4096 + g_unk5D2B10;
+			view1.y = (vertex1.x * g_objectViewMatrix[4] + vertex1.y * g_objectViewMatrix[5] + vertex1.z * g_objectViewMatrix[6]) / 4096 + g_unk5D2B14;
+			view1.z = (vertex1.x * g_objectViewMatrix[8] + vertex1.y * g_objectViewMatrix[9] + vertex1.z * g_objectViewMatrix[10]) / 4096 + g_unk5D2B18;
+			vertex1 = view1;
 
-				viewX[i] = (pointX * g_objectViewMatrix[0] + pointY * g_objectViewMatrix[1] + pointZ * g_objectViewMatrix[2]) / 4096 + g_unk5D2B10;
-				viewY[i] = (pointX * g_objectViewMatrix[4] + pointY * g_objectViewMatrix[5] + pointZ * g_objectViewMatrix[6]) / 4096 + g_unk5D2B14;
-				viewZ[i] = (pointX * g_objectViewMatrix[8] + pointY * g_objectViewMatrix[9] + pointZ * g_objectViewMatrix[10]) / 4096 + g_unk5D2B18;
-			}
+			view2.x = (vertex2.x * g_objectViewMatrix[0] + vertex2.y * g_objectViewMatrix[1] + vertex2.z * g_objectViewMatrix[2]) / 4096 + g_unk5D2B10;
+			view2.y = (vertex2.x * g_objectViewMatrix[4] + vertex2.y * g_objectViewMatrix[5] + vertex2.z * g_objectViewMatrix[6]) / 4096 + g_unk5D2B14;
+			view2.z = (vertex2.x * g_objectViewMatrix[8] + vertex2.y * g_objectViewMatrix[9] + vertex2.z * g_objectViewMatrix[10]) / 4096 + g_unk5D2B18;
+			vertex2 = view2;
 
-			for (i = 0; i < 4; i++)
-			{
-				g_unk55A0F0 = viewZ[i];
+			view3.x = (vertex3.x * g_objectViewMatrix[0] + vertex3.y * g_objectViewMatrix[1] + vertex3.z * g_objectViewMatrix[2]) / 4096 + g_unk5D2B10;
+			view3.y = (vertex3.x * g_objectViewMatrix[4] + vertex3.y * g_objectViewMatrix[5] + vertex3.z * g_objectViewMatrix[6]) / 4096 + g_unk5D2B14;
+			view3.z = (vertex3.x * g_objectViewMatrix[8] + vertex3.y * g_objectViewMatrix[9] + vertex3.z * g_objectViewMatrix[10]) / 4096 + g_unk5D2B18;
+			vertex3 = view3;
 
-				if (! viewZ[i])
-					g_unk55A0F0 = 1;
+			g_unk55A0F0 = vertex0.z;
 
-				screenY[i] = (int32_t)(((double)viewY[i] * g_projectionScaleY / g_unk55A0F0 + g_screenHeight) * 0.5);
-			}
+			if (! g_unk55A0F0)
+				g_unk55A0F0++;
+
+			vertex0.y = (vertex0.y * g_projectionScaleY / g_unk55A0F0 + g_screenHeight) * 0.5f;
+
+			g_unk55A0F0 = vertex1.z;
+
+			if (! g_unk55A0F0)
+				g_unk55A0F0++;
+
+			vertex1.y = (vertex1.y * g_projectionScaleY / g_unk55A0F0 + g_screenHeight) * 0.5f;
+
+			g_unk55A0F0 = vertex2.z;
+
+			if (! g_unk55A0F0)
+				g_unk55A0F0++;
+
+			vertex2.y = (vertex2.y * g_projectionScaleY / g_unk55A0F0 + g_screenHeight) * 0.5f;
+
+			g_unk55A0F0 = vertex3.z;
+
+			if (! g_unk55A0F0)
+				g_unk55A0F0++;
+
+			vertex3.y = (vertex3.y * g_projectionScaleY / g_unk55A0F0 + g_screenHeight) * 0.5f;
 
 			// $TODO: the outputs are written at different offsets, the original does this as well
-			*(int32_t*)a5 = screenY[0];
-			*(int32_t*)(a6 + 4) = screenY[1];
-			*(int32_t*)(a7 + 8) = screenY[2];
-			*(int32_t*)(a8 + 12) = screenY[3];
+			a5[0] = vertex0.y;
+			a6[1] = vertex1.y;
+			a7[2] = vertex2.y;
+			a8[3] = vertex3.y;
 
-			return (viewZ[0] + viewZ[1] + viewZ[2] + viewZ[3]) / 16;
+			return (vertex0.z + vertex1.z + vertex2.z + vertex3.z) / 16;
 		}
 
 		// FUNCTION: TOY2 0x004B9B90

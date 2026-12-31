@@ -619,10 +619,8 @@ namespace Nu3D
 			int32_t deltaY = (v1->y - v2->y) >> 8;
 			int32_t deltaZ = (v1->z - v2->z) >> 8;
 
-			int32_t distanceSquared = deltaY * deltaY + deltaZ * deltaZ + deltaX * deltaX;
-
-			if (distanceSquared < maxDistance * maxDistance)
-				return distanceSquared + 1;
+			if (deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ < maxDistance * maxDistance)
+				return deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ + 1;
 
 			return 0;
 		}

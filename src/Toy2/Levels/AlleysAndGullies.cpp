@@ -168,9 +168,9 @@ namespace Toy2
 			int32_t l_y;
 			int32_t l_x;
 			int32_t l_z;
-			Vector3I l_normalised;
-			Vector3I l_origin;
-			Vector3I l_interpolatedPoint;
+			Vector3IPSX l_normalised;
+			Vector3IPSX l_origin;
+			Vector3IPSX l_interpolatedPoint;
 
 			if (*pathProgress > (Levels::g_recordData[recordIndex]->recordCount - 2) << 12)
 			{
@@ -261,7 +261,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0041E390
 		void Initialize()
 		{
-			Vector3I l_vec;
+			Vector3IPSX l_vec;
 
 			Weather::Init();
 			MoveableObject::InitTable(g_unk4F215C);
@@ -407,7 +407,7 @@ namespace Toy2
 			int32_t v46;
 			int32_t v47;
 			int32_t v49;
-			Vector3I a2;
+			Vector3IPSX a2;
 
 			if (Buzz::g_currentFluidType == 1 && ! Nu3D::Camera::g_targetTintFadeSpeed
 				&& ((Buzz::g_underwaterYLevel - Camera::g_activeCameraTransform.pos.y) >> 4) + 128 > 128)

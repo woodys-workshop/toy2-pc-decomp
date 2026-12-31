@@ -126,10 +126,97 @@ namespace Toy2
 			Vector3I16 platformVel;
 		};
 
+		// 1024 bytes of shared scratch memory, the size of the scratchpad on the PS1.
+		struct MathScratch
+		{
+			union
+			{
+				// the meshes near a position, for the ground and the collision queries
+				int16_t meshList[442];
+
+				// KiteTail::Simulate
+				Transform ropeTargets[55];
+
+				// Nu3D::Collision::ResolveGroundCeiling
+				struct
+				{
+					Vector3I16 floorNormal;
+					int16_t unused[3];
+					Vector3I16 ceilingNormal;
+				} surface;
+
+				// Collision::SweepEdge
+				struct
+				{
+					int32_t unused[4];
+					Vector3I direction;
+					int32_t directionDot;
+
+					Vector3IPSX edgeDir;
+					Vector3IPSX tangent;
+					Vector3IPSX sideDir;
+					Vector3IPSX cross;
+					Vector3IPSX plane;
+					Vector3IPSX point;
+					Vector3IPSX normal;
+				} sweep;
+
+				// Portal::FloodVisibility, the corners of the quad on the screen and in the space of the view
+				struct
+				{
+					PointI16 screen[4];
+					Vector3IPSX view[4];
+				} portal;
+
+				// Weather::StepPrecipitation
+				struct
+				{
+					uint8_t unused[256];
+					uint32_t freeDrops[8];
+				} weather;
+
+				// Sector::UpdateLighting, the corners of the visible rectangle and the directions to them
+				struct
+				{
+					uint8_t unused[512];
+					Vector3IPSX minCorner;
+					Vector3IPSX maxCorner;
+					Vector3IPSX minDir;
+
+					union
+					{
+						Vector3IPSX maxDir;
+						AnglesWithRoll angles;
+					};
+				} sector;
+
+				// Portal::UpdateActiveSector
+				struct
+				{
+					uint8_t unused[528];
+					Vector3I16 packedNormal;
+					int16_t packedNormalPad;
+					uint8_t unused2[40];
+					Vector3I normal;
+				} activeSector;
+
+				uint8_t temp[884];
+			};
+
+			Vector3IPSX cameraPos;
+			Vector3IPSX cameraPosScaled; // cameraPos / 32
+
+			MatrixTransform view;
+			MatrixTransform matrixA;
+			MatrixTransform matrixB;
+
+			uint8_t unused[12];
+		};
+
 		extern CollisionMeshInstance g_collisionMeshInstances[300];
 		extern int16_t g_motionScriptFlags;
 		extern int32_t g_pushStrength;
-		extern uint8_t g_mathScratch[1024];
+		extern MathScratch g_mathScratch;
 		extern CollisionGridCell g_collisionGrid[256];
 		extern uint16_t g_collisionMeshList[2048];
 		extern BuzzCollisionState g_buzzCollisionStates[2];
@@ -188,5 +275,6 @@ namespace Toy2
 		STATIC_ASSERT(sizeof(BuzzCollisionState) == 0x30);
 		STATIC_ASSERT(sizeof(RaycastQuery) == 0x4C);
 		STATIC_ASSERT(sizeof(ResolvedVelocity) == 0xE);
+		STATIC_ASSERT(sizeof(MathScratch) == 0x400);
 	}
 }

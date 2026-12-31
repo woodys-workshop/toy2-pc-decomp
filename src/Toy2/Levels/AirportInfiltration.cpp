@@ -112,10 +112,10 @@ namespace Toy2
 			int32_t unkShort3;
 			uint16_t unkShort1;
 			int32_t v19;
-			Vector3I p_v2;
-			Vector3I a1;
-			Vector3I a2;
-			Vector3I v23;
+			Vector3IPSX p_v2;
+			Vector3IPSX a1;
+			Vector3IPSX a2;
+			Vector3IPSX v23;
 
 			if (Platform::g_ledgeClimbPlatformIdx != Platform::g_pathPlatforms[index].platformIdx && index != 2 && index != 3
 				|| Platform::g_ledgeClimbPlatformIdx != Platform::g_pathPlatforms[2].platformIdx
@@ -364,7 +364,7 @@ namespace Toy2
 			int32_t v27;
 			int32_t v28;
 			int32_t v29;
-			Vector3I a1;
+			Vector3IPSX a1;
 			int32_t v31;
 
 			if (g_curSectorCopy2 == 2 || g_curSectorCopy2 == 4 || g_curSectorCopy2 == 5)

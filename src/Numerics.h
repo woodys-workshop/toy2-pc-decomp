@@ -16,6 +16,12 @@ struct Vector3I
 	int32_t z;
 };
 
+// the PSX SDK's VECTOR, padded to 16 bytes
+struct Vector3IPSX : Vector3I
+{
+	int32_t pad;
+};
+
 struct Vector2F
 {
 	float x;
@@ -33,6 +39,12 @@ struct Vector3I16
 	int16_t x;
 	int16_t y;
 	int16_t z;
+};
+
+// the PSX SDK's SVECTOR, the 16 bit version of Vector3IPSX, padded to 8 bytes
+struct Vector3I16PSX : Vector3I16
+{
+	int16_t pad;
 };
 
 struct Angles
@@ -92,6 +104,20 @@ struct Matrix3x3I16
 	int16_t m21;
 	int16_t m22;
 };
+
+// a rotation with its translation, the same layout as the MATRIX of the PlayStation SDK
+struct MatrixTransform
+{
+	union
+	{
+		Matrix3x3I16 rotation;
+		AnglesWithRoll angles; // some functions write the angles here and then build the rotation over them
+	};
+
+	Vector3I translation;
+};
+
+STATIC_ASSERT(sizeof(MatrixTransform) == 0x20);
 
 namespace Numerics
 {

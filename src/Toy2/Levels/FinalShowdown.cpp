@@ -200,7 +200,7 @@ namespace Toy2
 			int32_t p_x;
 			int32_t p_xa;
 			int32_t v38;
-			Vector3I v39;
+			Vector3IPSX v39;
 
 			v0 = g_unk52FFF8;
 

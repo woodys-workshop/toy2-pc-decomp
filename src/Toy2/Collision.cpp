@@ -17,7 +17,7 @@ namespace Toy2
 		CollisionMeshInstance g_collisionMeshInstances[300];
 
 		// GLOBAL: TOY2 0x00554FA0
-		uint8_t g_mathScratch[1024];
+		MathScratch g_mathScratch;
 
 		// GLOBAL: TOY2 0x007270A0
 		CollisionGridCell g_collisionGrid[256];
@@ -690,15 +690,15 @@ namespace Toy2
 			int16_t* faceAdjacency)
 		{
 			// these live in g_mathScratch in the original
-			Vector3I* direction = (Vector3I*)&g_mathScratch[0x10];
-			int32_t* directionDot = (int32_t*)&g_mathScratch[0x1C];
-			Vector3I* edgeDir = (Vector3I*)&g_mathScratch[0x20];
-			Vector3I* tangent = (Vector3I*)&g_mathScratch[0x30];
-			Vector3I* sideDir = (Vector3I*)&g_mathScratch[0x40];
-			Vector3I* cross = (Vector3I*)&g_mathScratch[0x50];
-			Vector3I* plane = (Vector3I*)&g_mathScratch[0x60];
-			Vector3I* point = (Vector3I*)&g_mathScratch[0x70];
-			Vector3I* normal = (Vector3I*)&g_mathScratch[0x80];
+			Vector3I* direction = &g_mathScratch.sweep.direction;
+			int32_t* directionDot = &g_mathScratch.sweep.directionDot;
+			Vector3IPSX* edgeDir = &g_mathScratch.sweep.edgeDir;
+			Vector3IPSX* tangent = &g_mathScratch.sweep.tangent;
+			Vector3IPSX* sideDir = &g_mathScratch.sweep.sideDir;
+			Vector3IPSX* cross = &g_mathScratch.sweep.cross;
+			Vector3IPSX* plane = &g_mathScratch.sweep.plane;
+			Vector3IPSX* point = &g_mathScratch.sweep.point;
+			Vector3IPSX* normal = &g_mathScratch.sweep.normal;
 			int32_t a;
 			int32_t b;
 			int32_t c;
@@ -729,19 +729,16 @@ namespace Toy2
 			if (abs(cross->x) >= 0x80000 || abs(cross->y) >= 0x80000 || abs(cross->z) >= 0x80000)
 			{
 				// the sweep is not parallel to the edge, the closest approach of the swept sphere to the edge
-				a = cross->x >> 10;
-				b = cross->y >> 10;
-				c = cross->z >> 10;
-				cross->x = a;
+				cross->x >>= 10;
 				cross->y >>= 10;
 				cross->z >>= 10;
 
-				if (a || b || c)
+				if (cross->x || cross->y || cross->z)
 				{
-					plane->x = a;
-					plane->y = b;
-					plane->z = c;
-					*(int32_t*)&g_mathScratch[0x6C] = *(int32_t*)&g_mathScratch[0x5C];
+					g_mathScratch.sweep.plane = g_mathScratch.sweep.cross;
+					a = plane->x;
+					b = plane->y;
+					c = plane->z;
 
 					while (abs(a) > 0x4000 || abs(b) > 0x4000 || abs(c) > 0x4000)
 					{
@@ -979,8 +976,8 @@ namespace Toy2
 		// FUNCTION: TOY2 0x00481D00
 		int32_t SweepVertex(int32_t* segStart, int32_t* segEnd, Toy2::Collision::RaycastQuery* rayQuery, int32_t radius, int16_t* faceAdjacency)
 		{
-			Vector3I direction;
-			Vector3I point;
+			Vector3IPSX direction;
+			Vector3IPSX point;
 			int32_t startX;
 			int32_t startY;
 			int32_t startZ;
@@ -1427,11 +1424,11 @@ namespace Toy2
 			int32_t advancePlatforms)
 		{
 			RaycastQuery rayQuery;
-			Vector3I velocity;
-			Vector3I direction;
+			Vector3IPSX velocity;
+			Vector3IPSX direction;
 			Vector3I16 angles;
-			Matrix3x3I16* rotation = (Matrix3x3I16*)&g_mathScratch[948];
-			Matrix3x3I16* nextRotation = (Matrix3x3I16*)&g_mathScratch[980];
+			Matrix3x3I16* rotation = &g_mathScratch.matrixA.rotation;
+			Matrix3x3I16* nextRotation = &g_mathScratch.matrixB.rotation;
 			Platform::PlatformDescriptor* platform;
 			CollisionMeshInstance* mesh;
 			int16_t prevMesh = -1;
@@ -1932,11 +1929,11 @@ namespace Toy2
 			int16_t* surfaceData = (int16_t*)collisionState->contactSurfaceData;
 			int32_t meshIdx = collisionState->contactSurfaceIndex & 0x7FF;
 			int16_t unk = g_collisionMeshInstances[meshIdx].flags;
-			Matrix3x3I16* rotation = (Matrix3x3I16*)&g_mathScratch[948];
+			Matrix3x3I16* rotation = &g_mathScratch.matrixA.rotation;
 			Vector3I16 angles;
 			ResolvedVelocity substepVelocity;
 			Transform substepPos;
-			Vector3I substepMove;
+			Vector3IPSX substepMove;
 			BuzzCollisionState substepState;
 			int16_t substepMesh;
 			int32_t substepTriangle;

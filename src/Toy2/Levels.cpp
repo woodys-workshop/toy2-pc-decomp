@@ -855,7 +855,9 @@ namespace Toy2
 			memset(&g_recordData, 0, sizeof(g_recordData));
 			memset(CharacterLoader::g_boneTransforms, 0, sizeof(CharacterLoader::g_boneTransforms));
 			memset(Collision::g_collisionMeshInstances, 0, sizeof(Collision::g_collisionMeshInstances));
-			memset(Collision::g_mathScratch, 0, sizeof(Collision::g_mathScratch));
+			
+			memset(&Collision::g_mathScratch, 0, sizeof(Collision::g_mathScratch));
+			memset(&Collision::g_mathScratch, 0, sizeof(Collision::g_mathScratch)); // the original clears it twice
 
 			SoftwareRenderer::g_unk4F7400.x = -32768;
 			SoftwareRenderer::g_unk4F7400.y = -32768;

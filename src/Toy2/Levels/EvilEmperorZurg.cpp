@@ -105,7 +105,7 @@ namespace Toy2
 			int32_t v29;
 			int32_t v30;
 			int32_t v31;
-			Vector3I spawnX;
+			Vector3IPSX spawnX;
 
 			v0 = 0;
 			AudioManager::PlaySoundEffect(103, 0);

@@ -291,8 +291,8 @@ namespace Nu3D
 			int32_t targetY = (blend * path->data[waypoint + 1].y + (255 - blend) * path->data[waypoint].y) / 8;
 			int32_t targetZ = (blend * path->data[waypoint + 1].z + (255 - blend) * path->data[waypoint].z) / 8;
 
-			Vector3I currentPos;
-			Vector3I currentRot;
+			Vector3IPSX currentPos;
+			Vector3IPSX currentRot;
 
 			GetCurrentPosFixed(linkId, &currentPos);
 			GetRotation8Bit(linkId, &currentRot);

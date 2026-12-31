@@ -300,7 +300,7 @@ namespace Toy2
 			int32_t v9;
 			int32_t v10;
 			Nu3D::Particles::ParticleInstance* v11;
-			Vector3I p_v1;
+			Vector3IPSX p_v1;
 			int32_t IsWithinDistance;
 
 			Nu3D::Link::GetCurrentPosFixed(linkid, &p_v1);
@@ -382,9 +382,9 @@ namespace Toy2
 		void Method1(int32_t arg0, int32_t a2, int32_t a3, int32_t a4)
 		{
 			int32_t z;
-			Vector3I v5;
-			Vector3I p_x;
-			Vector3I l_origin;
+			Vector3IPSX v5;
+			Vector3IPSX p_x;
+			Vector3IPSX l_origin;
 
 			Nu3D::Link::GetCurrentPosFixed(arg0, &p_x);
 			Nu3D::Link::GetCurrentPosFixed(arg0, &p_x);
@@ -479,7 +479,7 @@ namespace Toy2
 			int32_t v1;
 			int32_t v2;
 			uint8_t v3;
-			Vector3I v4;
+			Vector3IPSX v4;
 
 			Collectables::Init(g_unk4F1C98, 117);
 			MoveableObject::InitTable(g_unk4F1C88);
@@ -669,8 +669,8 @@ namespace Toy2
 			int32_t v56;
 			int32_t colorB;
 			int32_t x;
-			Vector3I p_v1;
-			Vector3I a2;
+			Vector3IPSX p_v1;
+			Vector3IPSX a2;
 
 			Nu3D::Link::GetCurrentPosFixed(12, &p_v1);
 			Nu3D::Link::SetPositionRawAndCommit(13, p_v1.x >> 7, p_v1.y >> 7, p_v1.z >> 7);

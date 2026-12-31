@@ -38,23 +38,6 @@ namespace Nu3D
 			Vector3F scaleVector;
 		};
 
-		struct NineWords
-		{
-			int16_t unkWord1;
-			int16_t unkWord2;
-			int16_t unkWord3;
-			int16_t unkWord3_;
-			int16_t unkWord5;
-			int16_t unkWord6;
-			int16_t unkWord7;
-			int16_t unkWord8;
-			int16_t unkWord9;
-			int16_t unkWord10;
-			int32_t unkInt1;
-			int32_t unkInt2;
-			int32_t unkInt3;
-		};
-
 		struct VectorState
 		{
 			int32_t unkInt1;
@@ -124,16 +107,25 @@ namespace Nu3D
 		void TransformPointProjective(Vector3F* outPoints, Vector3F* inPoints, int32_t count, D3DMATRIX* localMatrix);
 		void UnprojectPointsFromCamera(Vector3F* out, Vector3F* in, int32_t count);
 		int32_t ClipViewToPortal(CameraInstance* camera, Portal::AreaPortal* portal);
-		void WorldToView(Vector3I* a1, Vector3I* a2);
+		void WorldToView(Vector3I16PSX* point, Vector3I* out, int32_t* flag);
 		BOOL LineOfSightCheck(Nu3D::Camera::ActiveCameraTransform* cam, Toy2::CreatureActor* actor);
 		void EnableCameraSkew();
-		int32_t SetObjectViewPosition(Nu3D::Camera::NineWords* a1);
-		int32_t ProjectQuad(Vector3I* a1, Vector3I* a2, Vector3I* a3, Vector3I* a4, int32_t a5, int32_t a6, int32_t a7, int32_t a8);
+		int32_t SetObjectViewPosition(MatrixTransform* a1);
+		int32_t ProjectQuad(
+			Vector3I16PSX* a1,
+			Vector3I16PSX* a2,
+			Vector3I16PSX* a3,
+			Vector3I16PSX* a4,
+			int32_t* a5,
+			int32_t* a6,
+			int32_t* a7,
+			int32_t* a8,
+			int32_t* a9,
+			int32_t* flag);
 		void DrawDebugPortalOutlines(VectorState* vectorState);
 
 		STATIC_ASSERT(sizeof(ActiveCameraTransform) == 0x14);
 		STATIC_ASSERT(sizeof(CameraInstance) == 0x64);
-		STATIC_ASSERT(sizeof(NineWords) == 0x20);
 		STATIC_ASSERT(sizeof(VectorState) == 0x20);
 	}
 

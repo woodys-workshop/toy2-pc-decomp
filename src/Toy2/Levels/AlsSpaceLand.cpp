@@ -329,9 +329,9 @@ namespace Toy2
 					Lighting::SpawnLight(
 						g_laserPositions[0].pos.x, g_laserPositions[0].pos.y, g_laserPositions[0].pos.z, 15728640, 16, g_laserPositions[0].pos.z);
 
-				AudioManager::PlaySoundEffect(7, (Vector3I*)&g_laserPositions[v14]);
+				AudioManager::PlaySoundEffect(7, &g_laserPositions[v14].pos);
 
-				if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, (Vector3I*)&g_laserPositions[v14], 25))
+				if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &g_laserPositions[v14].pos, 25))
 				{
 					v22 = Nu3D::Math::CartesianToFixedAngle(
 						g_buzzActor.transform.pos.x - v21->pos.x, g_buzzActor.transform.pos.z - g_laserPositions[laserIndex].pos.z);
@@ -391,7 +391,7 @@ namespace Toy2
 			int32_t v46;
 			int32_t v47;
 			int32_t v48;
-			Vector3I l_clawPos;
+			Vector3IPSX l_clawPos;
 
 			v0 = 2;
 			v1 = g_unk52FB20;

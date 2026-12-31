@@ -137,7 +137,7 @@ namespace Nu3D
 			Toy2::Collision::CollisionTreeNode* node;
 			Toy2::Collision::CollisionTriangle* triangle;
 			Matrix3x3I16* rotation;
-			int16_t* meshList = (int16_t*)Toy2::Collision::g_mathScratch;
+			int16_t* meshList = Toy2::Collision::g_mathScratch.meshList;
 			int32_t cellX = 0;
 			int32_t cellZ = 0;
 			int32_t found = -1;
@@ -339,7 +339,7 @@ namespace Nu3D
 			for (j = 0; j < Toy2::Collision::g_unk7284A2; j++)
 				meshList[j] = Toy2::Collision::g_collisionMeshList[Toy2::Collision::g_unk7284A0 + j];
 
-			rotation = (Matrix3x3I16*)&Toy2::Collision::g_mathScratch[948];
+			rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
 
 			for (i = 0; i < Toy2::Collision::g_unk7284A2; i++)
 			{
@@ -351,11 +351,11 @@ namespace Nu3D
 					// the position is moved into the space of the rotated platform
 					Vector3I16* rotAngle = &Toy2::Platform::g_platformDescriptors[mesh->platformIdx].rotAngle;
 
-					*(int16_t*)&Toy2::Collision::g_mathScratch[980] = rotAngle->x >> 2;
-					*(int16_t*)&Toy2::Collision::g_mathScratch[982] = rotAngle->y >> 2;
-					*(int16_t*)&Toy2::Collision::g_mathScratch[984] = rotAngle->z >> 2;
+					Toy2::Collision::g_mathScratch.matrixB.angles.angles.pitch = rotAngle->x >> 2;
+					Toy2::Collision::g_mathScratch.matrixB.angles.angles.yaw = rotAngle->y >> 2;
+					Toy2::Collision::g_mathScratch.matrixB.angles.roll = rotAngle->z >> 2;
 
-					Math::EulerToRotationMatrix((AnglesWithRoll*)&Toy2::Collision::g_mathScratch[980], rotation);
+					Math::EulerToRotationMatrix(&Toy2::Collision::g_mathScratch.matrixB.angles, rotation);
 
 					dy = y - mesh->origin.y;
 					dx = x - mesh->origin.x;
@@ -448,8 +448,7 @@ namespace Nu3D
 		// FUNCTION: TOY2 0x00486520
 		int32_t ResolveGroundCeiling(Transform* transform, int32_t headRoom)
 		{
-			int16_t* scratch = (int16_t*)Toy2::Collision::g_mathScratch;
-			Matrix3x3I16* rotation = (Matrix3x3I16*)&Toy2::Collision::g_mathScratch[948];
+			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
 			AnglesWithRoll angles;
 			int16_t* triangle;
 			int16_t* surfaceNormal;
@@ -749,11 +748,10 @@ namespace Nu3D
 				if (surfaceY < transform->pos.y)
 				{
 					// above the position, the closest one is the ceiling
-					if (surfaceY >= ceilingY && surfaceY > transform->pos.y - headRoom && (surfaceY != ceilingY || surfaceNormal[1] > scratch[7]))
+					if (surfaceY >= ceilingY && surfaceY > transform->pos.y - headRoom
+						&& (surfaceY != ceilingY || surfaceNormal[1] > Toy2::Collision::g_mathScratch.surface.ceilingNormal.y))
 					{
-						scratch[6] = surfaceNormal[0];
-						scratch[7] = surfaceNormal[1];
-						scratch[8] = surfaceNormal[2];
+						Toy2::Collision::g_mathScratch.surface.ceilingNormal = *(Vector3I16*)surfaceNormal;
 						ceilingY = surfaceY;
 						Toy2::Collision::g_ceilingContactMeshIdx = (int16_t)meshIdx;
 					}
@@ -762,20 +760,16 @@ namespace Nu3D
 				{
 					// below the position, the closest one that faces up is the floor
 					floorY = surfaceY;
-					scratch[0] = surfaceNormal[0];
-					scratch[1] = surfaceNormal[1];
-					scratch[2] = surfaceNormal[2];
+					Toy2::Collision::g_mathScratch.surface.floorNormal = *(Vector3I16*)surfaceNormal;
 					Toy2::Collision::g_groundContactMeshIdx = (int16_t)meshIdx;
 				}
 			}
 
-			if (ceilingY != 0x80000000 && scratch[7] < 0)
+			if (ceilingY != 0x80000000 && Toy2::Collision::g_mathScratch.surface.ceilingNormal.y < 0)
 			{
 				Toy2::Collision::g_groundQueryResult = 1;
 				transform->pos.y = ceilingY;
-				Toy2::Collision::g_floorSlope.z = scratch[8];
-				Toy2::Collision::g_floorSlope.x = scratch[6];
-				Toy2::Collision::g_floorSlope.y = scratch[7];
+				Toy2::Collision::g_floorSlope = Toy2::Collision::g_mathScratch.surface.ceilingNormal;
 				Toy2::Collision::g_groundContactMeshIdx = Toy2::Collision::g_ceilingContactMeshIdx;
 
 				return 0;
@@ -783,10 +777,8 @@ namespace Nu3D
 
 			if (floorY != 0x7FFFFFFF)
 			{
-				Toy2::Collision::g_floorSlope.x = scratch[0];
-				Toy2::Collision::g_floorSlope.y = scratch[1];
+				Toy2::Collision::g_floorSlope = Toy2::Collision::g_mathScratch.surface.floorNormal;
 				Toy2::Collision::g_groundQueryResult = 2;
-				Toy2::Collision::g_floorSlope.z = scratch[2];
 				transform->pos.y = floorY;
 
 				return 0;
@@ -1074,7 +1066,7 @@ namespace Nu3D
 		{
 			Toy2::Collision::CollisionTriangle* triangle;
 			Toy2::Collision::CollisionMeshInstance* mesh;
-			Matrix3x3I16* rotation = (Matrix3x3I16*)&Toy2::Collision::g_mathScratch[948];
+			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
 			Vector3I16 angles;
 			int32_t hitCount = 0;
 			int32_t candidates = 0;
@@ -1290,7 +1282,7 @@ namespace Nu3D
 		{
 			Toy2::Collision::CollisionTriangle* triangle;
 			Toy2::Collision::CollisionMeshInstance* mesh;
-			Matrix3x3I16* rotation = (Matrix3x3I16*)&Toy2::Collision::g_mathScratch[948];
+			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
 			Vector3I16 angles;
 			int32_t hitCount = 0;
 			int32_t result = 0;
@@ -1501,8 +1493,8 @@ namespace Nu3D
 			Toy2::Collision::CollisionMeshInstance* mesh;
 			Toy2::Collision::CollisionTreeNode* node;
 			Toy2::Collision::CollisionTriangle* triangle;
-			Matrix3x3I16* rotation = (Matrix3x3I16*)&Toy2::Collision::g_mathScratch[948];
-			int16_t* meshList = (int16_t*)Toy2::Collision::g_mathScratch;
+			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
+			int16_t* meshList = Toy2::Collision::g_mathScratch.meshList;
 			Vector3I16 angles;
 			Transform result;
 			int32_t movement[3];
@@ -1939,8 +1931,8 @@ namespace Nu3D
 			Toy2::Collision::CollisionMeshInstance* mesh;
 			Toy2::Collision::CollisionTreeNode* node;
 			Toy2::Collision::CollisionTriangle* triangle;
-			Matrix3x3I16* rotation = (Matrix3x3I16*)&Toy2::Collision::g_mathScratch[948];
-			int16_t* meshList = (int16_t*)Toy2::Collision::g_mathScratch;
+			Matrix3x3I16* rotation = &Toy2::Collision::g_mathScratch.matrixA.rotation;
+			int16_t* meshList = Toy2::Collision::g_mathScratch.meshList;
 			Vector3I16 angles;
 			int32_t query[4];
 			int32_t movement[3];

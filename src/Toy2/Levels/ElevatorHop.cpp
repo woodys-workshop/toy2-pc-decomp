@@ -234,7 +234,7 @@ namespace Toy2
 			int16_t* platformIdx;
 			int32_t* originY;
 			int16_t platform;
-			Vector3I origin;
+			Vector3IPSX origin;
 
 			Levels::g_recordData[9]->data[2].y = -27220;
 			Levels::g_recordData[9]->data[5].y = -27220;
@@ -532,10 +532,10 @@ namespace Toy2
 			int32_t v132;
 			int32_t v134;
 			int32_t spawnZ;
-			Vector3I p_v1;
+			Vector3IPSX p_v1;
 			int32_t v137;
-			Vector3I a2;
-			Vector3I v139;
+			Vector3IPSX a2;
+			Vector3IPSX v139;
 
 			v0 = Levels::g_recordData[13];
 			v132 = 0x7FFFFFFF;

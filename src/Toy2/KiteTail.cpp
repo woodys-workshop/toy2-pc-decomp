@@ -184,7 +184,7 @@ namespace Toy2
 			int32_t gravity = rope->gravity;
 			Transform* point = &rope->points[1];
 			RopeVelocity* velocity = &rope->velocities[1];
-			Transform* target = (Transform*)Collision::g_mathScratch;
+			Transform* target = Collision::g_mathScratch.ropeTargets;
 
 			// Integrate points before constraining their positions in the shared scratch.
 			i = 1;
@@ -218,7 +218,7 @@ namespace Toy2
 			rope = g_ropes[slot];
 			point = &rope->points[1];
 			velocity = &rope->velocities[1];
-			target = (Transform*)Collision::g_mathScratch;
+			target = Collision::g_mathScratch.ropeTargets;
 			i = 1;
 
 			if (rope->pointCount - 1 > 1)
@@ -244,7 +244,7 @@ namespace Toy2
 			rope = g_ropes[slot];
 			point = &rope->points[1];
 			velocity = &rope->velocities[1];
-			target = (Transform*)Collision::g_mathScratch;
+			target = Collision::g_mathScratch.ropeTargets;
 			i = 1;
 
 			if (rope->pointCount > 1)

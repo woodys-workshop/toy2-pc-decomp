@@ -20,8 +20,11 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0043F3D0
 		void FloodVisibility(Toy2::Levels::PortalEntry* a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
 		{
-			int32_t* scratch = (int32_t*)Collision::g_mathScratch;
-			int16_t* scratchShort = (int16_t*)Collision::g_mathScratch;
+			PointI16* screen = Collision::g_mathScratch.portal.screen;
+			Vector3IPSX* view0 = &Collision::g_mathScratch.portal.view[0];
+			Vector3IPSX* view1 = &Collision::g_mathScratch.portal.view[1];
+			Vector3IPSX* view2 = &Collision::g_mathScratch.portal.view[2];
+			Vector3IPSX* view3 = &Collision::g_mathScratch.portal.view[3];
 
 			Levels::PortalEntry* portal = a1;
 			uint8_t recordIdx = a1->recordIdx;
@@ -32,18 +35,21 @@ namespace Toy2
 
 				if (quad && Levels::g_datContents[portal->categoryIdx].visibility < a6)
 				{
-					// the original passes two more pointers to ProjectQuad, one of them is read back as the flags below and it is never written
+					// ProjectQuad and WorldToView never write these, on the PSX the GTE did
+					int32_t unused;
 					int32_t flags;
 
 					Nu3D::Camera::ProjectQuad(
-						(Vector3I*)&quad->p0x,
-						(Vector3I*)&quad->p1x,
-						(Vector3I*)&quad->p3x,
-						(Vector3I*)&quad->p2x,
-						(int32_t)&scratch[0],
-						(int32_t)&scratch[1],
-						(int32_t)&scratch[2],
-						(int32_t)&scratch[3]);
+						(Vector3I16PSX*)&quad->p0x,
+						(Vector3I16PSX*)&quad->p1x,
+						(Vector3I16PSX*)&quad->p3x,
+						(Vector3I16PSX*)&quad->p2x,
+						(int32_t*)&screen[0],
+						(int32_t*)&screen[1],
+						(int32_t*)&screen[2],
+						(int32_t*)&screen[3],
+						&unused,
+						&flags);
 
 #ifdef APPLY_FIXES
 					// $TODO: the original tests an uninitialised stack slot here, read it out of the running original
@@ -51,10 +57,10 @@ namespace Toy2
 #endif
 
 					// is any corner of the quad inside of the rectangle that is visible through the portal
-					if ((scratchShort[0] <= a3 || scratchShort[2] <= a3 || scratchShort[4] <= a3 || scratchShort[6] <= a3)
-						&& (scratchShort[0] >= a2 || scratchShort[2] >= a2 || scratchShort[4] >= a2 || scratchShort[6] >= a2)
-						&& (scratchShort[1] <= a5 || scratchShort[3] <= a5 || scratchShort[5] <= a5 || scratchShort[7] <= a5)
-						&& (scratchShort[1] >= a4 || scratchShort[3] >= a4 || scratchShort[5] >= a4 || scratchShort[7] >= a4))
+					if ((screen[0].x <= a3 || screen[1].x <= a3 || screen[2].x <= a3 || screen[3].x <= a3)
+						&& (screen[0].x >= a2 || screen[1].x >= a2 || screen[2].x >= a2 || screen[3].x >= a2)
+						&& (screen[0].y <= a5 || screen[1].y <= a5 || screen[2].y <= a5 || screen[3].y <= a5)
+						&& (screen[0].y >= a4 || screen[1].y >= a4 || screen[2].y >= a4 || screen[3].y >= a4))
 					{
 						int32_t clipCount = 0;
 
@@ -62,175 +68,175 @@ namespace Toy2
 						{
 							Levels::g_datContents[portal->categoryIdx].unkByte2 = 1;
 
-							Nu3D::Camera::WorldToView((Vector3I*)&quad->p0x, (Vector3I*)&scratch[4]);
-							Nu3D::Camera::WorldToView((Vector3I*)&quad->p1x, (Vector3I*)&scratch[8]);
-							Nu3D::Camera::WorldToView((Vector3I*)&quad->p2x, (Vector3I*)&scratch[12]);
-							Nu3D::Camera::WorldToView((Vector3I*)&quad->p3x, (Vector3I*)&scratch[16]);
+							Nu3D::Camera::WorldToView((Vector3I16PSX*)&quad->p0x, view0, &flags);
+							Nu3D::Camera::WorldToView((Vector3I16PSX*)&quad->p1x, view1, &flags);
+							Nu3D::Camera::WorldToView((Vector3I16PSX*)&quad->p2x, view2, &flags);
+							Nu3D::Camera::WorldToView((Vector3I16PSX*)&quad->p3x, view3, &flags);
 
-							int32_t z3 = scratch[18];
+							int32_t z3 = view3->z;
 							int32_t z0;
 							int32_t clipX;
 							int32_t clipY;
 
 							// every corner is projected, a corner behind the camera is moved along the edges to the corners that are in front of it
-							if (scratch[6] <= 10)
+							if (view0->z <= 10)
 							{
-								z0 = scratch[6];
+								z0 = view0->z;
 
-								if (scratch[6] < 0)
+								if (view0->z < 0)
 									clipCount = 8;
 
-								if (scratch[10] <= 10 || scratch[10] <= scratch[18])
+								if (view1->z <= 10 || view1->z <= view3->z)
 								{
-									if (scratch[18] <= 10)
+									if (view3->z <= 10)
 									{
-										clipX = scratch[4];
-										clipY = scratch[5];
+										clipX = view0->x;
+										clipY = view0->y;
 									}
 									else
 									{
-										clipX = scratch[16] + (scratch[18] * (scratch[4] - scratch[16])) / (scratch[18] - scratch[6]);
-										clipY = scratch[17] + (scratch[18] * (scratch[5] - scratch[17])) / (scratch[18] - scratch[6]);
+										clipX = view3->x + (view3->z * (view0->x - view3->x)) / (view3->z - view0->z);
+										clipY = view3->y + (view3->z * (view0->y - view3->y)) / (view3->z - view0->z);
 									}
 								}
 								else
 								{
-									clipX = scratch[8] + (scratch[10] * (scratch[4] - scratch[8])) / (scratch[10] - scratch[6]);
-									clipY = scratch[9] + (scratch[10] * (scratch[5] - scratch[9])) / (scratch[10] - scratch[6]);
+									clipX = view1->x + (view1->z * (view0->x - view1->x)) / (view1->z - view0->z);
+									clipY = view1->y + (view1->z * (view0->y - view1->y)) / (view1->z - view0->z);
 								}
 
 								if (abs(clipX) < 512 || abs(clipY) < 512)
 									++clipCount;
 
-								scratchShort[0] = clipX >= 0 ? 512 : 0;
-								scratchShort[1] = clipY >= 0 ? 512 : 0;
+								screen[0].x = clipX >= 0 ? 512 : 0;
+								screen[0].y = clipY >= 0 ? 512 : 0;
 							}
 							else
 							{
-								z0 = scratch[6];
-								scratchShort[0] = (160 * scratch[4]) / scratch[6] + 256;
-								scratchShort[1] = (160 * scratch[5]) / scratch[6] + 128;
+								z0 = view0->z;
+								screen[0].x = (160 * view0->x) / view0->z + 256;
+								screen[0].y = (160 * view0->y) / view0->z + 128;
 							}
 
-							int32_t y2 = scratch[13];
+							int32_t y2 = view2->y;
 
-							if (scratch[10] <= 10)
+							if (view1->z <= 10)
 							{
-								if (scratch[10] < 0)
+								if (view1->z < 0)
 									clipCount += 8;
 
-								if (scratch[14] <= 10 || scratch[14] <= z0)
+								if (view2->z <= 10 || view2->z <= z0)
 								{
 									if (z0 <= 10)
 									{
-										clipX = scratch[8];
-										clipY = scratch[9];
+										clipX = view1->x;
+										clipY = view1->y;
 									}
 									else
 									{
-										clipX = scratch[4] + (z0 * (scratch[8] - scratch[4])) / (z0 - scratch[10]);
-										y2 = scratch[13];
-										clipY = scratch[5] + (z0 * (scratch[9] - scratch[5])) / (z0 - scratch[10]);
+										clipX = view0->x + (z0 * (view1->x - view0->x)) / (z0 - view1->z);
+										y2 = view2->y;
+										clipY = view0->y + (z0 * (view1->y - view0->y)) / (z0 - view1->z);
 									}
 								}
 								else
 								{
-									clipX = scratch[12] + (scratch[14] * (scratch[8] - scratch[12])) / (scratch[14] - scratch[10]);
-									y2 = scratch[13];
-									clipY = scratch[13] + (scratch[14] * (scratch[9] - scratch[13])) / (scratch[14] - scratch[10]);
+									clipX = view2->x + (view2->z * (view1->x - view2->x)) / (view2->z - view1->z);
+									y2 = view2->y;
+									clipY = view2->y + (view2->z * (view1->y - view2->y)) / (view2->z - view1->z);
 								}
 
 								if (abs(clipX) < 512 || abs(clipY) < 512)
 									++clipCount;
 
-								z3 = scratch[18];
-								scratchShort[2] = clipX >= 0 ? 512 : 0;
-								scratchShort[3] = clipY >= 0 ? 512 : 0;
+								z3 = view3->z;
+								screen[1].x = clipX >= 0 ? 512 : 0;
+								screen[1].y = clipY >= 0 ? 512 : 0;
 							}
 							else
 							{
-								scratchShort[2] = (160 * scratch[8]) / scratch[10] + 256;
-								scratchShort[3] = (160 * scratch[9]) / scratch[10] + 128;
+								screen[1].x = (160 * view1->x) / view1->z + 256;
+								screen[1].y = (160 * view1->y) / view1->z + 128;
 							}
 
-							if (scratch[14] <= 10)
+							if (view2->z <= 10)
 							{
-								if (scratch[14] < 0)
+								if (view2->z < 0)
 									clipCount += 8;
 
-								if (z3 <= 10 || z3 <= scratch[10])
+								if (z3 <= 10 || z3 <= view1->z)
 								{
-									if (scratch[10] <= 10)
+									if (view1->z <= 10)
 									{
-										clipX = scratch[12];
+										clipX = view2->x;
 										clipY = y2;
 									}
 									else
 									{
-										clipX = scratch[8] + (scratch[10] * (scratch[12] - scratch[8])) / (scratch[10] - scratch[14]);
-										clipY = scratch[9] + (scratch[10] * (y2 - scratch[9])) / (scratch[10] - scratch[14]);
+										clipX = view1->x + (view1->z * (view2->x - view1->x)) / (view1->z - view2->z);
+										clipY = view1->y + (view1->z * (y2 - view1->y)) / (view1->z - view2->z);
 									}
 								}
 								else
 								{
-									clipX = scratch[16] + (scratch[18] * (scratch[12] - scratch[16])) / (scratch[18] - scratch[14]);
-									clipY = scratch[17] + (scratch[18] * (y2 - scratch[17])) / (scratch[18] - scratch[14]);
+									clipX = view3->x + (view3->z * (view2->x - view3->x)) / (view3->z - view2->z);
+									clipY = view3->y + (view3->z * (y2 - view3->y)) / (view3->z - view2->z);
 								}
 
 								if (abs(clipX) < 512 || abs(clipY) < 512)
 									++clipCount;
 
-								z3 = scratch[18];
-								scratchShort[6] = (clipX >= 0 ? 0 : 0xFE00) + 512;
-								scratchShort[7] = clipY >= 0 ? 512 : 0;
+								z3 = view3->z;
+								screen[3].x = (clipX >= 0 ? 0 : 0xFE00) + 512;
+								screen[3].y = clipY >= 0 ? 512 : 0;
 							}
 							else
 							{
-								scratchShort[6] = (160 * scratch[12]) / scratch[14] + 256;
-								scratchShort[7] = (160 * y2) / scratch[14] + 128;
+								screen[3].x = (160 * view2->x) / view2->z + 256;
+								screen[3].y = (160 * y2) / view2->z + 128;
 							}
 
-							if (scratch[18] <= 10)
+							if (view3->z <= 10)
 							{
 								if (z3 < 0)
 									clipCount += 8;
 
-								if (z0 <= 10 || z0 <= scratch[14])
+								if (z0 <= 10 || z0 <= view2->z)
 								{
-									if (scratch[14] <= 10)
+									if (view2->z <= 10)
 									{
-										clipX = scratch[16];
-										clipY = scratch[17];
+										clipX = view3->x;
+										clipY = view3->y;
 									}
 									else
 									{
-										clipX = scratch[12] + (scratch[14] * (scratch[16] - scratch[12])) / (scratch[14] - z3);
-										clipY = y2 + (scratch[14] * (scratch[17] - y2)) / (scratch[14] - z3);
+										clipX = view2->x + (view2->z * (view3->x - view2->x)) / (view2->z - z3);
+										clipY = y2 + (view2->z * (view3->y - y2)) / (view2->z - z3);
 									}
 								}
 								else
 								{
-									clipX = scratch[4] + (z0 * (scratch[16] - scratch[4])) / (z0 - z3);
-									clipY = scratch[5] + (z0 * (scratch[17] - scratch[5])) / (z0 - z3);
+									clipX = view0->x + (z0 * (view3->x - view0->x)) / (z0 - z3);
+									clipY = view0->y + (z0 * (view3->y - view0->y)) / (z0 - z3);
 								}
 
 								if (abs(clipX) < 512 || abs(clipY) < 512)
 									++clipCount;
 
-								scratchShort[4] = clipX >= 0 ? 512 : 0;
-								scratchShort[5] = clipY >= 0 ? 512 : 0;
+								screen[2].x = clipX >= 0 ? 512 : 0;
+								screen[2].y = clipY >= 0 ? 512 : 0;
 							}
 							else
 							{
-								scratchShort[4] = (160 * scratch[16]) / z3 + 256;
-								scratchShort[5] = (160 * scratch[17]) / z3 + 128;
+								screen[2].x = (160 * view3->x) / z3 + 256;
+								screen[2].y = (160 * view3->y) / z3 + 128;
 							}
 
 							portal = a1;
 						}
 
-						if (Nu3D::Math::Cross2D(((PointI16*)scratch)[0], ((PointI16*)scratch)[1], ((PointI16*)scratch)[2]) >= 0
-							|| Nu3D::Math::Cross2D(((PointI16*)scratch)[1], ((PointI16*)scratch)[3], ((PointI16*)scratch)[2]) >= 0 || clipCount > 0)
+						if (Nu3D::Math::Cross2D(screen[0], screen[1], screen[2]) >= 0 || Nu3D::Math::Cross2D(screen[1], screen[3], screen[2]) >= 0
+							|| clipCount > 0)
 						{
 							if (clipCount >= 32)
 							{
@@ -251,48 +257,48 @@ namespace Toy2
 								else
 								{
 									// the rectangle that holds all the corners, clamped to the rectangle of the portal before
-									int32_t minX = scratchShort[0];
-									int32_t minY = scratchShort[1];
+									int32_t minX = screen[0].x;
+									int32_t minY = screen[0].y;
 
-									if (scratchShort[0] > scratchShort[2])
-										minX = scratchShort[2];
+									if (screen[0].x > screen[1].x)
+										minX = screen[1].x;
 
-									if (minX > scratchShort[4])
-										minX = scratchShort[4];
+									if (minX > screen[2].x)
+										minX = screen[2].x;
 
-									if (minX > scratchShort[6])
-										minX = scratchShort[6];
+									if (minX > screen[3].x)
+										minX = screen[3].x;
 
-									int32_t maxX = scratchShort[2];
+									int32_t maxX = screen[1].x;
 
-									if (scratchShort[0] >= scratchShort[2])
-										maxX = scratchShort[0];
+									if (screen[0].x >= screen[1].x)
+										maxX = screen[0].x;
 
-									if (maxX < scratchShort[4])
-										maxX = scratchShort[4];
+									if (maxX < screen[2].x)
+										maxX = screen[2].x;
 
-									if (maxX < scratchShort[6])
-										maxX = scratchShort[6];
+									if (maxX < screen[3].x)
+										maxX = screen[3].x;
 
-									int32_t maxY = scratchShort[3];
+									int32_t maxY = screen[1].y;
 
-									if (scratchShort[1] > scratchShort[3])
-										minY = scratchShort[3];
+									if (screen[0].y > screen[1].y)
+										minY = screen[1].y;
 
-									if (minY > scratchShort[5])
-										minY = scratchShort[5];
+									if (minY > screen[2].y)
+										minY = screen[2].y;
 
-									if (minY > scratchShort[7])
-										minY = scratchShort[7];
+									if (minY > screen[3].y)
+										minY = screen[3].y;
 
-									if (scratchShort[1] >= scratchShort[3])
-										maxY = scratchShort[1];
+									if (screen[0].y >= screen[1].y)
+										maxY = screen[0].y;
 
-									if (maxY < scratchShort[5])
-										maxY = scratchShort[5];
+									if (maxY < screen[2].y)
+										maxY = screen[2].y;
 
-									if (maxY < scratchShort[7])
-										maxY = scratchShort[7];
+									if (maxY < screen[3].y)
+										maxY = screen[3].y;
 
 									if (minX >= a2)
 										Levels::g_datContents[portal->categoryIdx].unkShort1 = minX;
@@ -359,8 +365,6 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0043FEF0
 		void UpdateActiveSector()
 		{
-			uint32_t* mathScratch = (uint32_t*)Collision::g_mathScratch;
-
 			Levels::PortalEntry* portal = Levels::g_portalEntries[g_curSectorCopy2].entries;
 			uint8_t recordIdx = portal->recordIdx;
 			Levels::PortalQuad* quad;
@@ -405,9 +409,9 @@ namespace Toy2
 					goto NEXT_PORTAL;
 
 			LABEL_10:
-				mathScratch[144] = quad->nx;
-				mathScratch[145] = quad->ny;
-				mathScratch[146] = quad->nz;
+				Collision::g_mathScratch.activeSector.normal.x = quad->nx;
+				Collision::g_mathScratch.activeSector.normal.y = quad->ny;
+				Collision::g_mathScratch.activeSector.normal.z = quad->nz;
 
 				{
 					quad = (Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx];
@@ -417,63 +421,63 @@ namespace Toy2
 					int32_t quadX = quad->p0x;
 
 					// the side of the plane of the quad that Buzz is on now and was on before
-					int32_t sideNow =
-						(z - quadZ) * (int32_t)mathScratch[146] + (y - quadY) * (int32_t)mathScratch[145] + (x - quadX) * (int32_t)mathScratch[144];
+					int32_t sideNow = (z - quadZ) * Collision::g_mathScratch.activeSector.normal.z
+						+ (y - quadY) * Collision::g_mathScratch.activeSector.normal.y + (x - quadX) * Collision::g_mathScratch.activeSector.normal.x;
 
 					if (sideNow >= 0)
 						goto NEXT_PORTAL;
 
-					int32_t sidePrevious = ((Sector::g_unk54D920.z >> 7) - quadZ) * (int32_t)mathScratch[146]
-						+ ((Sector::g_unk54D920.y >> 7) - quadY) * (int32_t)mathScratch[145]
-						+ ((Sector::g_unk54D920.x >> 7) - quadX) * (int32_t)mathScratch[144];
+					int32_t sidePrevious = ((Sector::g_unk54D920.z >> 7) - quadZ) * Collision::g_mathScratch.activeSector.normal.z
+						+ ((Sector::g_unk54D920.y >> 7) - quadY) * Collision::g_mathScratch.activeSector.normal.y
+						+ ((Sector::g_unk54D920.x >> 7) - quadX) * Collision::g_mathScratch.activeSector.normal.x;
 
 					if (sidePrevious < 0)
 						goto NEXT_PORTAL;
 
 					// the normal is packed into 3 shorts
-					((int16_t*)&mathScratch[132])[0] = (int16_t)mathScratch[144];
-					((int16_t*)&mathScratch[132])[1] = (int16_t)mathScratch[145];
-					((int16_t*)&mathScratch[132])[2] = (int16_t)mathScratch[146];
+					Collision::g_mathScratch.activeSector.packedNormal.x = (int16_t)Collision::g_mathScratch.activeSector.normal.x;
+					Collision::g_mathScratch.activeSector.packedNormal.y = (int16_t)Collision::g_mathScratch.activeSector.normal.y;
+					Collision::g_mathScratch.activeSector.packedNormal.z = (int16_t)Collision::g_mathScratch.activeSector.normal.z;
 
 					// where the path of Buzz crosses the plane
-					mathScratch[242] =
+					Collision::g_mathScratch.matrixA.translation.x =
 						((Sector::g_unk54D920.x + sidePrevious * (g_buzzActor.transform.pos.x - Sector::g_unk54D920.x) / (sidePrevious - sideNow)) >> 7)
 						- ((Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx])->p0x;
 
-					mathScratch[243] =
+					Collision::g_mathScratch.matrixA.translation.y =
 						((Sector::g_unk54D920.y + sidePrevious * (g_buzzActor.transform.pos.y - Sector::g_unk54D920.y) / (sidePrevious - sideNow)) >> 7)
 						- ((Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx])->p0y;
 
-					mathScratch[244] =
+					Collision::g_mathScratch.matrixA.translation.z =
 						((Sector::g_unk54D920.z + sidePrevious * (g_buzzActor.transform.pos.z - Sector::g_unk54D920.z) / (sidePrevious - sideNow)) >> 7)
 						- ((Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx])->p0z;
 
 					quad = (Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx];
 
 					if (Nu3D::Math::PointIntersectsTriangle(
-							mathScratch[242],
-							mathScratch[243],
-							mathScratch[244],
+							Collision::g_mathScratch.matrixA.translation.x,
+							Collision::g_mathScratch.matrixA.translation.y,
+							Collision::g_mathScratch.matrixA.translation.z,
 							quad->p1x - quad->p0x,
 							quad->p1y - quad->p0y,
 							quad->p1z - quad->p0z,
 							quad->p2x - quad->p0x,
 							quad->p2y - quad->p0y,
 							quad->p2z - quad->p0z,
-							(Vector3I16*)&mathScratch[132],
+							&Collision::g_mathScratch.activeSector.packedNormal,
 							400)
 						|| (quad = (Levels::PortalQuad*)Levels::g_recordData[portal->recordIdx],
 							Nu3D::Math::PointIntersectsTriangle(
-								mathScratch[242],
-								mathScratch[243],
-								mathScratch[244],
+								Collision::g_mathScratch.matrixA.translation.x,
+								Collision::g_mathScratch.matrixA.translation.y,
+								Collision::g_mathScratch.matrixA.translation.z,
 								quad->p2x - quad->p0x,
 								quad->p2y - quad->p0y,
 								quad->p2z - quad->p0z,
 								quad->p3x - quad->p0x,
 								quad->p3y - quad->p0y,
 								quad->p3z - quad->p0z,
-								(Vector3I16*)&mathScratch[132],
+								&Collision::g_mathScratch.activeSector.packedNormal,
 								400)))
 					{
 						g_curSectorCopy2 = portal->categoryIdx;

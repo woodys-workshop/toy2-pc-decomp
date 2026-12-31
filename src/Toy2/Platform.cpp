@@ -28,7 +28,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0042C2B0
 		void InitPathPlatform(int32_t index, int32_t platformIdx, int32_t pathIdx, int32_t linkId, int32_t linkId2, int32_t a6, int32_t pathPosition, int32_t y)
 		{
-			Vector3I pos;
+			Vector3IPSX pos;
 
 			g_pathPlatforms[index].pathPosition = pathPosition;
 			g_pathPlatforms[index].unkInt2 = 0;
@@ -236,8 +236,8 @@ namespace Toy2
 		char UpdateBuzzPlatformMotion(int32_t a1, int32_t a2)
 		{
 			PlatformDescriptor* descriptor;
-			Matrix3x3I16* rotation = (Matrix3x3I16*)&Collision::g_mathScratch[948];
-			Matrix3x3I16* nextRotation = (Matrix3x3I16*)&Collision::g_mathScratch[980];
+			Matrix3x3I16* rotation = &Collision::g_mathScratch.matrixA.rotation;
+			Matrix3x3I16* nextRotation = &Collision::g_mathScratch.matrixB.rotation;
 			Vector3I16 angles;
 			uint8_t* cache;
 			int32_t result;
@@ -530,7 +530,7 @@ namespace Toy2
 		void StepMotionScript(int32_t platformIndex, int32_t linkId, int16_t** scriptIP, int32_t* timer, int32_t* accelRamp)
 		{
 			int16_t* script = *scriptIP;
-			Vector3I target;
+			Vector3IPSX target;
 			int32_t originX;
 			int32_t originY;
 			int32_t originZ;
@@ -977,7 +977,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0049EC00
 		int32_t StepTiltPhysics(int32_t platformId, int32_t linkId, int32_t angVel, int32_t mode, int32_t minAngle, int32_t maxAngle, int32_t divisor)
 		{
-			Vector3I vec;
+			Vector3IPSX vec;
 			int32_t newAngVel;
 			int32_t frameDelta;
 

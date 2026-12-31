@@ -520,10 +520,10 @@ namespace Toy2
 							a = keyA[2] >> 2;
 							boneTransform->translation.z = a + ((frac * ((keyB[2] >> 2) - a)) >> 16);
 
-							AnglesWithRoll* anglesA = (AnglesWithRoll*)&Collision::g_mathScratch[237 * 4];
-							AnglesWithRoll* anglesB = (AnglesWithRoll*)&Collision::g_mathScratch[245 * 4];
-							Matrix3x3I16* matA = (Matrix3x3I16*)anglesA;
-							Matrix3x3I16* matB = (Matrix3x3I16*)anglesB;
+							AnglesWithRoll* anglesA = &Collision::g_mathScratch.matrixA.angles;
+							AnglesWithRoll* anglesB = &Collision::g_mathScratch.matrixB.angles;
+							Matrix3x3I16* matA = &Collision::g_mathScratch.matrixA.rotation;
+							Matrix3x3I16* matB = &Collision::g_mathScratch.matrixB.rotation;
 
 							int32_t packed = (uint16_t)keyA[3] + ((uint16_t)keyA[4] << 16);
 							anglesA->angles.pitch = (keyA[0] & 3) | ((packed >> 18) & 0xFFC);
@@ -566,7 +566,7 @@ namespace Toy2
 
 						if (CharacterLoader::g_unk53E4C0 && clipHeader[7] == (int16_t)baseBone)
 						{
-							Vector3I point;
+							Vector3IPSX point;
 
 							point.x = 0;
 							point.z = 0;

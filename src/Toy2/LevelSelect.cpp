@@ -219,7 +219,7 @@ namespace Toy2
 
 			Levels::RecordData* record = Levels::g_recordData[recordType];
 
-			Vector3I localVec;
+			Vector3IPSX localVec;
 			localVec.y = 0;
 
 			int32_t index = 0;
@@ -379,7 +379,7 @@ namespace Toy2
 			pathData.pathProgress[11] = 14336;
 			pathData.pathProgress[12] = 4096;
 
-			Vector3I velocity;
+			Vector3IPSX velocity;
 			memset(&velocity, 0, sizeof(velocity));
 
 			g_randDatBufferPtr = g_randDatBuffer;
@@ -507,7 +507,7 @@ namespace Toy2
 			{
 				Toy2::Levels::RecordData* soundRecord = Toy2::Levels::g_recordData[1] + 9 * curLevel;
 
-				Vector3I soundPos;
+				Vector3IPSX soundPos;
 				soundPos.x = 32 * soundRecord->data[1].x;
 				soundPos.y = 32 * soundRecord->data[1].y;
 				soundPos.z = 32 * soundRecord->data[1].z;
@@ -562,7 +562,7 @@ namespace Toy2
 
 				Toy2::Levels::RecordData* targetRecord = Toy2::Levels::g_recordData[2] + 3 * targetPointIdx;
 
-				Vector3I targetDelta;
+				Vector3IPSX targetDelta;
 
 				int32_t deltaX = 32 * targetRecord->data[0].x + smoothDirX * approachBlend / 1024 - levelSelectCam.pos.x;
 				targetDelta.x = deltaX;

@@ -2633,15 +2633,15 @@ namespace AudioManager
 	int32_t PlayOneShotSound3D(int32_t soundIndex, int32_t volume, int32_t minVolume, Vector3I* worldPos)
 	{
 		// the camera position and the first two rows of the view matrix are kept in the scratch memory
-		uint32_t* scratch = (uint32_t*)Toy2::Collision::g_mathScratch;
-		int16_t* matrix = (int16_t*)&Toy2::Collision::g_mathScratch[916];
+		Vector3IPSX* cameraPos = &Toy2::Collision::g_mathScratch.cameraPos;
+		Matrix3x3I16* matrix = &Toy2::Collision::g_mathScratch.view.rotation;
 
-		int32_t z = worldPos->z - scratch[223];
-		int32_t y = worldPos->y - scratch[222];
-		int32_t x = worldPos->x - scratch[221];
+		int32_t z = worldPos->z - cameraPos->z;
+		int32_t y = worldPos->y - cameraPos->y;
+		int32_t x = worldPos->x - cameraPos->x;
 
-		int32_t forward = (z * matrix[2] + y * matrix[1] + x * matrix[0]) / 0x20000;
-		int32_t side = (z * matrix[8] + y * matrix[7] + x * matrix[6]) / 0x20000;
+		int32_t forward = (z * matrix->m02 + y * matrix->m01 + x * matrix->m00) / 0x20000;
+		int32_t side = (z * matrix->m22 + y * matrix->m21 + x * matrix->m20) / 0x20000;
 
 		int32_t sideSquared = side / 2 * (side / 2);
 
@@ -2915,15 +2915,15 @@ namespace AudioManager
 
 		if (pos != 0)
 		{
-			int32_t* scratch = (int32_t*)Toy2::Collision::g_mathScratch;
-			int16_t* matrix = (int16_t*)&Toy2::Collision::g_mathScratch[916];
+			Vector3IPSX* cameraPos = &Toy2::Collision::g_mathScratch.cameraPos;
+			Matrix3x3I16* matrix = &Toy2::Collision::g_mathScratch.view.rotation;
 
-			int32_t z = (pos->z >> 9) - (scratch[223] >> 9);
-			int32_t y = (pos->y >> 9) - (scratch[222] >> 9);
-			int32_t x = (pos->x >> 9) - (scratch[221] >> 9);
+			int32_t z = (pos->z >> 9) - (cameraPos->z >> 9);
+			int32_t y = (pos->y >> 9) - (cameraPos->y >> 9);
+			int32_t x = (pos->x >> 9) - (cameraPos->x >> 9);
 
-			int32_t forward = (z * matrix[2] + y * matrix[1] + x * matrix[0]) / 4096;
-			int32_t side = (z * matrix[8] + y * matrix[7] + x * matrix[6]) / 4096;
+			int32_t forward = (z * matrix->m02 + y * matrix->m01 + x * matrix->m00) / 4096;
+			int32_t side = (z * matrix->m22 + y * matrix->m21 + x * matrix->m20) / 4096;
 
 			int32_t sideSquared = side / 2 * (side / 2);
 

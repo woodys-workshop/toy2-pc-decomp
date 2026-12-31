@@ -246,7 +246,7 @@ namespace Toy2
 					transform.pos.x = 0;
 					transform.pos.y = 0;
 					transform.pos.z = -100;
-					Toy2::Actor::ResolveBoneAttachmentPos((Vector3I*)&transform, actor, 0);
+					Toy2::Actor::ResolveBoneAttachmentPos(&transform.pos, actor, 0);
 
 					displacement.pos.y = 96000;
 					displacement.pos.x = 4 * Numerics::g_sinCosLUT[actor->transform.angles.yaw & 0xFFF];
@@ -257,7 +257,7 @@ namespace Toy2
 					transform.pos.x += displacement.pos.x;
 					transform.pos.y += displacement.pos.y;
 					transform.pos.z += displacement.pos.z;
-					AudioManager::PlaySoundEffect(92, (Vector3I*)&transform);
+					AudioManager::PlaySoundEffect(92, &transform.pos);
 
 					int32_t i = 0;
 
@@ -278,7 +278,7 @@ namespace Toy2
 
 					Renderer::LensFlare::RegisterLight(transform.pos.x, transform.pos.y, transform.pos.z, 0, 128, 0, 32);
 
-					if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, (Vector3I*)&transform, 25))
+					if (Nu3D::Math::IsWithinDistance(&g_buzzActor.transform.pos, &transform.pos, 25))
 					{
 						int16_t hitAngle =
 							Nu3D::Math::CartesianToFixedAngle(g_buzzActor.transform.pos.x - transform.pos.x, g_buzzActor.transform.pos.z - transform.pos.z);
@@ -326,7 +326,7 @@ namespace Toy2
 		void BPlane(Toy2::CreatureActor::ActorBehaviourContext* context)
 		{
 			Toy2::CreatureActor* actor = context->actor;
-			Vector3I particlePos;
+			Vector3IPSX particlePos;
 
 			if (actor->killTimer >= 0)
 				AudioManager::PlaySoundEffect(93, &actor->transform.pos);
@@ -1362,7 +1362,7 @@ namespace Toy2
 		void ZBoat(Toy2::CreatureActor::ActorBehaviourContext* context)
 		{
 			Toy2::CreatureActor* actor = context->actor;
-			Vector3I spawnPos;
+			Vector3IPSX spawnPos;
 
 			actor->unkShort4 -= Renderer::g_frameDelta;
 
@@ -1405,7 +1405,7 @@ namespace Toy2
 			int32_t fireX;
 			int32_t fireY;
 			int32_t fireZ;
-			Vector3I bonePos;
+			Vector3IPSX bonePos;
 
 			AlsToyBarn::g_unk52FA20 = (AlsToyBarn::g_unk52FA20 - 1) & 1;
 
@@ -1845,7 +1845,7 @@ namespace Toy2
 			int32_t flash = (ElevatorHop::g_tintBlink - 1) & 1;
 			int32_t shotIndex;
 			int32_t rotSpeed;
-			Vector3I spawnPos;
+			Vector3IPSX spawnPos;
 
 			ElevatorHop::g_tintBlink = flash;
 
@@ -2011,7 +2011,7 @@ namespace Toy2
 			int32_t fired;
 			int32_t yawAngle;
 			int32_t count;
-			Vector3I spawnPos;
+			Vector3IPSX spawnPos;
 
 			AlsPenthouse::g_tintBlink = flash;
 
@@ -2342,7 +2342,7 @@ namespace Toy2
 			Toy2::CreatureActor* actor = context->actor;
 			int32_t flash = (TarmacTrouble::g_tintBlink - 1) & 1;
 			int32_t throwTimer;
-			Vector3I spawnPos;
+			Vector3IPSX spawnPos;
 
 			TarmacTrouble::g_tintBlink = flash;
 
@@ -2454,7 +2454,7 @@ namespace Toy2
 			int32_t flash = (FinalShowdown::g_blacksmithFlash - 1) & 1;
 			Toy2::CreatureActor* actor = context->actor;
 			int32_t throwTimer;
-			Vector3I spawnPos;
+			Vector3IPSX spawnPos;
 
 			FinalShowdown::g_blacksmithFlash = flash;
 
@@ -2551,7 +2551,7 @@ namespace Toy2
 			int32_t fired;
 			int32_t yawAngle;
 			int32_t count;
-			Vector3I spawnPos;
+			Vector3IPSX spawnPos;
 
 			FinalShowdown::g_gunslingerFlash = flash;
 
@@ -2799,7 +2799,7 @@ namespace Toy2
 		void RCCar_Method1(Toy2::CreatureActor* a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
 		{
 			int32_t boneIndex = *(int16_t*)(CharacterLoader::g_unk547CD4[a1->creatureId] + 4) + a2;
-			AnglesWithRoll* angles = (AnglesWithRoll*)&Collision::g_mathScratch[237 * 4];
+			AnglesWithRoll* angles = &Collision::g_mathScratch.matrixA.angles;
 
 			angles->angles.pitch = (uint16_t)a3;
 			angles->angles.yaw = (uint16_t)a4;

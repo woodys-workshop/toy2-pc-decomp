@@ -46,7 +46,7 @@ namespace Toy2
 				int32_t offset = 0;
 
 				// the drops that are not used are collected in the scratch memory, 8 at most
-				uint32_t* freeList = (uint32_t*)&Collision::g_mathScratch[256];
+				uint32_t* freeList = Collision::g_mathScratch.weather.freeDrops;
 
 				do
 				{
@@ -64,7 +64,7 @@ namespace Toy2
 							base = g_weatherBasePointer;
 						}
 					}
-					else if ((int32_t)freeList < (int32_t)&Collision::g_mathScratch[288])
+					else if ((int32_t)freeList < (int32_t)&Collision::g_mathScratch.weather.freeDrops[8])
 					{
 						*freeList = index;
 						++freeCount;
@@ -80,7 +80,7 @@ namespace Toy2
 
 				if (g_spawnAccumulator > 255)
 				{
-					uint32_t* freeEnd = (uint32_t*)&Collision::g_mathScratch[256] + freeCount;
+					uint32_t* freeEnd = Collision::g_mathScratch.weather.freeDrops + freeCount;
 
 					while (1)
 					{
@@ -96,17 +96,17 @@ namespace Toy2
 						int32_t radius = *g_randDatBufferPtr++ + Numerics::g_sinCosLUT[(3 * Nu3D::Camera::g_cameraAngles.pitch + 1024) & 0xFFF] / 512;
 
 						// the drop is spawned in a ring around the camera, above it
-						*(int32_t*)(16 * *freeEnd + base) = *(int32_t*)&Collision::g_mathScratch[884] + 32 * (*g_randDatBufferPtr - 128)
+						*(int32_t*)(16 * *freeEnd + base) = Collision::g_mathScratch.cameraPos.x + 32 * (*g_randDatBufferPtr - 128)
 							- ((radius * Numerics::g_sinCosLUT[(angle + Nu3D::Camera::g_cameraAngles.yaw) & 0xFFF]) >> 5);
 
 						int32_t entryOffset = 16 * *freeEnd;
 
 						++g_randDatBufferPtr;
-						*(int32_t*)(entryOffset + g_weatherBasePointer + 4) = *(int32_t*)&Collision::g_mathScratch[888] - 81920;
+						*(int32_t*)(entryOffset + g_weatherBasePointer + 4) = Collision::g_mathScratch.cameraPos.y - 81920;
 
 						*(int32_t*)(16 * *freeEnd + g_weatherBasePointer + 8) =
 							((radius * Numerics::g_sinCosLUT[(Nu3D::Camera::g_cameraAngles.yaw + angle + 1024) & 0xFFF]) >> 5)
-							+ *(int32_t*)&Collision::g_mathScratch[892] + 32 * (*g_randDatBufferPtr++ - 128);
+							+ Collision::g_mathScratch.cameraPos.z + 32 * (*g_randDatBufferPtr++ - 128);
 
 						// the sector 3 has a floor for the drops
 						if (g_curSectorCopy1 == 3)
