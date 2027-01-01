@@ -41,6 +41,15 @@ namespace CharacterLoader
 		int16_t boundingSphereRadius;
 	};
 
+	// The ellipsoid that hits on a creature are tested against, the .all file of the creature has one for every animation.
+	struct CreatureHitVolume
+	{
+		Vector3I16 offset; // center, relative to the actor and before its yaw is applied
+		int16_t recordCount;
+		Vector3I16 axisScale; // 8.8 fixed point
+		int16_t radius;
+	};
+
 	// an entry of the table in a .all file
 	struct CharacterAllEntry
 	{
@@ -82,5 +91,6 @@ namespace CharacterLoader
 
 	STATIC_ASSERT(sizeof(BoneTransform) == 0x6C);
 	STATIC_ASSERT(sizeof(CharacterBoundData) == 0x8);
+	STATIC_ASSERT(sizeof(CreatureHitVolume) == 0x10);
 	STATIC_ASSERT(sizeof(CharacterAllEntry) == 0x4C);
 }

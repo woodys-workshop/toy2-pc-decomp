@@ -450,19 +450,19 @@ namespace Toy2
 				if (! unkInt1)
 					unkInt1 = 1;
 
-				*(int16_t*)(g_levelActors[0].attachBone + 18) = unkInt1;
-				*(int16_t*)(g_levelActors[0].attachBone + 50) = unkInt1;
-				*(int16_t*)(g_levelActors[0].attachBone + 82) = unkInt1;
-				*(int16_t*)(g_levelActors[0].attachBone + 114) = unkInt1;
+				g_levelActors[0].hitVolumes[1].offset.y = unkInt1;
+				g_levelActors[0].hitVolumes[3].offset.y = unkInt1;
+				g_levelActors[0].hitVolumes[5].offset.y = unkInt1;
+				g_levelActors[0].hitVolumes[7].offset.y = unkInt1;
 
 				int32_t unkInt2 = g_currentSize / 16;
 				if (! unkInt2)
 					unkInt2 = 1;
 
-				*(int16_t*)(g_levelActors[0].attachBone + 30) = unkInt2;
-				*(int16_t*)(g_levelActors[0].attachBone + 62) = unkInt2;
-				*(int16_t*)(g_levelActors[0].attachBone + 94) = unkInt2;
-				*(int16_t*)(g_levelActors[0].attachBone + 126) = unkInt2;
+				g_levelActors[0].hitVolumes[1].radius = unkInt2;
+				g_levelActors[0].hitVolumes[3].radius = unkInt2;
+				g_levelActors[0].hitVolumes[5].radius = unkInt2;
+				g_levelActors[0].hitVolumes[7].radius = unkInt2;
 			}
 
 			g_bossHealthBar = 54 * ((14336 - g_damageLevel) / 2048) / 5;

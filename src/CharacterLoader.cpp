@@ -26,12 +26,12 @@ namespace CharacterLoader
 	// GLOBAL: TOY2 0x0053E8C8
 	uint8_t* g_charFileDataCache[128];
 
-	// the bone data that a character gets when it has no bone to attach to
+	// the hit volume that a character gets when its .all file has none
 	// GLOBAL: TOY2 0x004F6EA0
-	int32_t g_defaultAttachBone = 0xFF060000;
+	CreatureHitVolume g_defaultHitVolume = { { 0, -250, 0 }, 1, { 512, 256, 512 }, 250 };
 
 	// GLOBAL: TOY2 0x0053E6C8
-	void* g_attachBone[128];
+	CreatureHitVolume* g_hitVolumes[128];
 
 	// GLOBAL: TOY2 0x0053EAC8
 	CharacterBoundData g_boundingData[128];
@@ -666,7 +666,7 @@ namespace CharacterLoader
 	}
 
 	// FUNCTION: TOY2 0x0043ACA0
-	void Load(const char* fileName, int32_t* a2, uint8_t** levelData, int16_t creatureId, uint32_t* attachBone, CharacterBoundData* boundData)
+	void Load(const char* fileName, int32_t* a2, uint8_t** levelData, int16_t creatureId, CreatureHitVolume** hitVolumes, CharacterBoundData* boundData)
 	{
 		char fullFilePath[256];
 
@@ -703,11 +703,11 @@ namespace CharacterLoader
 				*a2 += LoadAll(fullFilePath, *a2, (void**)levelData);
 			}
 
-			// a bone that is only there to attach things to is not kept, the characters remember its data instead
+			// the last bone can hold the hit volumes instead of geometry, it is not kept as a bone
 			if (*(uint8_t*)&g_boneTransforms[*a2 - 1].unkInt14_ == 12)
 			{
 				--*a2;
-				*attachBone = g_boneTransforms[*a2].unkInt9;
+				*hitVolumes = (CreatureHitVolume*)g_boneTransforms[*a2].unkInt9;
 				*boundData = g_unk547180;
 			}
 
@@ -728,7 +728,7 @@ namespace CharacterLoader
 	}
 
 	// FUNCTION: TOY2 0x0043AED0
-	void LoadBuzzLight(const char* charName, int32_t* boneCursor, void** buffer, int16_t creatureId, int32_t* attachBone, CharacterBoundData* boundData)
+	void LoadBuzzLight(const char* charName, int32_t* boneCursor, void** buffer, int16_t creatureId, CreatureHitVolume** hitVolumes, CharacterBoundData* boundData)
 	{
 		char fileName[256];
 
@@ -762,7 +762,7 @@ namespace CharacterLoader
 			if (*(uint8_t*)&g_boneTransforms[*boneCursor - 1].unkInt14_ == 12)
 			{
 				--*boneCursor;
-				*attachBone = g_boneTransforms[*boneCursor].unkInt9;
+				*hitVolumes = (CreatureHitVolume*)g_boneTransforms[*boneCursor].unkInt9;
 				*boundData = g_unk547180;
 			}
 
@@ -803,255 +803,255 @@ namespace CharacterLoader
 				switch (creatureId)
 				{
 					case 0:
-						Load("chars\\buzz", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\buzz", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 1:
-						Load("chars\\woody", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\woody", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 2:
-						Load("chars\\buzzint", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\buzzint", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 3:
-						Load("chars\\zurg1", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\zurg1", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 4:
-						Load("chars\\zurg3", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\zurg3", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 5:
-						Load("chars\\tinman", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\tinman", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 6:
-						Load("chars\\sheep", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\sheep", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 7:
-						Load("chars\\bopeep", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\bopeep", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 8:
-						Load("chars\\rc", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\rc", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 9:
-						Load("chars\\mrpot", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\mrpot", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 10:
-						Load("chars\\hamm", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\hamm", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 11:
-						Load("chars\\cotbit", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\cotbit", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 12:
-						Load("chars2\\lawn", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\lawn", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 13:
-						Load("chars\\army", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars\\army", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 14:
-						Load("chars2\\zgcar", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\zgcar", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 15:
-						Load("chars2\\zkite", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\zkite", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 16:
-						Load("chars2\\slime", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\slime", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 17:
-						Load("chars2\\paint", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\paint", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 18:
-						Load("chars2\\ftyke", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\ftyke", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 19:
-						Load("chars2\\ltyke", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\ltyke", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 20:
-						Load("chars2\\zpod", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\zpod", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 21:
-						Load("chars2\\shiny", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\shiny", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 22:
-						Load("chars2\\drill", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\drill", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 23:
-						Load("chars2\\mouse", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\mouse", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 24:
-						Load("chars3\\bplane", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\bplane", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 25:
-						Load("chars3\\box", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\box", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 26:
-						Load("chars3\\dino", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\dino", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 27:
-						Load("chars2\\zboat", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars2\\zboat", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 28:
-						Load("chars3\\chick", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\chick", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 29:
-						Load("chars3\\hoola", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\hoola", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 30:
-						Load("chars3\\lock", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\lock", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 31:
-						Load("chars3\\gunsp", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\gunsp", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 32:
-						Load("chars3\\clown", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\clown", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 33:
-						Load("chars3\\rattle", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\rattle", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 34:
-						Load("chars3\\mum", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\mum", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 35:
-						Load("chars3\\roost", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\roost", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 36:
-						Load("chars4\\mother", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\mother", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 37:
-						Load("chars4\\fsauce", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\fsauce", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 38:
-						Load("chars4\\martian", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\martian", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 39:
-						Load("chars4\\jessie", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\jessie", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 40:
-						Load("chars6\\rabid", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars6\\rabid", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 41:
-						Load("chars3\\buzzard", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars3\\buzzard", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 42:
-						Load("chars4\\bullseye", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\bullseye", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 43:
-						Load("chars4\\ducks", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\ducks", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 44:
-						Load("chars4\\slinky", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\slinky", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 45:
-						Load("chars4\\gunsl", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\gunsl", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 46:
-						Load("chars4\\fatbloke", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\fatbloke", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 47:
-						Load("chars5\\bbuggy", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars5\\bbuggy", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 48:
-						Load("chars5\\bi", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars5\\bi", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 49:
-						Load("chars4\\rocky", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\rocky", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 50:
-						Load("chars4\\george", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\george", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 51:
-						Load("chars4\\mildred", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\mildred", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 52:
-						Load("chars4\\karen", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\karen", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 53:
-						Load("chars4\\pilot", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars4\\pilot", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 54:
-						Load("chars5\\zpod", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars5\\zpod", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 55:
-						Load("chars5\\bub", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars5\\bub", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 56:
-						LoadBuzzLight("chars5\\buzl", result, (void**)levelData, creatureId, (int32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						LoadBuzzLight("chars5\\buzl", result, (void**)levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 57:
-						Load("chars5\\zemp", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars5\\zemp", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 58:
-						Load("chars5\\smith", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars5\\smith", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 59:
-						Load("chars5\\luggage", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars5\\luggage", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 60:
-						Load("chars6\\lugman", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars6\\lugman", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 61:
-						Load("chars6\\prosp", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars6\\prosp", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					case 62:
-						Load("chars6\\rex", result, levelData, creatureId, (uint32_t*)&g_attachBone[creatureId], &g_boundingData[creatureId]);
+						Load("chars6\\rex", result, levelData, creatureId, &g_hitVolumes[creatureId], &g_boundingData[creatureId]);
 						break;
 
 					default:
@@ -1070,7 +1070,7 @@ namespace CharacterLoader
 
 			if (actor->creatureId > 0)
 			{
-				actor->attachBone = (int32_t)g_attachBone[actor->creatureId];
+				actor->hitVolumes = g_hitVolumes[actor->creatureId];
 				actor->boundingOffset.x = g_boundingData[actor->creatureId].boundingOffset.x;
 				actor->boundingOffset.y = g_boundingData[actor->creatureId].boundingOffset.y;
 				actor->boundingOffset.z = g_boundingData[actor->creatureId].boundingOffset.z;
@@ -1106,7 +1106,7 @@ namespace CharacterLoader
 		memset(g_boneTransforms, 0, sizeof(g_boneTransforms));
 
 		for (i = 0; i < 128; i++)
-			g_attachBone[i] = &g_defaultAttachBone;
+			g_hitVolumes[i] = &g_defaultHitVolume;
 
 		memset(g_unk547188, 0, sizeof(g_unk547188));
 		memset(g_unk547CD4, 0, sizeof(g_unk547CD4));

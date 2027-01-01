@@ -654,10 +654,11 @@ namespace Toy2
 
 				if (spawnBurst)
 				{
-					int16_t* attachOffset = (int16_t*)actor->attachBone;
-					int32_t spawnX = actor->transform.pos.x + attachOffset[0];
-					int32_t spawnY = actor->transform.pos.y + attachOffset[1];
-					int32_t spawnZ = actor->transform.pos.z + attachOffset[2];
+					CharacterLoader::CreatureHitVolume* hitVolume = actor->hitVolumes;
+					
+					int32_t spawnX = actor->transform.pos.x + hitVolume->offset.x;
+					int32_t spawnY = actor->transform.pos.y + hitVolume->offset.y;
+					int32_t spawnZ = actor->transform.pos.z + hitVolume->offset.z;
 
 					if (burstCount <= 0)
 					{

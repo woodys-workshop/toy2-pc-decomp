@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common.h"
+#include "CharacterLoader.h"
 #include "RawLoader.h"
 #include "Numerics.h"
 #include <windows.h>
@@ -70,7 +71,7 @@ namespace Toy2
 		int16_t damageCooldownTimer;
 		int16_t actorPhase;
 		uint16_t* movementData;
-		int32_t attachBone;
+		CharacterLoader::CreatureHitVolume* hitVolumes;
 		int16_t unkShort3;
 		int16_t unkShort4;
 		int16_t unkWord15;

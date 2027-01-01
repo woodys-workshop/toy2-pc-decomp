@@ -910,7 +910,7 @@ namespace Nu3D
 			int32_t dirX;
 			int32_t dirY;
 			int32_t dirZ;
-			int16_t* attach;
+			CharacterLoader::CreatureHitVolume* hitVolume;
 			int32_t pitchAngle;
 			int32_t sinPitch;
 			int32_t cosPitch;
@@ -979,14 +979,14 @@ namespace Nu3D
 						}
 						else
 						{
-							attach = (int16_t*)(targetActor->attachBone + 16 * targetActor->primaryAnimIdx);
+							hitVolume = &targetActor->hitVolumes[targetActor->primaryAnimIdx];
 
 							if (! targetActor->actorPhase || targetActor->killTimer < 0)
 								particle->lifetime = 1;
 
-							value = targetActor->transform.pos.x + attach[0] - particle->pos.x;
-							value2 = attach[1] - particle->pos.y;
-							value3 = attach[2];
+							value = targetActor->transform.pos.x + hitVolume->offset.x - particle->pos.x;
+							value2 = hitVolume->offset.y - particle->pos.y;
+							value3 = hitVolume->offset.z;
 
 							lifetime = particle->lifetime;
 							dirX = value >> 5;
@@ -1536,12 +1536,12 @@ namespace Nu3D
 							AudioManager::PlaySoundEffect(85, &particle->pos);
 
 						targetActor = (Toy2::CreatureActor*)particle->velY;
-						attach = (int16_t*)(targetActor->attachBone + 16 * targetActor->primaryAnimIdx);
+						hitVolume = &targetActor->hitVolumes[targetActor->primaryAnimIdx];
 						value = targetActor->transform.pos.z;
 
-						value2 = attach[1];
-						value3 = targetActor->transform.pos.x + attach[0] - particle->pos.x;
-						dirZ = (value + attach[2] - particle->pos.z) >> 5;
+						value2 = hitVolume->offset.y;
+						value3 = targetActor->transform.pos.x + hitVolume->offset.x - particle->pos.x;
+						dirZ = (value + hitVolume->offset.z - particle->pos.z) >> 5;
 						dirY = (targetActor->transform.pos.y + value2 - particle->pos.y) >> 5;
 
 						dirX = value3 >> 5;

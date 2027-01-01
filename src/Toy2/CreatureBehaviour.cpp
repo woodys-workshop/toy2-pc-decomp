@@ -484,7 +484,7 @@ namespace Toy2
 			bool timerExpired = AndysHouse::g_tinRobotFlashTimer - (int32_t)Renderer::g_frameDelta < 0;
 			int32_t insideBounds;
 			int32_t pitch;
-			int16_t* unkVar34;
+			CharacterLoader::CreatureHitVolume* hitVolume;
 			int32_t spawnX;
 			int32_t spawnY;
 			int32_t spawnZ;
@@ -531,11 +531,11 @@ namespace Toy2
 						count = 5;
 						actor->movementData = Actor::g_movementData[5] + 101;
 						*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-						unkVar34 = (int16_t*)actor->attachBone;
+						hitVolume = actor->hitVolumes;
 						actor->actorFlags &= ~0x100;
-						spawnX = actor->transform.pos.x + unkVar34[0];
-						spawnY = actor->transform.pos.y + unkVar34[1];
-						spawnZ = actor->transform.pos.z + unkVar34[2];
+						spawnX = actor->transform.pos.x + hitVolume->offset.x;
+						spawnY = actor->transform.pos.y + hitVolume->offset.y;
+						spawnZ = actor->transform.pos.z + hitVolume->offset.z;
 
 						do
 						{
@@ -1397,7 +1397,7 @@ namespace Toy2
 			int32_t velZ;
 			int32_t randValue;
 			Nu3D::Particles::ParticleInstance* particle;
-			int16_t* unkVar34;
+			CharacterLoader::CreatureHitVolume* hitVolume;
 			int32_t spawnX;
 			int32_t spawnY;
 			int32_t spawnZ;
@@ -1480,11 +1480,11 @@ namespace Toy2
 				count = 5;
 				actor->movementData = Actor::g_movementData[24] + 58;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-				unkVar34 = (int16_t*)actor->attachBone;
+				hitVolume = actor->hitVolumes;
 				actor->actorFlags &= ~0x100;
-				spawnX = actor->transform.pos.x + unkVar34[0];
-				spawnY = actor->transform.pos.y + unkVar34[1];
-				spawnZ = actor->transform.pos.z + unkVar34[2];
+				spawnX = actor->transform.pos.x + hitVolume->offset.x;
+				spawnY = actor->transform.pos.y + hitVolume->offset.y;
+				spawnZ = actor->transform.pos.z + hitVolume->offset.z;
 
 				do
 				{
@@ -1579,7 +1579,7 @@ namespace Toy2
 			int16_t localForwardSpeed = context->localForwardSpeed;
 			int32_t flash;
 			int16_t hitAngle;
-			int16_t* unkVar34;
+			CharacterLoader::CreatureHitVolume* hitVolume;
 			int32_t spawnX;
 			int32_t spawnY;
 			int32_t spawnZ;
@@ -1730,11 +1730,11 @@ namespace Toy2
 				count = 5;
 				actor->movementData = Actor::g_movementData[35] + 34;
 				*(uint8_t*)&actor->creatureRam->defenseMode = 4;
-				unkVar34 = (int16_t*)actor->attachBone;
+				hitVolume = actor->hitVolumes;
 				actor->actorFlags &= ~0x100;
-				spawnX = actor->transform.pos.x + unkVar34[0];
-				spawnY = actor->transform.pos.y + unkVar34[1];
-				spawnZ = actor->transform.pos.z + unkVar34[2];
+				spawnX = actor->transform.pos.x + hitVolume->offset.x;
+				spawnY = actor->transform.pos.y + hitVolume->offset.y;
+				spawnZ = actor->transform.pos.z + hitVolume->offset.z;
 
 				do
 				{

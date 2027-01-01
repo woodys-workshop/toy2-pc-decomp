@@ -641,7 +641,7 @@ namespace Toy2
 
 			int16_t angleOffset = yawAngle - 2048;
 			int32_t cosYaw = Numerics::g_sinCosLUT[(yawAngle - 1024) & 0xFFF];
-			Vector3I16* lockOnOffset = (Vector3I16*)(actor->attachBone + 16 * actor->primaryAnimIdx);
+			Vector3I16* lockOnOffset = &actor->hitVolumes[actor->primaryAnimIdx].offset;
 
 			int32_t sinYaw = Numerics::g_sinCosLUT[angleOffset & 0xFFF] >> 2;
 			cosYaw >>= 2;
@@ -2517,21 +2517,21 @@ namespace Toy2
 					int32_t endY = displacement->pos.y + startPos->pos.y;
 					int32_t endZ = displacement->pos.z + startPos->pos.z;
 
-					int16_t* attach = (int16_t*)(actor->attachBone + 16 * actor->primaryAnimIdx);
+					CharacterLoader::CreatureHitVolume* hitVolume = &actor->hitVolumes[actor->primaryAnimIdx];
 
 					int32_t cosYaw = Numerics::g_sinCosLUT[(actor->transform.angles.yaw - 1024) & 0xFFF] >> 2;
 					int32_t sinYaw = Numerics::g_sinCosLUT[(actor->transform.angles.yaw - 2048) & 0xFFF] >> 2;
 
-					int32_t centerX = actor->transform.pos.x + ((sinYaw * attach[2] + cosYaw * attach[0]) >> 12);
-					int32_t centerY = actor->transform.pos.y + attach[1];
-					int32_t centerZ = actor->transform.pos.z + ((cosYaw * attach[2] - sinYaw * attach[0]) >> 12);
+					int32_t centerX = actor->transform.pos.x + ((sinYaw * hitVolume->offset.z + cosYaw * hitVolume->offset.x) >> 12);
+					int32_t centerY = actor->transform.pos.y + hitVolume->offset.y;
+					int32_t centerZ = actor->transform.pos.z + ((cosYaw * hitVolume->offset.z - sinYaw * hitVolume->offset.x) >> 12);
 
 					int32_t startToCenterZ = centerZ - startPos->pos.z;
 					int32_t startToCenterX = centerX - startPos->pos.x;
 
-					int32_t scaleX = attach[4];
-					int32_t scaleY = attach[5];
-					int32_t scaleZ = attach[6];
+					int32_t scaleX = hitVolume->axisScale.x;
+					int32_t scaleY = hitVolume->axisScale.y;
+					int32_t scaleZ = hitVolume->axisScale.z;
 
 					int32_t startScaledY = (scaleY * (centerY - startPos->pos.y)) >> 8;
 					int32_t startScaledX = (scaleX * ((sinYaw * startToCenterZ + cosYaw * startToCenterX) >> 12)) >> 8;
@@ -2559,7 +2559,7 @@ namespace Toy2
 
 					if (closest > 0 && closest <= (rayX * dir.x + rayZ * dir.z + rayY * dir.y) >> 12)
 					{
-						int32_t radiusSq = attach[7] * attach[7];
+						int32_t radiusSq = hitVolume->radius * hitVolume->radius;
 						int32_t distSq = (dirX - ((dir.x * closest) >> 12)) * (dirX - ((dir.x * closest) >> 12))
 							+ (dirZ - ((dir.z * closest) >> 12)) * (dirZ - ((dir.z * closest) >> 12))
 							+ (dirY - ((dir.y * closest) >> 12)) * (dirY - ((dir.y * closest) >> 12));
@@ -2567,9 +2567,9 @@ namespace Toy2
 						if (distSq < radiusSq)
 						{
 							int32_t travel = closest - (int32_t)sqrt((double)(radiusSq - distSq));
-							int32_t hitX = ((dir.x * travel) >> 4) / attach[4];
-							int32_t hitY = 2 * dir.y * travel / attach[5];
-							int32_t hitZ = ((dir.z * travel) >> 4) / attach[6];
+							int32_t hitX = ((dir.x * travel) >> 4) / hitVolume->axisScale.x;
+							int32_t hitY = 2 * dir.y * travel / hitVolume->axisScale.y;
+							int32_t hitZ = ((dir.z * travel) >> 4) / hitVolume->axisScale.z;
 
 							hitActor = actor;
 							hit = 2;

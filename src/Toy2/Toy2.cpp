@@ -1237,21 +1237,21 @@ namespace Toy2
 							< (sphereRadius + actor->boundingSphereRadius) * (sphereRadius + actor->boundingSphereRadius)
 						&& actor->damageCooldownTimer >= 0)
 					{
-						int16_t* attach = (int16_t*)(actor->attachBone + 16 * actor->primaryAnimIdx);
+						CharacterLoader::CreatureHitVolume* hitVolume = &actor->hitVolumes[actor->primaryAnimIdx];
 						int32_t sinYaw = Numerics::g_sinCosLUT[(actor->transform.angles.yaw - 2048) & 0xFFF] >> 2;
 						int32_t cosYaw = Numerics::g_sinCosLUT[(actor->transform.angles.yaw - 1024) & 0xFFF] >> 2;
 
-						int32_t attachX = attach[0];
-						int32_t relX = actor->transform.pos.x + ((sinYaw * attach[2] + cosYaw * attachX) >> 12) - buzzX;
-						int32_t relZ = actor->transform.pos.z + ((cosYaw * attach[2] - sinYaw * attachX) >> 12) - buzzZ;
+						int32_t attachX = hitVolume->offset.x;
+						int32_t relX = actor->transform.pos.x + ((sinYaw * hitVolume->offset.z + cosYaw * attachX) >> 12) - buzzX;
+						int32_t relZ = actor->transform.pos.z + ((cosYaw * hitVolume->offset.z - sinYaw * attachX) >> 12) - buzzZ;
 
 						// the ellipsoid of the actor, Buzz must be inside of it
-						int32_t scaledX = attach[4] * ((relX * cosYaw + relZ * sinYaw) >> 12);
-						int32_t scaledZ = (attach[6] * ((relZ * cosYaw - relX * sinYaw) >> 12)) >> 13;
-						int32_t scaledY = (attach[5] * (actor->transform.pos.y + attach[1] - buzzY)) >> 13;
+						int32_t scaledX = hitVolume->axisScale.x * ((relX * cosYaw + relZ * sinYaw) >> 12);
+						int32_t scaledZ = (hitVolume->axisScale.z * ((relZ * cosYaw - relX * sinYaw) >> 12)) >> 13;
+						int32_t scaledY = (hitVolume->axisScale.y * (actor->transform.pos.y + hitVolume->offset.y - buzzY)) >> 13;
 
 						if (scaledY * scaledY + (scaledX >> 13) * (scaledX >> 13) + scaledZ * scaledZ
-								< (ellipsoidRadius + attach[7]) * (ellipsoidRadius + attach[7])
+								< (ellipsoidRadius + hitVolume->radius) * (ellipsoidRadius + hitVolume->radius)
 							&& (actor->actorFlags & Actor::ACTOR_DEATH_DAMAGE) != 0)
 						{
 							int32_t angle = Nu3D::Math::CartesianToFixedAngle(
@@ -1435,10 +1435,10 @@ namespace Toy2
 					{
 						if (g_tickState[4] && curUnkVar29 < -1)
 						{
-							int16_t* attachOffset = (int16_t*)curActor->attachBone;
-							int32_t spawnX = curActor->transform.pos.x + attachOffset[0] + 32 * (*g_randDatBufferPtr++ - 128);
-							int32_t spawnY = curActor->transform.pos.y + attachOffset[1] + 32 * (*g_randDatBufferPtr++ - 128);
-							int32_t spawnZ = curActor->transform.pos.z + attachOffset[2] + 32 * (*g_randDatBufferPtr++ - 128);
+							CharacterLoader::CreatureHitVolume* hitVolume = curActor->hitVolumes;
+							int32_t spawnX = curActor->transform.pos.x + hitVolume->offset.x + 32 * (*g_randDatBufferPtr++ - 128);
+							int32_t spawnY = curActor->transform.pos.y + hitVolume->offset.y + 32 * (*g_randDatBufferPtr++ - 128);
+							int32_t spawnZ = curActor->transform.pos.z + hitVolume->offset.z + 32 * (*g_randDatBufferPtr++ - 128);
 
 							Nu3D::Particles::ParticleInstance* trail = Nu3D::Particles::SpawnFromPreset(spawnX, spawnY, spawnZ, 37, 1);
 							trail->rotSpeed = *g_randDatBufferPtr - 128;
@@ -8019,13 +8019,13 @@ namespace Toy2
 				{
 					int16_t targetYaw = autoAimActor->transform.angles.yaw;
 					int32_t sinFacing = Numerics::g_sinCosLUT[(targetYaw - 2048) & 0xFFF] >> 2;
-					int16_t* attachOffset = (int16_t*)(autoAimActor->attachBone + 16 * autoAimActor->primaryAnimIdx);
+					CharacterLoader::CreatureHitVolume* hitVolume = &autoAimActor->hitVolumes[autoAimActor->primaryAnimIdx];
 					int32_t cosFacing = Numerics::g_sinCosLUT[(targetYaw - 1024) & 0xFFF] >> 2;
-					int32_t attachZ = attachOffset[2];
+					int32_t attachZ = hitVolume->offset.z;
 
-					int32_t aimDeltaX = (autoAimActor->transform.pos.x + ((sinFacing * attachZ + cosFacing * attachOffset[0]) >> 12) - origin->pos.x) >> 5;
-					int32_t aimDeltaY = (autoAimActor->transform.pos.y + attachOffset[1] - origin->pos.y) >> 5;
-					int32_t aimDeltaZ = (autoAimActor->transform.pos.z + ((cosFacing * attachZ - sinFacing * attachOffset[0]) >> 12) - origin->pos.z) >> 5;
+					int32_t aimDeltaX = (autoAimActor->transform.pos.x + ((sinFacing * attachZ + cosFacing * hitVolume->offset.x) >> 12) - origin->pos.x) >> 5;
+					int32_t aimDeltaY = (autoAimActor->transform.pos.y + hitVolume->offset.y - origin->pos.y) >> 5;
+					int32_t aimDeltaZ = (autoAimActor->transform.pos.z + ((cosFacing * attachZ - sinFacing * hitVolume->offset.x) >> 12) - origin->pos.z) >> 5;
 
 					int32_t targetAngle = Nu3D::Math::CartesianToFixedAngle(aimDeltaX, aimDeltaZ);
 
