@@ -707,11 +707,11 @@ namespace Toy2
 			if (primaryAnim == secondaryAnim)
 				g_buzzActor.secondaryAnimTime = primaryFrame;
 			else
-				Animation::EvaluateClip(*(int16_t**)(CharacterLoader::g_unk547CD4[0] + 4 * secondaryAnim + 8), secondaryFrame, 0, 0);
+				Animation::EvaluateClip(CharacterLoader::g_creatureAnimFiles[0]->clips[secondaryAnim], secondaryFrame, 0, 0);
 
 			Animation::g_unk546D70 = 1;
 
-			Animation::EvaluateClip(*(int16_t**)(CharacterLoader::g_unk547CD4[0] + 4 * primaryAnim + 8), primaryFrame, 0, 1);
+			Animation::EvaluateClip(CharacterLoader::g_creatureAnimFiles[0]->clips[primaryAnim], primaryFrame, 0, 1);
 
 			Animation::g_unk546D70 = 0;
 

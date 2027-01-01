@@ -2798,7 +2798,7 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0043C070
 		void RCCar_Method1(Toy2::CreatureActor* a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
 		{
-			int32_t boneIndex = *(int16_t*)(CharacterLoader::g_unk547CD4[a1->creatureId] + 4) + a2;
+			int32_t boneIndex = CharacterLoader::g_creatureAnimFiles[a1->creatureId]->firstBone + a2;
 			Vector3I16PSX* angles = (Vector3I16PSX*)&Collision::g_mathScratch.matrixA;
 
 			angles->x = (uint16_t)a3;

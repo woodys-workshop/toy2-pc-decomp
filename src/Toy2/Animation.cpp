@@ -432,7 +432,7 @@ namespace Toy2
 			int32_t y = point->y;
 			int32_t z = point->z;
 			CharacterLoader::BoneTransform* bone =
-				&CharacterLoader::g_boneTransforms[boneIndex + *(int16_t*)(CharacterLoader::g_unk547CD4[actor->creatureId] + 4)];
+				&CharacterLoader::g_boneTransforms[boneIndex + CharacterLoader::g_creatureAnimFiles[actor->creatureId]->firstBone];
 
 			int32_t newX = (bone->rotation[0][0] * x + bone->rotation[0][1] * y + bone->rotation[0][2] * z) / 4096;
 			int32_t newY = (bone->rotation[1][0] * x + bone->rotation[1][1] * y + bone->rotation[1][2] * z) / 4096;
@@ -444,50 +444,50 @@ namespace Toy2
 		}
 
 		// FUNCTION: TOY2 0x0043BA80
-		void EvaluateClip(int16_t* clipHeader, int32_t time, int32_t baseBone, uint8_t track)
+		void EvaluateClip(CharacterLoader::AnimClip* clipHeader, int32_t time, int32_t baseBone, uint8_t track)
 		{
 			int16_t headerSize;
 
-			if (*clipHeader < 0)
+			if (clipHeader->headerSize < 0)
 			{
-				headerSize = -*clipHeader;
-				CharacterLoader::g_unk53EED8 = headerSize;
-				CharacterLoader::g_unk53E4C0 = 1;
+				headerSize = -clipHeader->headerSize;
+				CharacterLoader::g_clipHeaderSize = headerSize;
+				CharacterLoader::g_clipHasLongHeader = 1;
 			}
 			else
 			{
 				headerSize = 12;
-				CharacterLoader::g_unk53E4C0 = 0;
-				CharacterLoader::g_unk53EED8 = headerSize;
+				CharacterLoader::g_clipHasLongHeader = 0;
+				CharacterLoader::g_clipHeaderSize = headerSize;
 			}
 
-			CharacterLoader::g_unk53EEC8 = (uint8_t*)clipHeader + headerSize;
-			CharacterLoader::g_unk53E4C4 = (uint8_t*)clipHeader + headerSize + 2 * (uint16_t)clipHeader[5];
+			CharacterLoader::g_clipBoneOffsets = (int16_t*)((uint8_t*)clipHeader + headerSize);
+			CharacterLoader::g_clipScaleFlags = (uint8_t*)clipHeader + headerSize + 2 * clipHeader->boneOffsetCount;
 
 			int32_t frame = (int16_t)(time >> 16);
 
-			if (frame <= (clipHeader[2] & 0x7FFF))
+			if (frame <= (clipHeader->frameCount & 0x7FFF))
 			{
-				uint8_t* frameBase = (uint8_t*)clipHeader + headerSize + 2 * (uint16_t)clipHeader[5] + (uint16_t)clipHeader[6];
-				uint8_t* frameA = frameBase + 2 * frame * (uint16_t)clipHeader[4];
+				uint8_t* frameBase = (uint8_t*)clipHeader + headerSize + 2 * clipHeader->boneOffsetCount + clipHeader->scaleFlagsSize;
+				uint8_t* frameA = frameBase + 2 * frame * clipHeader->frameStride;
 				int32_t curBone;
 				int32_t boneEnd;
 
-				if (CharacterLoader::g_unk53EECC >= 0)
+				if (CharacterLoader::g_singleBoneIndex >= 0)
 				{
-					curBone = CharacterLoader::g_unk53EECC;
+					curBone = CharacterLoader::g_singleBoneIndex;
 					boneEnd = curBone + 1;
 					baseBone += curBone;
 				}
 				else
 				{
 					curBone = 0;
-					boneEnd = (uint16_t)clipHeader[3];
+					boneEnd = clipHeader->boneCount;
 				}
 
 				for (; curBone < boneEnd; ++curBone)
 				{
-					int32_t boneValue = *((int16_t*)CharacterLoader::g_unk53EEC8 + curBone);
+					int32_t boneValue = CharacterLoader::g_clipBoneOffsets[curBone];
 
 					if (boneValue == -3)
 					{
@@ -499,14 +499,14 @@ namespace Toy2
 
 						boneTransform->track = track;
 
-						boneValue = *((int16_t*)CharacterLoader::g_unk53EEC8 + curBone);
+						boneValue = CharacterLoader::g_clipBoneOffsets[curBone];
 						int16_t* keyA = (int16_t*)(frameA + 2 * boneValue);
 						int16_t* keyB;
 
-						if (frame >= (clipHeader[2] & 0x7FFF) - 1)
+						if (frame >= (clipHeader->frameCount & 0x7FFF) - 1)
 							keyB = (int16_t*)(frameBase + 2 * boneValue);
 						else
-							keyB = keyA + (uint16_t)clipHeader[4];
+							keyB = keyA + clipHeader->frameStride;
 
 						if ((int16_t)time)
 						{
@@ -557,14 +557,14 @@ namespace Toy2
 
 							int32_t packed = (uint16_t)keyA[3] + ((uint16_t)keyA[4] << 16);
 
-							boneTransform->unkVec4.x = (keyA[0] & 3) | ((packed >> 18) & 0xFFC);
-							boneTransform->unkVec4.y = (keyA[1] & 3) | ((packed >> 8) & 0xFFC);
-							boneTransform->unkVec4.z = (keyA[2] & 3) | (4 * (packed & 0x3FF));
+							boneTransform->angles.x = (keyA[0] & 3) | ((packed >> 18) & 0xFFC);
+							boneTransform->angles.y = (keyA[1] & 3) | ((packed >> 8) & 0xFFC);
+							boneTransform->angles.z = (keyA[2] & 3) | (4 * (packed & 0x3FF));
 
-							Nu3D::Math::EulerToRotationMatrix(&boneTransform->unkVec4, (Matrix3I16*)boneTransform->rotation);
+							Nu3D::Math::EulerToRotationMatrix(&boneTransform->angles, (Matrix3I16*)boneTransform->rotation);
 						}
 
-						if (CharacterLoader::g_unk53E4C0 && clipHeader[7] == (int16_t)baseBone)
+						if (CharacterLoader::g_clipHasLongHeader && clipHeader->anchorBone == (int16_t)baseBone)
 						{
 							Vector3IPSX point;
 
@@ -587,32 +587,32 @@ namespace Toy2
 							boneTransform->translation.z = g_unk53E4BC + boneTransform->translation.z;
 						}
 
-						if (((1 << (curBone % 8)) & CharacterLoader::g_unk53E4C4[curBone / 8]) != 0)
+						if (((1 << (curBone % 8)) & CharacterLoader::g_clipScaleFlags[curBone / 8]) != 0)
 						{
 							if ((int16_t)time)
 							{
 								int32_t frac = time & 0xFFFF;
-								boneTransform->unkInt7 = keyA[5] + ((frac * (keyB[5] - keyA[5])) >> 16);
-								boneTransform->unkInt7_ = keyA[6] + ((frac * (keyB[6] - keyA[6])) >> 16);
+								boneTransform->scale.x = keyA[5] + ((frac * (keyB[5] - keyA[5])) >> 16);
+								boneTransform->scale.y = keyA[6] + ((frac * (keyB[6] - keyA[6])) >> 16);
 
 								int16_t scaleZ = keyA[7];
 
-								boneTransform->unkByte1 = 1;
+								boneTransform->hasScale = 1;
 
-								boneTransform->unkInt8 = scaleZ + ((frac * (keyB[7] - scaleZ)) >> 16);
+								boneTransform->scale.z = scaleZ + ((frac * (keyB[7] - scaleZ)) >> 16);
 							}
 							else
 							{
-								boneTransform->unkInt7 = keyA[5];
-								boneTransform->unkInt7_ = keyA[6];
-								boneTransform->unkInt8 = keyA[7];
+								boneTransform->scale.x = keyA[5];
+								boneTransform->scale.y = keyA[6];
+								boneTransform->scale.z = keyA[7];
 
-								boneTransform->unkByte1 = 1;
+								boneTransform->hasScale = 1;
 							}
 						}
 						else
 						{
-							boneTransform->unkByte1 = 0;
+							boneTransform->hasScale = 0;
 						}
 
 						++baseBone;
@@ -625,7 +625,7 @@ namespace Toy2
 						g_unk53E4BE = 0;
 				}
 
-				CharacterLoader::g_unk53EECC = -1;
+				CharacterLoader::g_singleBoneIndex = -1;
 			}
 		}
 

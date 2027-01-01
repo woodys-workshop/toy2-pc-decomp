@@ -1139,7 +1139,7 @@ namespace Nu3D
 		{
 			BOOL result = 0;
 
-			if (*(int16_t*)CharacterLoader::g_unk547CD4[actor->creatureId])
+			if (CharacterLoader::g_creatureAnimFiles[actor->creatureId]->loaded)
 			{
 				RawLoader::CreatureListRam* creatureRam = actor->creatureRam;
 

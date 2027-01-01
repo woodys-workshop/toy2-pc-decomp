@@ -2270,7 +2270,7 @@ namespace Toy2
 
 					int32_t flagAdd = (actorFlags & Actor::ACTOR_CUTSCENE_MOVE) != 0 ? 250000 : 0;
 
-					if (*(int16_t*)CharacterLoader::g_unk547CD4[creatureId])
+					if (CharacterLoader::g_creatureAnimFiles[creatureId]->loaded)
 					{
 						int32_t areaIndex = curActor->areaIndex;
 

@@ -469,9 +469,9 @@ namespace Toy2
 		// FUNCTION: TOY2 0x004019D0
 		void UpdatePrimaryAnimation(Toy2::CreatureActor* actor)
 		{
-			uint8_t* creatureAnims = CharacterLoader::g_unk547CD4[actor->creatureId];
+			CharacterLoader::AnimFile* creatureAnims = CharacterLoader::g_creatureAnimFiles[actor->creatureId];
 
-			Animation::EvaluateClip(*(int16_t**)(creatureAnims + 4 * actor->primaryAnimIdx + 8), actor->primaryAnimTime, *(uint16_t*)(creatureAnims + 4), 0);
+			Animation::EvaluateClip(creatureAnims->clips[actor->primaryAnimIdx], actor->primaryAnimTime, creatureAnims->firstBone, 0);
 		}
 
 		// FUNCTION: TOY2 0x00405C80
@@ -1578,26 +1578,26 @@ namespace Toy2
 		// FUNCTION: TOY2 0x0043C1C0
 		void ResolveBoneAttachmentPos(Vector3I* localOffset, Toy2::CreatureActor* actor, int32_t boneIndex)
 		{
-			uint8_t* creatureAnims;
+			CharacterLoader::AnimFile* creatureAnims;
 
 			if (actor->primaryAnimIdx != -1)
 			{
-				CharacterLoader::g_unk53EECC = boneIndex;
-				creatureAnims = CharacterLoader::g_unk547CD4[actor->creatureId];
-				Animation::EvaluateClip(*(int16_t**)(creatureAnims + 4 * actor->primaryAnimIdx + 8), actor->primaryAnimTime, *(uint16_t*)(creatureAnims + 4), 0);
+				CharacterLoader::g_singleBoneIndex = boneIndex;
+				creatureAnims = CharacterLoader::g_creatureAnimFiles[actor->creatureId];
+				Animation::EvaluateClip(creatureAnims->clips[actor->primaryAnimIdx], actor->primaryAnimTime, creatureAnims->firstBone, 0);
 			}
 
 			if (actor->secondaryAnimIdx != -1)
 			{
-				CharacterLoader::g_unk53EECC = boneIndex;
-				creatureAnims = CharacterLoader::g_unk547CD4[actor->creatureId];
-				Animation::EvaluateClip(*(int16_t**)(creatureAnims + 4 * actor->secondaryAnimIdx + 8), actor->secondaryAnimTime, *(uint16_t*)(creatureAnims + 4), 1);
+				CharacterLoader::g_singleBoneIndex = boneIndex;
+				creatureAnims = CharacterLoader::g_creatureAnimFiles[actor->creatureId];
+				Animation::EvaluateClip(creatureAnims->clips[actor->secondaryAnimIdx], actor->secondaryAnimTime, creatureAnims->firstBone, 1);
 			}
 
-			CharacterLoader::g_unk53EECC = -1;
+			CharacterLoader::g_singleBoneIndex = -1;
 
 			CharacterLoader::BoneTransform* bone =
-				&CharacterLoader::g_boneTransforms[boneIndex + *(int16_t*)(CharacterLoader::g_unk547CD4[actor->creatureId] + 4)];
+				&CharacterLoader::g_boneTransforms[boneIndex + CharacterLoader::g_creatureAnimFiles[actor->creatureId]->firstBone];
 
 			// the scratch space holds the angles first and the rotation matrix built from them after that
 			Vector3I16PSX* angles = (Vector3I16PSX*)&Collision::g_mathScratch.matrixA;
@@ -1639,17 +1639,17 @@ namespace Toy2
 
 			Nu3D::Math::MulMatrix0(matrix, (Matrix3I16*)bone->rotation, matrix);
 
-			if (bone->unkByte1 == 1)
+			if (bone->hasScale == 1)
 			{
-				matrix->m[0][0] = matrix->m[0][0] * bone->unkInt7 / 4096;
-				matrix->m[1][0] = matrix->m[1][0] * bone->unkInt7 / 4096;
-				matrix->m[2][0] = matrix->m[2][0] * bone->unkInt7 / 4096;
-				matrix->m[0][1] = matrix->m[0][1] * bone->unkInt7_ / 4096;
-				matrix->m[1][1] = matrix->m[1][1] * bone->unkInt7_ / 4096;
-				matrix->m[2][1] = matrix->m[2][1] * bone->unkInt7_ / 4096;
-				matrix->m[0][2] = matrix->m[0][2] * bone->unkInt8 / 4096;
-				matrix->m[1][2] = matrix->m[1][2] * bone->unkInt8 / 4096;
-				matrix->m[2][2] = matrix->m[2][2] * bone->unkInt8 / 4096;
+				matrix->m[0][0] = matrix->m[0][0] * bone->scale.x / 4096;
+				matrix->m[1][0] = matrix->m[1][0] * bone->scale.x / 4096;
+				matrix->m[2][0] = matrix->m[2][0] * bone->scale.x / 4096;
+				matrix->m[0][1] = matrix->m[0][1] * bone->scale.y / 4096;
+				matrix->m[1][1] = matrix->m[1][1] * bone->scale.y / 4096;
+				matrix->m[2][1] = matrix->m[2][1] * bone->scale.y / 4096;
+				matrix->m[0][2] = matrix->m[0][2] * bone->scale.z / 4096;
+				matrix->m[1][2] = matrix->m[1][2] * bone->scale.z / 4096;
+				matrix->m[2][2] = matrix->m[2][2] * bone->scale.z / 4096;
 			}
 
 			int32_t z = localOffset->z;
