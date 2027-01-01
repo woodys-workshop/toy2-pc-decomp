@@ -612,7 +612,7 @@ namespace ModeSelect
 	}
 
 	// FUNCTION: TOY2 0x00433410 [MATCHED]
-	COLORREF ApplyTextStyle(HDC hdc, HFONT hfont, COLORREF textColor, int32_t styleOp)
+	inline COLORREF ApplyTextStyle(HDC hdc, HFONT hfont, COLORREF textColor, int32_t styleOp)
 	{
 		switch (styleOp)
 		{
@@ -639,34 +639,44 @@ namespace ModeSelect
 		}
 	}
 
+	// INLINE: TOY2
+	inline void DrawTextLines(HDC hdc, int32_t x, int32_t y, HFONT font, int32_t lineHeight, const char** lines)
+	{
+		const char** line = lines;
+		int32_t lineY = y;
+
+		ApplyTextStyle(hdc, font, 0, 0);
+
+		while (*line)
+		{
+			DrawTextOutA(hdc, x - 2, lineY - 2, *line);
+			DrawTextOutA(hdc, x + 2, lineY + 2, *line);
+			line++;
+			lineY += lineHeight;
+		}
+
+		line = lines;
+
+		ApplyTextStyle(hdc, font, 0xFFFFFF, 0);
+
+		while (*line)
+		{
+			DrawTextOutA(hdc, x, y, *line);
+			line++;
+			y += lineHeight;
+		}
+	}
+
 	// FUNCTION: TOY2 0x00432AD0
 	LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	{
-		if (msg > WM_CLOSE)
-		{
-			if (msg != WM_QUIT)
-			{
-				if (msg == WM_KEYDOWN)
-					g_keyDown = wParam;
-
-				return DefWindowProcA(hWnd, msg, wParam, lParam);
-			}
-
-			Logger::GetErrorHandler("C:\\projects\\toy2\\modesel.cpp", 162)(Toy2::g_emptyStr);
-			return DefWindowProcA(hWnd, msg, wParam, lParam);
-		}
-
 		switch (msg)
 		{
-			case WM_CLOSE:
-				Logger::GetErrorHandler("C:\\projects\\toy2\\modesel.cpp", 162)(Toy2::g_emptyStr);
-				return DefWindowProcA(hWnd, msg, wParam, lParam);
-
 			case WM_CREATE:
 				g_offscreenDC = 0;
 				g_offscreenBitmap = 0;
 				g_originalBitmap = 0;
-				return DefWindowProcA(hWnd, msg, wParam, lParam);
+				break;
 
 			case WM_DESTROY:
 				if (g_offscreenDC)
@@ -684,264 +694,172 @@ namespace ModeSelect
 				break;
 
 			case WM_PAINT:
+			{
 				PAINTSTRUCT paint;
 				HDC paintDC = BeginPaint(hWnd, &paint);
 
-				if (! paintDC)
+				if (paintDC)
 				{
-					g_paintError = 1;
-					return DefWindowProcA(hWnd, msg, wParam, lParam);
-				}
-
-				RECT clientRect;
-				GetClientRect(hWnd, &clientRect);
-
-				if (! g_offscreenDC)
-				{
-					g_offscreenDC = CreateCompatibleDC(paintDC);
+					RECT clientRect;
+					GetClientRect(hWnd, &clientRect);
 
 					if (! g_offscreenDC)
 					{
-						EndPaint(hWnd, &paint);
-						g_paintError = 1;
-						return DefWindowProcA(hWnd, msg, wParam, lParam);
-					}
+						g_offscreenDC = CreateCompatibleDC(paintDC);
 
-					g_offscreenBitmap = CreateCompatibleBitmap(paintDC, clientRect.right, clientRect.bottom);
-
-					if (g_offscreenBitmap)
-						g_originalBitmap = SelectObject(g_offscreenDC, g_offscreenBitmap);
-
-					if (! g_offscreenDC)
-					{
-						EndPaint(hWnd, &paint);
-						g_paintError = 1;
-						return DefWindowProcA(hWnd, msg, wParam, lParam);
-					}
-				}
-
-				if (g_backgroundBitmap)
-				{
-					HDC imageDC = CreateCompatibleDC(paintDC);
-
-					if (imageDC)
-					{
-						BITMAP bitmapInfo;
-						HGDIOBJ oldBitmap = SelectObject(imageDC, g_backgroundBitmap);
-
-						GetObjectA(g_backgroundBitmap, sizeof(BITMAP), &bitmapInfo);
-						StretchBlt(g_offscreenDC, 0, 0, clientRect.right, clientRect.bottom, imageDC, 0, 0, bitmapInfo.bmWidth, bitmapInfo.bmHeight, SRCCOPY);
-
-						SelectObject(imageDC, oldBitmap);
-						DeleteDC(imageDC);
-					}
-				}
-
-				int32_t textX = g_textStartX;
-				int32_t textY = g_textStartY;
-
-				ApplyTextStyle(g_offscreenDC, g_headerFont, 0xFFFF, 1);
-
-				if (g_ddAppIterator->chainDDApp)
-				{
-					ApplyTextStyle(g_offscreenDC, g_headerFont, 0, 0);
-					DrawTextOutA(g_offscreenDC, textX - 2, textY - 2, "Device");
-					DrawTextOutA(g_offscreenDC, textX + 2, textY + 2, "Device");
-
-					ApplyTextStyle(g_offscreenDC, g_headerFont, 0xFF, 0);
-					DrawTextOutA(g_offscreenDC, textX, textY, "Device");
-
-					textY += 4 * g_lineHeight / 2;
-				}
-
-				ApplyTextStyle(g_offscreenDC, g_headerFont, 0, 0);
-				DrawTextOutA(g_offscreenDC, textX - 2, textY - 2, "Render Method");
-				DrawTextOutA(g_offscreenDC, textX + 2, textY + 2, "Render Method");
-
-				ApplyTextStyle(g_offscreenDC, g_headerFont, 0xFF, 0);
-				DrawTextOutA(g_offscreenDC, textX, textY, "Render Method");
-
-				int32_t nextTextY = 4 * g_lineHeight / 2 + textY;
-
-				ApplyTextStyle(g_offscreenDC, g_headerFont, 0, 0);
-				DrawTextOutA(g_offscreenDC, textX - 2, nextTextY - 2, "Screen Resolution");
-				DrawTextOutA(g_offscreenDC, textX + 2, nextTextY + 2, "Screen Resolution");
-
-				ApplyTextStyle(g_offscreenDC, g_headerFont, 0xFF, 0);
-				DrawTextOutA(g_offscreenDC, textX, nextTextY, "Screen Resolution");
-
-				ApplyTextStyle(g_offscreenDC, g_headerFont, 0, 2);
-				ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 1);
-
-				int32_t deviceTextX = g_textStartX;
-				int32_t deviceTextY = g_textStartY + g_lineHeight / 2;
-
-				if (g_ddAppIterator->chainDDApp)
-				{
-					DrawTextOutA(g_offscreenDC, deviceTextX - 2, deviceTextY - 2, g_selectedDDApp->driverName);
-					DrawTextOutA(g_offscreenDC, deviceTextX + 2, deviceTextY + 2, g_selectedDDApp->driverName);
-
-					int32_t savedTextColor;
-
-					if (g_selectionState)
-						savedTextColor = 0x8888;
-					else
-						savedTextColor = g_highlightColor;
-
-					ApplyTextStyle(g_offscreenDC, g_mainFont, savedTextColor, 0);
-					DrawTextOutA(g_offscreenDC, deviceTextX, deviceTextY, g_selectedDDApp->driverName);
-
-					deviceTextY += 4 * g_lineHeight / 2;
-				}
-
-				ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 0);
-				char* deviceName = g_ddAppSelectedDevice->deviceName;
-
-				if (! strcmpi(g_ddAppSelectedDevice->deviceName, "rgb emulation"))
-					deviceName = "Software";
-
-				if (! strcmpi(deviceName, "direct3d hal"))
-					deviceName = "Hardware";
-
-				DrawTextOutA(g_offscreenDC, deviceTextX - 2, deviceTextY - 2, deviceName);
-				DrawTextOutA(g_offscreenDC, deviceTextX + 2, deviceTextY + 2, deviceName);
-
-				int32_t deviceHighlightColor;
-
-				if (g_selectionState == 1)
-					deviceHighlightColor = g_highlightColor;
-				else
-					deviceHighlightColor = 0x8888;
-
-				ApplyTextStyle(g_offscreenDC, g_mainFont, deviceHighlightColor, 0);
-				DrawTextOutA(g_offscreenDC, deviceTextX, deviceTextY, deviceName);
-
-				int32_t modeTextY = 4 * g_lineHeight / 2 + deviceTextY;
-
-				if (g_selectionState == 3)
-				{
-					ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 0);
-
-					char* selectedModeText;
-
-					if (g_ddAppSelectedDevice->canRenderWindowedOnPrimary)
-						selectedModeText = "Windowed";
-					else
-						selectedModeText = g_ddAppSelectedDisplayMode->modeText;
-
-					DrawTextOutA(g_offscreenDC, deviceTextX - 2, modeTextY - 2, selectedModeText);
-
-					if (g_ddAppSelectedDevice->canRenderWindowedOnPrimary)
-						DrawTextOutA(g_offscreenDC, deviceTextX + 2, modeTextY + 2, "Windowed");
-					else
-						DrawTextOutA(g_offscreenDC, deviceTextX + 2, modeTextY + 2, g_ddAppSelectedDisplayMode->modeText);
-
-					ApplyTextStyle(g_offscreenDC, g_mainFont, 0xFF, 0);
-
-					char* windowedModeText;
-
-					if (g_ddAppSelectedDevice->canRenderWindowedOnPrimary)
-						windowedModeText = "Windowed";
-					else
-						windowedModeText = g_ddAppSelectedDisplayMode->modeText;
-
-					DrawTextOutA(g_offscreenDC, deviceTextX, modeTextY, windowedModeText);
-				}
-				else
-				{
-					ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 0);
-					DrawTextOutA(g_offscreenDC, deviceTextX - 2, modeTextY - 2, g_ddAppSelectedDisplayMode->modeText);
-					DrawTextOutA(g_offscreenDC, deviceTextX + 2, modeTextY + 2, g_ddAppSelectedDisplayMode->modeText);
-
-					int32_t modeHighlightColor;
-
-					if (g_selectionState == 2)
-						modeHighlightColor = g_highlightColor;
-					else
-						modeHighlightColor = 0x8888;
-
-					ApplyTextStyle(g_offscreenDC, g_mainFont, modeHighlightColor, 0);
-					DrawTextOutA(g_offscreenDC, deviceTextX, modeTextY, g_ddAppSelectedDisplayMode->modeText);
-				}
-
-				int32_t instructionFirstLineY = 3 * g_lineHeight / 2 + modeTextY;
-				const char** instructionLines;
-
-				if (g_selectionState)
-				{
-					if (g_selectionState == 1)
-					{
-						instructionLines = g_renderMethodInstructions;
-					}
-					else
-					{
-						if (g_selectionState != 2)
+						if (g_offscreenDC)
 						{
-						LBL_FINISH_PAINT:
+							g_offscreenBitmap = CreateCompatibleBitmap(paintDC, clientRect.right, clientRect.bottom);
 
-							ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 2);
+							if (g_offscreenBitmap)
+								g_originalBitmap = SelectObject(g_offscreenDC, g_offscreenBitmap);
+						}
+					}
 
-							BitBlt(paintDC, 0, 0, clientRect.right, clientRect.bottom, g_offscreenDC, 0, 0, SRCCOPY);
-							EndPaint(hWnd, &paint);
+					if (g_offscreenDC)
+					{
+						if (g_backgroundBitmap)
+						{
+							HDC imageDC = CreateCompatibleDC(paintDC);
 
-							g_paintError = 1;
+							if (imageDC)
+							{
+								BITMAP bitmapInfo;
+								HGDIOBJ oldBitmap = SelectObject(imageDC, g_backgroundBitmap);
 
-							return DefWindowProcA(hWnd, msg, wParam, lParam);
+								GetObjectA(g_backgroundBitmap, sizeof(BITMAP), &bitmapInfo);
+								StretchBlt(g_offscreenDC, 0, 0, clientRect.right, clientRect.bottom, imageDC, 0, 0, bitmapInfo.bmWidth, bitmapInfo.bmHeight, SRCCOPY);
+
+								SelectObject(imageDC, oldBitmap);
+								DeleteDC(imageDC);
+							}
 						}
 
-						instructionLines = g_resolutionSelectionInstructions;
-					}
-				}
-				else
-				{
-					instructionLines = g_deviceSelectionInstructions;
-				}
+						int32_t textX = g_textStartX;
+						int32_t textY = g_textStartY;
 
-				if (instructionLines)
-				{
-					HDC instructionDC = g_offscreenDC;
-					HFONT instructionFont = g_instructionFont;
-					int32_t instructionLineHeight = g_instructionLineHeight;
-					const char** shadowIter = instructionLines;
+						ApplyTextStyle(g_offscreenDC, g_headerFont, 0xFFFF, 1);
 
-					int32_t instructionLineYIter = instructionFirstLineY;
-
-					ApplyTextStyle(instructionDC, instructionFont, 0, 0);
-
-					const char* currentInstructionShadow = *instructionLines;
-
-					if (*instructionLines)
-					{
-						int32_t shadowLineY = instructionFirstLineY + 2;
-
-						do
+						if (g_ddAppIterator->chainDDApp)
 						{
-							DrawTextOutA(instructionDC, deviceTextX - 2, shadowLineY - 4, currentInstructionShadow);
-							DrawTextOutA(instructionDC, deviceTextX + 2, shadowLineY, *shadowIter);
+							ApplyTextStyle(g_offscreenDC, g_headerFont, 0, 0);
+							DrawTextOutA(g_offscreenDC, textX - 2, textY - 2, "Device");
+							DrawTextOutA(g_offscreenDC, textX + 2, textY + 2, "Device");
 
-							currentInstructionShadow = shadowIter[1];
-							++shadowIter;
+							ApplyTextStyle(g_offscreenDC, g_headerFont, 0xFF, 0);
+							DrawTextOutA(g_offscreenDC, textX, textY, "Device");
+							textY += 4 * g_lineHeight / 2;
+						}
 
-							shadowLineY += instructionLineHeight;
+						ApplyTextStyle(g_offscreenDC, g_headerFont, 0, 0);
+						DrawTextOutA(g_offscreenDC, textX - 2, textY - 2, "Render Method");
+						DrawTextOutA(g_offscreenDC, textX + 2, textY + 2, "Render Method");
 
-						} while (currentInstructionShadow);
+						ApplyTextStyle(g_offscreenDC, g_headerFont, 0xFF, 0);
+						DrawTextOutA(g_offscreenDC, textX, textY, "Render Method");
+						textY += 4 * g_lineHeight / 2;
+
+						ApplyTextStyle(g_offscreenDC, g_headerFont, 0, 0);
+						DrawTextOutA(g_offscreenDC, textX - 2, textY - 2, "Screen Resolution");
+						DrawTextOutA(g_offscreenDC, textX + 2, textY + 2, "Screen Resolution");
+
+						ApplyTextStyle(g_offscreenDC, g_headerFont, 0xFF, 0);
+						DrawTextOutA(g_offscreenDC, textX, textY, "Screen Resolution");
+
+						ApplyTextStyle(g_offscreenDC, g_headerFont, 0, 2);
+						ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 1);
+
+						textX = g_textStartX;
+						textY = g_textStartY + g_lineHeight / 2;
+
+						if (g_ddAppIterator->chainDDApp)
+						{
+							DrawTextOutA(g_offscreenDC, textX - 2, textY - 2, g_selectedDDApp->driverName);
+							DrawTextOutA(g_offscreenDC, textX + 2, textY + 2, g_selectedDDApp->driverName);
+
+							ApplyTextStyle(g_offscreenDC, g_mainFont, g_selectionState == 0 ? g_highlightColor : 0x8888, 0);
+							DrawTextOutA(g_offscreenDC, textX, textY, g_selectedDDApp->driverName);
+							textY += 4 * g_lineHeight / 2;
+						}
+
+						ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 0);
+
+						char* deviceName = g_ddAppSelectedDevice->deviceName;
+
+						if (! strcmpi(deviceName, "rgb emulation"))
+							deviceName = "Software";
+
+						if (! strcmpi(deviceName, "direct3d hal"))
+							deviceName = "Hardware";
+
+						DrawTextOutA(g_offscreenDC, textX - 2, textY - 2, deviceName);
+						DrawTextOutA(g_offscreenDC, textX + 2, textY + 2, deviceName);
+
+						ApplyTextStyle(g_offscreenDC, g_mainFont, g_selectionState == 1 ? g_highlightColor : 0x8888, 0);
+						DrawTextOutA(g_offscreenDC, textX, textY, deviceName);
+						textY += 4 * g_lineHeight / 2;
+
+						if (g_selectionState != 3)
+						{
+							ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 0);
+							DrawTextOutA(g_offscreenDC, textX - 2, textY - 2, g_ddAppSelectedDisplayMode->modeText);
+							DrawTextOutA(g_offscreenDC, textX + 2, textY + 2, g_ddAppSelectedDisplayMode->modeText);
+
+							ApplyTextStyle(g_offscreenDC, g_mainFont, g_selectionState == 2 ? g_highlightColor : 0x8888, 0);
+							DrawTextOutA(g_offscreenDC, textX, textY, g_ddAppSelectedDisplayMode->modeText);
+						}
+						else
+						{
+							ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 0);
+							DrawTextOutA(g_offscreenDC, textX - 2, textY - 2, g_ddAppSelectedDevice->canRenderWindowedOnPrimary ? "Windowed" : g_ddAppSelectedDisplayMode->modeText);
+							DrawTextOutA(g_offscreenDC, textX + 2, textY + 2, g_ddAppSelectedDevice->canRenderWindowedOnPrimary ? "Windowed" : g_ddAppSelectedDisplayMode->modeText);
+
+							ApplyTextStyle(g_offscreenDC, g_mainFont, 0xFF, 0);
+							DrawTextOutA(g_offscreenDC, textX, textY, g_ddAppSelectedDevice->canRenderWindowedOnPrimary ? "Windowed" : g_ddAppSelectedDisplayMode->modeText);
+						}
+
+						textY += 3 * g_lineHeight / 2;
+
+						const char** instructionLines;
+
+						switch (g_selectionState)
+						{
+							case 0:
+								instructionLines = g_deviceSelectionInstructions;
+								break;
+							case 1:
+								instructionLines = g_renderMethodInstructions;
+								break;
+							case 2:
+								instructionLines = g_resolutionSelectionInstructions;
+								break;
+							default:
+								instructionLines = 0;
+								break;
+						}
+
+						if (instructionLines)
+							DrawTextLines(g_offscreenDC, textX, textY, g_instructionFont, g_instructionLineHeight, instructionLines);
+
+						ApplyTextStyle(g_offscreenDC, g_mainFont, 0, 2);
+						BitBlt(paintDC, 0, 0, clientRect.right, clientRect.bottom, g_offscreenDC, 0, 0, SRCCOPY);
 					}
 
-					const char** lineIter = instructionLines;
-
-					ApplyTextStyle(instructionDC, instructionFont, 0xFFFFFF, 0);
-
-					for (const char* instructionLine = *instructionLines; instructionLine;
-						 instructionLineYIter = (instructionLineYIter + instructionLineHeight))
-					{
-						DrawTextOutA(instructionDC, deviceTextX, instructionLineYIter, instructionLine);
-
-						instructionLine = lineIter[1];
-						++lineIter;
-					}
+					EndPaint(hWnd, &paint);
 				}
 
-				goto LBL_FINISH_PAINT;
+				g_paintError = 1;
+				break;
+			}
+
+			case WM_KEYDOWN:
+				g_keyDown = wParam;
+				break;
+
+			case WM_CLOSE:
+			case WM_QUIT:
+				Logger::GetErrorHandler("C:\\projects\\toy2\\modesel.cpp", 162)(Toy2::g_emptyStr);
+				break;
 		}
 
 		return DefWindowProcA(hWnd, msg, wParam, lParam);
